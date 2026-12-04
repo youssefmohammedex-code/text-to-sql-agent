@@ -69,11 +69,12 @@ streamlit run app.py                  # the web app
 - numbers are compared at 2 decimals (`3` equals `3.0`, the text `'2024'` equals `2024`);
 - extra columns and a different column order are allowed, as long as every column the question asked for is there.
 
-**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 105 questions, each tagged easy, medium or hard, and split into:
+**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 135 questions, each tagged easy, medium or hard, and split into:
 
 - **dev (45):** for developing and tuning the agent. d31–d45 were added after the first held-out run, to give the hard patterns enough practice questions to tune on (now 2–5 per pattern, up from 0–2). They were written after test2 and deliberately don't mirror its questions: same skills, different subjects.
 - **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
 - **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They were run once, at the end, after all tuning (54%), so they now count as seen too. `--split all` leaves them out, so they're never run by accident.
+- **test3 (30, m01–m30):** a third held-out set, for the result-shape check. Written and committed before any of the check's code, with the same make-up as test2 (the same pattern tags, 6 easy, 11 medium and 13 hard questions) on new subjects. Run once, at the end; `--split all` leaves it out too.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 

@@ -9,28 +9,30 @@ from sqlagent.db import run_query
 
 QUESTIONS = run_eval.load_questions(split="every")
 TAGS = {"value", "ties", "sets", "per-group", "first-last", "ratio"}
+SPLITS = ("dev", "test", "test2", "test3")
 
 
 def test_question_file_is_well_formed():
     ids = [q["id"] for q in QUESTIONS]
     assert len(ids) == len(set(ids))
     for q in QUESTIONS:
-        assert q["split"] in ("dev", "test", "test2")
+        assert q["split"] in SPLITS
         assert q["difficulty"] in run_eval.DIFFICULTIES
         assert set(q) <= {"id", "split", "difficulty", "question", "sql", "ordered", "tags"}
         assert set(q.get("tags", [])) <= TAGS
-    assert {q["split"] for q in QUESTIONS} == {"dev", "test", "test2"}
+    assert {q["split"] for q in QUESTIONS} == set(SPLITS)
 
 
-def test_held_out_test2_is_only_loaded_by_name():
-    assert "test2" not in {q["split"] for q in run_eval.load_questions(split="all")}
-    test2 = run_eval.load_questions(split="test2")
-    assert len(test2) == 30 and {q["split"] for q in test2} == {"test2"}
+@pytest.mark.parametrize("split", run_eval.HELD_OUT)
+def test_later_held_out_sets_are_only_loaded_by_name(split):
+    assert split not in {q["split"] for q in run_eval.load_questions(split="all")}
+    held_out = run_eval.load_questions(split=split)
+    assert len(held_out) == 30 and {q["split"] for q in held_out} == {split}
 
 
 def test_every_ties_split_has_a_question_with_a_real_tie(conn):
     """A 'ties' question whose answer has one row can't catch a model that ignores ties."""
-    for split in ("dev", "test", "test2"):
+    for split in SPLITS:
         ties = [q for q in QUESTIONS if q["split"] == split and "ties" in q.get("tags", [])]
         assert any(len(run_query(conn, q["sql"]).rows) > 1 for q in ties), split
 

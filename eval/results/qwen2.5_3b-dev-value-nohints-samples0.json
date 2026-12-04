@@ -1,0 +1,39 @@
+{
+  "name": "qwen2.5_3b-dev-value-nohints-samples0",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": [
+    "d21",
+    "d22",
+    "d23",
+    "d24",
+    "d25",
+    "d26",
+    "d27",
+    "d28",
+    "d29",
+    "d30"
+  ],
+  "config": {
+    "value_hints": false,
+    "sample_rows": 0,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false
+  },
+  "minutes": 0.8,
+  "questions": 10,
+  "accuracy": 0.4,
+  "by_difficulty": {
+    "easy": 0.4,
+    "medium": 0.4,
+    "hard": null
+  },
+  "by_tag": {
+    "value": 0.4
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 0,
+  "mean_seconds": 4.6,
+  "median_seconds": 4.4
+}

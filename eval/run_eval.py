@@ -48,7 +48,8 @@ def evaluate(agent: Agent, questions: list[dict], log=print) -> list[dict]:
         result = agent.ask(q["question"])
         correct = result.ok and results_match(gold, result.result, ordered=q.get("ordered", False))
         records.append({
-            "id": q["id"], "split": q["split"], "difficulty": q["difficulty"], "question": q["question"],
+            "id": q["id"], "split": q["split"], "difficulty": q["difficulty"], "tags": q.get("tags", []),
+            "question": q["question"],
             "correct": correct, "executed": result.ok, "error": result.error,
             "sql": result.sql, "gold_sql": q["sql"],
             "attempts": [asdict(a) for a in result.attempts], "seconds": round(result.seconds, 2),
@@ -64,10 +65,12 @@ def summarize(records: list[dict]) -> dict:
         return round(sum(r["correct"] for r in rs) / len(rs), 3) if rs else None
 
     seconds = [r["seconds"] for r in records]
+    tags = sorted({t for r in records for t in r.get("tags", [])})
     return {
         "questions": len(records),
         "accuracy": accuracy(records),
         "by_difficulty": {d: accuracy([r for r in records if r["difficulty"] == d]) for d in DIFFICULTIES},
+        "by_tag": {t: accuracy([r for r in records if t in r.get("tags", [])]) for t in tags},
         "executed": accuracy([{"correct": r["executed"]} for r in records]),
         "fixed_by_retry": sum(r["correct"] and len(r["attempts"]) > 1 for r in records),
         "mean_seconds": round(statistics.mean(seconds), 1) if seconds else None,
@@ -134,7 +137,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     by_diff = ", ".join(f"{d} {v:.0%}" for d, v in summary["by_difficulty"].items() if v is not None)
-    print(f"\nExecution accuracy: {summary['accuracy']:.0%} ({by_diff})")
+    by_tag = "".join(f", tag {t} {v:.0%}" for t, v in summary["by_tag"].items())
+    print(f"\nExecution accuracy: {summary['accuracy']:.0%} ({by_diff}{by_tag})")
     print(f"Queries that ran: {summary['executed']:.0%}; fixed by a retry: {summary['fixed_by_retry']}")
     print(f"Median {summary['median_seconds']} s per question. Saved eval/results/{name}.jsonl")
     return 0

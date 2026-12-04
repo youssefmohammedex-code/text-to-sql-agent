@@ -16,8 +16,16 @@ def test_question_file_is_well_formed():
     for q in QUESTIONS:
         assert q["split"] in ("dev", "test")
         assert q["difficulty"] in run_eval.DIFFICULTIES
-        assert set(q) <= {"id", "split", "difficulty", "question", "sql", "ordered"}
+        assert set(q) <= {"id", "split", "difficulty", "question", "sql", "ordered", "tags"}
+        assert set(q.get("tags", [])) <= {"value"}
     assert {q["split"] for q in QUESTIONS} == {"dev", "test"}
+
+
+@pytest.mark.parametrize("q", [q for q in QUESTIONS if "value" in q.get("tags", [])], ids=lambda q: q["id"])
+def test_value_questions_have_an_answer_a_wrong_value_cannot_give(conn, q):
+    """'value' questions test spelling a stored value right ('United States' for 'the US'). A query
+    with a misspelled value returns 0 or NULL, so the right answer must not be 0 or NULL."""
+    assert run_query(conn, q["sql"]).rows[0][-1] not in (0, None)
 
 
 @pytest.mark.parametrize("q", QUESTIONS, ids=lambda q: q["id"])
@@ -62,6 +70,13 @@ def test_wrong_and_failed_answers_are_scored(conn, fake_llm):
     assert [(r["correct"], r["executed"]) for r in records] == [(False, True), (True, True), (False, False)]
     summary = run_eval.summarize(records)
     assert summary["accuracy"] == 0.333 and summary["executed"] == 0.667
+    assert summary["by_tag"] == {}
+
+    value_qs = run_eval.load_questions(ids=["d21", "d22"])
+    llm = fake_llm("SELECT COUNT(*) FROM customers WHERE country = 'United States'",
+                   "SELECT COUNT(*) FROM orders WHERE status = 'Returned'")
+    records = run_eval.evaluate(Agent(llm, conn, AgentConfig(max_retries=0)), value_qs, log=lambda *_: None)
+    assert run_eval.summarize(records)["by_tag"] == {"value": 0.5}
 
 
 def test_run_name_describes_the_settings():

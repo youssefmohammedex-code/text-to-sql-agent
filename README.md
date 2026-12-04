@@ -61,12 +61,14 @@ python -m sqlagent                    # interactive mode
 - numbers are compared at 2 decimals (`3` equals `3.0`, the text `'2024'` equals `2024`);
 - extra columns and a different column order are allowed, as long as every column the question asked for is there.
 
-**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 40 questions, each tagged easy, medium or hard, and split into:
+**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 60 questions, each tagged easy, medium or hard, and split into:
 
-- **dev (20):** for developing and tuning the agent;
-- **test (20):** held out. They're run only to report results, never to decide what to change.
+- **dev (30):** for developing and tuning the agent;
+- **test (30):** held out. They're run only to report results, never to decide what to change.
 
-The questions cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
+The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
+
+The other 20 (d21–d30, t21–t30, tagged `value`) word a stored value differently from how it is stored: "the US" for 'United States', "sent back" for 'returned', "cosmetics" for 'Beauty'. A misspelled value doesn't cause an error, it just matches nothing, so a test checks that none of these questions has 0 or NULL as its right answer.
 
 **Running it:**
 
@@ -111,7 +113,24 @@ What this shows:
 - **d07 is a coin flip.** Whether the model groups customers by id or by name changes with small prompt edits that have nothing to do with it (it came out right when *either* sample rows or value hints were removed). So the +5 for removing value hints is noise, not evidence against them.
 - **Value hints show no benefit here, because no dev question needs them.** Every value the questions use ('delivered', 'Egypt', 'Books') can be guessed from the question. That's a gap in the benchmark, not proof the feature is useless. Next: add questions whose wording differs from the stored value ("customers in the US" when the data says 'United States', "kitchen products" for 'Home & Kitchen') before deciding whether to keep it.
 
-The default settings stay as they are until those questions exist. The held-out test split hasn't been run yet.
+### Does the model need to see the stored values?
+
+The 10 dev `value` questions (d21–d30), run three ways. Value hints list every value of a short text column; sample rows show the first 3 rows of each table, which also shows some values.
+
+| Setup | Accuracy |
+|---|---|
+| Neither value hints nor sample rows | 40% |
+| Sample rows only | 60% |
+| Sample rows and value hints (the full setup) | **70%** |
+
+- **Seeing real values matters: +30 points.** Without them the model guesses `country = 'US'` and `name = 'Kitchen'`, and those queries run fine and return 0.
+- **Sample rows did most of it here**, in two ways. The first 3 categories happen to include 'Home & Kitchen'. The first 3 customers don't include the US, but they show 'Egypt' and 'Canada', and seeing full country names was enough for the model to write 'United States' instead of 'US'. On a bigger database most values wouldn't appear in 3 rows, and value hints would have to do that job.
+- **The value hints' own +10 is not a value fix.** The question it flipped (d22, "sent back") was wrong without hints because the model joined `order_items` and counted items instead of orders, a counting mistake, not a value mistake.
+- **What's left is synonyms.** With 'Beauty' and 'Clothing' listed in the prompt, the model still writes `name = 'Cosmetics'` and `LIKE 'Apparel%'`. Retries can't help, because the query runs: it just matches nothing. d30 is a logic error (it ignored "have placed at least one order").
+
+Decision: keep both features on. The idea to try next is a **value check**: before accepting a query, compare every text literal in its `WHERE` clause with the column's known values. If 'Cosmetics' isn't one of them, send the model a retry such as *"'Cosmetics' is not a value of categories.name; its values are 'Beauty', 'Books', …"*.
+
+The held-out test split hasn't been run yet.
 
 ## Tests
 
@@ -119,13 +138,14 @@ The default settings stay as they are until those questions exist. The held-out 
 python -m pytest -q
 ```
 
-93 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+134 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
 - [ ] Grow the benchmark to 100 questions, keeping the dev/test split.
 - [x] Ablation table: the gain from each feature on dev.
-- [ ] Questions whose wording differs from the stored values, to test value hints properly.
+- [x] Questions whose wording differs from the stored values, to test value hints properly.
+- [ ] Value check: retry when a `WHERE` literal isn't a known value of its column.
 - [ ] Confirm the final settings once on the held-out test split.
 - [ ] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.

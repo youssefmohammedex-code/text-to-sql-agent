@@ -6,6 +6,8 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
+**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth 7 more. Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%).
+
 Why measure? Here is a real answer from qwen2.5:3b that looks fine but is wrong:
 
 ```text
@@ -151,7 +153,29 @@ d29  categories.name LIKE 'Apparel%' matches no rows. Its values are: 'Beauty', 
 
 There were no false alarms on the other 28 questions, and the cost is one extra model call on the 2 questions where it fired (7 s and 17 s more). It's now on by default (`--no-value-check` turns it off). The 3 remaining dev misses are logic errors that no value check can see: grouping customers by name (d07), not keeping only the tied top months (d20), and ignoring "have placed at least one order" (d30).
 
-The held-out test split hasn't been run yet.
+### Held-out test split: 80%
+
+The 30 test questions, run once with the final settings after all the decisions above were made on dev. Nothing was changed after seeing these results.
+
+| Split (30 questions each) | All | Easy | Medium | Hard | `value` questions |
+|---|---|---|---|---|---|
+| dev (used for tuning) | 90% | 100% | 85% | 83% | 90% |
+| **test (held out)** | **80%** | 90% | 100% | **38%** | 90% |
+
+- **The features carried over.** Retries fixed a wrong column name (t06). The value check fired twice ('Cosmetics' → 'Beauty', 'Kitchen' → 'Home & Kitchen'), both real mistakes, both fixed, and there were no false alarms.
+- **Hard questions didn't carry over: 83% on dev, 38% on test (3 of 8).** The dev hard questions shaped the few-shot examples; the test ones need patterns the examples don't show. All 5 hard misses are logic errors in queries that ran:
+
+| Question | What the model did |
+|---|---|
+| t11: who wrote the most reviews, ties included | listed all 169 reviewers instead of only the tied top 2 (the same mistake as d20 on dev) |
+| t13: % of orders returned, to 1 decimal | right percentage, but didn't round (7.5625 instead of 7.6) |
+| t14: customers who ordered in both 2023 and 2024 | the condition reduces to "ordered in 2024" |
+| t17: average units per order | averaged per order *item*, not per order |
+| t18: customers whose first order was cancelled | took the lowest order ID as the first order, though the question defines first by date |
+
+- **The one easy miss is a meaning error:** "on their way" became `status = 'pending'` instead of `'shipped'`. The value check can't catch it, because 'pending' is a real value.
+
+So the main weakness is multi-step logic (ties, sets, level of aggregation), not SQL syntax or values. The next things to try are few-shot examples for those patterns, and a larger model. Any change will be decided on dev and then needs a new held-out set, because these 30 test questions have now been seen.
 
 ## Tests
 
@@ -167,7 +191,8 @@ python -m pytest -q
 - [x] Ablation table: the gain from each feature on dev.
 - [x] Questions whose wording differs from the stored values, to test value hints properly.
 - [x] Value check: retry when a text value in the query matches nothing in its column.
-- [ ] Confirm the final settings once on the held-out test split.
+- [x] Confirm the final settings once on the held-out test split (80%).
+- [ ] Few-shot examples for ties, set logic and per-group aggregation, checked on dev and then on a new held-out set.
 - [ ] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).

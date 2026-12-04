@@ -1,0 +1,29 @@
+{
+  "name": "qwen2.5_3b-test",
+  "model": "qwen2.5:3b",
+  "split": "test",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true
+  },
+  "minutes": 3.7,
+  "questions": 30,
+  "accuracy": 0.8,
+  "by_difficulty": {
+    "easy": 0.9,
+    "medium": 1.0,
+    "hard": 0.375
+  },
+  "by_tag": {
+    "value": 0.9
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 3,
+  "mean_seconds": 7.4,
+  "median_seconds": 5.8
+}

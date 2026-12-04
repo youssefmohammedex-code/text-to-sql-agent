@@ -1,0 +1,25 @@
+{
+  "name": "qwen2.5_3b-dev-retryempty",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": true
+  },
+  "minutes": 2.7,
+  "questions": 20,
+  "accuracy": 0.9,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.875,
+    "hard": 0.833
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 3,
+  "mean_seconds": 8.1,
+  "median_seconds": 5.9
+}

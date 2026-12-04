@@ -91,7 +91,27 @@ qwen2.5:3b on a laptop CPU (Ryzen 7 4750U, 16 GB RAM, no GPU), temperature 0, fi
 
 All of the gain is on hard questions (0% → 83%). Four of the baseline's seven misses were queries that failed to run; with retries every query runs, and three answers were fixed by feeding the error back. The two remaining misses are both logic errors, not syntax errors: grouping customers by name instead of id (the example above), and listing every month instead of only the tied top months.
 
-Still to do: measure each feature separately to see which ones matter, and score the held-out test split once.
+### Which features matter (ablations)
+
+Each run starts from the full setup and switches one feature off (or, last row, one extra feature on). Dev split, 20 questions, so **one question is 5 points**.
+
+| Change from the full setup | Accuracy | Change | Questions that changed |
+|---|---|---|---|
+| Full setup | 90% | – | – |
+| No retries | 75% | **−15** | d09, d15, d16: a wrong column name (`o.quantity`, `c.category_name`) that one retry fixes |
+| No few-shot examples | 75% | **−15** | d09 (a nonsense rating formula), d16 (grouped customers by name), d18 (a query that fails 3 times) |
+| No sample rows | 85% | −5 | lost d09 and d10 (counted customers *with* orders instead of without); gained d07 |
+| No value hints | 95% | +5 | gained d07, nothing lost |
+| Also retry on empty results | 90% | 0 | no query returned no rows, so it never triggered |
+
+What this shows:
+
+- **Retries and few-shot examples clearly matter.** Each is worth 3 questions, and the reason is visible in every changed answer: retries fix wrong column names from the error message alone; the examples teach the joins through `order_items` and grouping by id.
+- **Sample rows probably help** (2 questions gained, 1 lost).
+- **d07 is a coin flip.** Whether the model groups customers by id or by name changes with small prompt edits that have nothing to do with it (it came out right when *either* sample rows or value hints were removed). So the +5 for removing value hints is noise, not evidence against them.
+- **Value hints show no benefit here, because no dev question needs them.** Every value the questions use ('delivered', 'Egypt', 'Books') can be guessed from the question. That's a gap in the benchmark, not proof the feature is useless. Next: add questions whose wording differs from the stored value ("customers in the US" when the data says 'United States', "kitchen products" for 'Home & Kitchen') before deciding whether to keep it.
+
+The default settings stay as they are until those questions exist. The held-out test split hasn't been run yet.
 
 ## Tests
 
@@ -104,7 +124,9 @@ python -m pytest -q
 ## Roadmap
 
 - [ ] Grow the benchmark to 100 questions, keeping the dev/test split.
-- [ ] Ablation table: the gain from each feature (value hints, sample rows, few-shot, retries) on dev, then confirmed once on test.
+- [x] Ablation table: the gain from each feature on dev.
+- [ ] Questions whose wording differs from the stored values, to test value hints properly.
+- [ ] Confirm the final settings once on the held-out test split.
 - [ ] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).

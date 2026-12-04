@@ -1,0 +1,25 @@
+{
+  "name": "qwen2.5_3b-dev-nohints",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": false,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false
+  },
+  "minutes": 2.6,
+  "questions": 20,
+  "accuracy": 0.95,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 1.0,
+    "hard": 0.833
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 2,
+  "mean_seconds": 7.8,
+  "median_seconds": 6.3
+}

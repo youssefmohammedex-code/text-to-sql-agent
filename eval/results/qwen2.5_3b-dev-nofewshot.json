@@ -1,0 +1,25 @@
+{
+  "name": "qwen2.5_3b-dev-nofewshot",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": false,
+    "max_retries": 2,
+    "retry_on_empty": false
+  },
+  "minutes": 2.8,
+  "questions": 20,
+  "accuracy": 0.75,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.75,
+    "hard": 0.5
+  },
+  "executed": 0.95,
+  "fixed_by_retry": 0,
+  "mean_seconds": 8.5,
+  "median_seconds": 6.2
+}

@@ -22,8 +22,12 @@ def table() -> str:
 
     for r in runs:
         d = r["by_difficulty"]
+        accuracy = f"**{pct(r['accuracy'])}**"
+        if r.get("repeats", 1) > 1:  # mean of several runs, with the range of single runs
+            low, high = r["accuracy_range"]
+            accuracy += f" ({pct(low)}–{pct(high)}, {r['repeats']} runs)"
         lines.append(
-            f"| {r['name']} | {r['questions']} | **{pct(r['accuracy'])}** | {pct(d['easy'])} | {pct(d['medium'])} "
+            f"| {r['name']} | {r['questions']} | {accuracy} | {pct(d['easy'])} | {pct(d['medium'])} "
             f"| {pct(d['hard'])} | {pct(r['executed'])} | {r['fixed_by_retry']} | {r['median_seconds']} |"
         )
     return "\n".join(lines)

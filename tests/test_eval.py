@@ -93,6 +93,64 @@ def test_wrong_and_failed_answers_are_scored(conn, fake_llm):
     assert run_eval.summarize(records)["by_tag"] == {"value": 0.5}
 
 
+class FlakyLLM:
+    """Gets d01 right on odd calls and wrong on even ones; always gets d03 right."""
+
+    name = "flaky"
+
+    def __init__(self):
+        self.calls = 0
+
+    def chat(self, messages):
+        question = messages[-1]["content"]
+        if "cancelled" in question:
+            return "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'"
+        self.calls += 1
+        return "SELECT COUNT(*) FROM customers" if self.calls % 2 else "SELECT 1"
+
+
+def test_repeated_runs_report_the_share_right_and_the_spread(conn):
+    from sqlagent.agent import Agent, AgentConfig
+
+    questions = run_eval.load_questions(ids=["d01", "d03"])
+    agent = Agent(FlakyLLM(), conn, AgentConfig(max_retries=0))
+    records = run_eval.evaluate(agent, questions, log=lambda *_: None, repeats=3)
+    d01, d03 = records
+    assert d01["correct"] == 0.667 and [r["correct"] for r in d01["runs"]] == [True, False, True]
+    assert d03["correct"] == 1.0 and len(d03["runs"]) == 3
+    assert d01["sql"] == "SELECT COUNT(*) FROM customers"  # top-level fields are the first run's
+
+    summary = run_eval.summarize(records)
+    assert summary["repeats"] == 3
+    assert summary["accuracy"] == 0.833  # mean over runs: (2/3 + 1) / 2
+    assert summary["run_accuracies"] == [1.0, 0.5, 1.0] and summary["accuracy_range"] == [0.5, 1.0]
+    assert (summary["always_right"], summary["always_wrong"], summary["flaky"]) == (1, 0, ["d01"])
+
+
+def test_repeats_in_the_command_line(tmp_path, monkeypatch, db_path, capsys):
+    monkeypatch.setattr(run_eval, "RESULTS", tmp_path)
+    args = ["--ids", "d01", "d03", "--db", str(db_path), "--retries", "0", "--repeats", "2"]
+    assert run_eval.main(args, llm=FlakyLLM()) == 0
+    out = capsys.readouterr().out
+    assert "single runs ranged 50%-100%" in out and "flaky 1: d01" in out
+    report = json.loads((tmp_path / "flaky-dev-x2-retries0.json").read_text(encoding="utf-8"))
+    assert report["repeats"] == 2 and report["flaky"] == ["d01"]
+
+
+def test_summary_table_shows_the_range(tmp_path, monkeypatch):
+    from eval import summarize
+
+    monkeypatch.setattr(summarize, "RESULTS", tmp_path)
+    base = {"questions": 2, "by_difficulty": {"easy": 1.0, "medium": None, "hard": None},
+            "executed": 1.0, "fixed_by_retry": 0, "median_seconds": 1.0}
+    (tmp_path / "a.json").write_text(json.dumps({**base, "name": "one", "accuracy": 1.0}), encoding="utf-8")
+    (tmp_path / "b.json").write_text(json.dumps({**base, "name": "three", "accuracy": 0.833, "repeats": 3,
+                                                 "accuracy_range": [0.5, 1.0]}), encoding="utf-8")
+    table = summarize.table()
+    assert "| one | 2 | **100%** |" in table
+    assert "| three | 2 | **83%** (50%–100%, 3 runs) |" in table
+
+
 def test_run_name_describes_the_settings():
     from sqlagent.agent import AgentConfig
 

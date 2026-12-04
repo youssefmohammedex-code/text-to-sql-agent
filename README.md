@@ -87,6 +87,7 @@ Questions are also tagged by the pattern that makes them hard, so results can be
 python -m eval.run_eval                                       # dev split, all features on
 python -m eval.run_eval --no-few-shot --retries 0             # one feature off at a time
 python -m eval.run_eval --ids d16 d18                         # debug a few questions
+python -m eval.run_eval --repeats 3                           # ask each question 3 times, report the spread
 python -m eval.run_eval --split test                          # first held-out set (already used)
 python -m eval.run_eval --split test2                         # second held-out set: once, after all tuning
 python -m eval.summarize                                      # Markdown table of all runs
@@ -216,17 +217,48 @@ All 60 questions with the same default settings, on the same laptop CPU. No sett
 - **llama3.2:3b is both slower and less accurate than qwen2.5:3b.** Its typical mistake is using the wrong column: `products.name = 'Clothing'` for a *category*, or `category_id = 1` with a comment saying Beauty. It ignored the value check's suggestions in those cases too.
 - **Some questions no model gets right.** All three miss the same 4: ties (d20, t11), averaging per order rather than per item (t17), and "first order by date" (t18). qwen2.5:7b also misses "ordered in both years" (t14). A bigger model alone doesn't fix multi-step logic, so that's where the agent's design has to improve next.
 
+### Starting point for the next round: 45 dev questions, 3 runs each
+
+Before trying fixes for the hard patterns, I measured where they start, on all 45 dev questions including the new practice questions d31–d45. Each question was asked 3 times (`--repeats 3`), so a change can later be told apart from luck. Settings unchanged, qwen2.5:3b.
+
+| Dev split, 45 questions | Accuracy |
+|---|---|
+| Mean of 3 runs | **71%** |
+| Single runs | 71%, 71%, 71% |
+| Right in all 3 runs / wrong in all 3 / mixed | 32 / 13 / **0** |
+
+| Pattern (questions) | `value` (10) | `sets` (5) | `per-group` (5) | `ties` (4) | `first-last` (3) | `ratio` (2) |
+|---|---|---|---|---|---|---|
+| Accuracy | 90% | 80% | 60% | 25% | **0%** | **0%** |
+
+- **This time every question gave the same verdict in all 3 runs.** The variation seen earlier comes from value-check retries; here only a few questions needed a retry, and those came out the same each time. So the spread doesn't hide a better or worse agent, and 71% is the starting point. Settings will still be compared over 3 runs, since a change that triggers more retries can bring the variation back.
+- **The drop from 90% (30 questions) to 71% is the new practice questions:** 10 of the 15 are always wrong. They were written to target the patterns the held-out run showed as weak, so they work as intended.
+- **The 13 always-wrong questions are almost all logic errors in queries that run:**
+
+| Pattern | Question | What the model did |
+|---|---|---|
+| ties | d20, d31, d32 | `LIMIT 1 OFFSET 1` for "second-highest, ties included"; compared every customer's review count with the top 5-star count |
+| sets | d35 | 8 products instead of 6 for "ordered from France but never from India" |
+| per-group | d39, d40 | `orders.quantity` (the column is on `order_items`), still wrong after 2 retries; counted orders per customer instead of customers |
+| first-last | d41, d42, d43 | "exactly one order in 2024" for "first ever order in 2024"; dropped the 5-star filter; `MAX(order_id)` instead of latest by date |
+| ratio | d44, d45 | the share of customers who *did* order; a misplaced `CAST(...)` that 2 retries didn't fix |
+| other | d07, d30 | grouped customers by name (the known coin flip); ignored "have placed at least one order" |
+
+- **Time:** 39 minutes, a median of 11.7 s per question. Another model was running on the same CPU for part of the run, so the times are higher than in the tables above; the answers aren't affected.
+
+Next: few-shot examples for ties, first-last and ratio, and suggestions ranked by meaning, each compared with this baseline on dev over 3 runs. test2 is run once, at the end.
+
 ## Tests
 
 ```powershell
 python -m pytest -q
 ```
 
-208 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+211 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
-- [ ] Grow the benchmark to 100 questions, keeping the dev/test split.
+- [x] Grow the benchmark to 100 questions, keeping the dev/test split (105, with a second held-out set).
 - [x] Ablation table: the gain from each feature on dev.
 - [x] Questions whose wording differs from the stored values, to test value hints properly.
 - [x] Value check: retry when a text value in the query matches nothing in its column.
@@ -236,7 +268,7 @@ python -m pytest -q
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
 - [x] A small Streamlit UI that shows the SQL, the result table and the retries.
-- [ ] Run each benchmark question several times and report the spread, not one run.
+- [x] Run each benchmark question several times and report the spread, not one run.
 - [ ] Rank the value check's suggestions by meaning (embeddings), not alphabetically.
 
 ## Project layout

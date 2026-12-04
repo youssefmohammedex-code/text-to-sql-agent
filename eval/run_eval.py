@@ -44,45 +44,88 @@ def load_questions(path: Path = QUESTIONS, split: str = "all", ids: list[str] | 
     return questions
 
 
-def evaluate(agent: Agent, questions: list[dict], log=print) -> list[dict]:
+def evaluate(agent: Agent, questions: list[dict], log=print, repeats: int = 1) -> list[dict]:
+    """Ask every question `repeats` times.
+
+    With one run, `correct` and `executed` are True/False. With several, they are the share of runs that
+    were right (0.0 to 1.0), and `runs` holds every run; the top-level SQL and attempts are the first run's.
+    The model isn't fully repeatable (a retry can go differently from one run to the next), so comparing
+    two settings on single runs can mistake luck for an improvement.
+    """
     records = []
     for q in questions:
         gold = run_query(agent.conn, q["sql"])
-        result = agent.ask(q["question"])
-        correct = result.ok and results_match(gold, result.result, ordered=q.get("ordered", False))
-        records.append({
+        runs = [_run_once(agent, q, gold) for _ in range(repeats)]
+        first = runs[0]
+        record = {
             "id": q["id"], "split": q["split"], "difficulty": q["difficulty"], "tags": q.get("tags", []),
-            "question": q["question"],
-            "correct": correct, "executed": result.ok, "error": result.error,
-            "sql": result.sql, "gold_sql": q["sql"],
-            "attempts": [asdict(a) for a in result.attempts], "seconds": round(result.seconds, 2),
-            "rows": len(result.result.rows) if result.ok else None, "gold_rows": len(gold.rows),
-        })
-        mark = "ok  " if correct else ("WRONG" if result.ok else "ERROR")
-        log(f"{mark} {q['id']:>4} {result.seconds:6.1f}s  {len(result.attempts)} try  {q['question'][:70]}")
+            "question": q["question"], **first, "gold_sql": q["sql"], "gold_rows": len(gold.rows),
+        }
+        if repeats > 1:
+            record["correct"] = round(sum(r["correct"] for r in runs) / repeats, 3)
+            record["executed"] = round(sum(r["executed"] for r in runs) / repeats, 3)
+            record["seconds"] = round(statistics.mean(r["seconds"] for r in runs), 2)
+            record["runs"] = runs
+            right = sum(r["correct"] for r in runs)
+            mark = "ok  " if right == repeats else ("WRONG" if right == 0 else "FLAKY")
+            log(f"{mark} {q['id']:>4} {right}/{repeats} right  {record['seconds']:6.1f}s avg  {q['question'][:60]}")
+        else:
+            mark = "ok  " if first["correct"] else ("WRONG" if first["executed"] else "ERROR")
+            log(f"{mark} {q['id']:>4} {first['seconds']:6.1f}s  {len(first['attempts'])} try  {q['question'][:70]}")
+        records.append(record)
     return records
 
 
-def summarize(records: list[dict]) -> dict:
-    def accuracy(rs):
-        return round(sum(r["correct"] for r in rs) / len(rs), 3) if rs else None
-
-    seconds = [r["seconds"] for r in records]
-    tags = sorted({t for r in records for t in r.get("tags", [])})
+def _run_once(agent: Agent, q: dict, gold) -> dict:
+    result = agent.ask(q["question"])
     return {
-        "questions": len(records),
-        "accuracy": accuracy(records),
-        "by_difficulty": {d: accuracy([r for r in records if r["difficulty"] == d]) for d in DIFFICULTIES},
-        "by_tag": {t: accuracy([r for r in records if t in r.get("tags", [])]) for t in tags},
-        "executed": accuracy([{"correct": r["executed"]} for r in records]),
-        "fixed_by_retry": sum(r["correct"] and len(r["attempts"]) > 1 for r in records),
-        "mean_seconds": round(statistics.mean(seconds), 1) if seconds else None,
-        "median_seconds": round(statistics.median(seconds), 1) if seconds else None,
+        "correct": result.ok and results_match(gold, result.result, ordered=q.get("ordered", False)),
+        "executed": result.ok, "error": result.error, "sql": result.sql,
+        "attempts": [asdict(a) for a in result.attempts], "seconds": round(result.seconds, 2),
+        "rows": len(result.result.rows) if result.ok else None,
     }
 
 
-def run_name(model: str, split: str, config: AgentConfig) -> str:
+def summarize(records: list[dict]) -> dict:
+    def runs_of(r):
+        return r.get("runs") or [r]
+
+    def accuracy(rs, key="correct"):  # share of all runs of these questions; computed from runs, rounded once
+        runs = [run for r in rs for run in runs_of(r)]
+        return round(sum(run[key] for run in runs) / len(runs), 3) if runs else None
+
+    seconds = [r["seconds"] for r in records]
+    tags = sorted({t for r in records for t in r.get("tags", [])})
+    repeats = len(runs_of(records[0])) if records else 1
+    summary = {
+        "questions": len(records),
+        "repeats": repeats,
+        "accuracy": accuracy(records),
+        "by_difficulty": {d: accuracy([r for r in records if r["difficulty"] == d]) for d in DIFFICULTIES},
+        "by_tag": {t: accuracy([r for r in records if t in r.get("tags", [])]) for t in tags},
+        "executed": accuracy(records, key="executed"),
+        # per run, averaged over runs: how many answers a retry turned from wrong into right
+        "fixed_by_retry": round(sum(run["correct"] and len(run["attempts"]) > 1
+                                    for r in records for run in runs_of(r)) / repeats, 1),
+        "mean_seconds": round(statistics.mean(seconds), 1) if seconds else None,
+        "median_seconds": round(statistics.median(seconds), 1) if seconds else None,
+    }
+    if repeats > 1:
+        per_run = [round(sum(r["runs"][i]["correct"] for r in records) / len(records), 3) for i in range(repeats)]
+        summary.update({
+            "run_accuracies": per_run,
+            "accuracy_range": [min(per_run), max(per_run)],
+            "always_right": sum(r["correct"] == 1 for r in records),
+            "always_wrong": sum(r["correct"] == 0 for r in records),
+            "flaky": sorted(r["id"] for r in records if 0 < r["correct"] < 1),
+        })
+    return summary
+
+
+def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> str:
     parts = [model, split]
+    if repeats > 1:
+        parts.append(f"x{repeats}")
     if not config.value_hints:
         parts.append("nohints")
     if config.sample_rows != 3:
@@ -112,7 +155,9 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser.add_argument("--retry-on-empty", action="store_true", help="also retry when a query returns no rows")
     parser.add_argument("--no-value-check", action="store_true",
                         help="don't retry when a text value in the query matches nothing in its column")
-    parser.add_argument("--name",help="results file name (default: built from the settings)")
+    parser.add_argument("--repeats", type=int, default=1,
+                        help="ask every question this many times and report the spread (use 3+ to compare settings)")
+    parser.add_argument("--name", help="results file name (default: built from the settings)")
     args = parser.parse_args(argv)
 
     if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
@@ -127,11 +172,14 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         print("No questions match.", file=sys.stderr)
         return 1
 
-    name = args.name or run_name(llm.name, args.split, config)
-    print(f"{len(questions)} questions, model {llm.name}, settings {asdict(config)}\n")
+    if args.repeats < 1:
+        parser.error("--repeats must be at least 1")
+    name = args.name or run_name(llm.name, args.split, config, args.repeats)
+    times = f", {args.repeats} runs each" if args.repeats > 1 else ""
+    print(f"{len(questions)} questions{times}, model {llm.name}, settings {asdict(config)}\n")
     started = time.perf_counter()
     try:
-        records = evaluate(agent, questions)
+        records = evaluate(agent, questions, repeats=args.repeats)
     except (LLMError, QueryError) as e:
         print(e, file=sys.stderr)
         return 1
@@ -148,6 +196,11 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     by_diff = ", ".join(f"{d} {v:.0%}" for d, v in summary["by_difficulty"].items() if v is not None)
     by_tag = "".join(f", tag {t} {v:.0%}" for t, v in summary["by_tag"].items())
     print(f"\nExecution accuracy: {summary['accuracy']:.0%} ({by_diff}{by_tag})")
+    if args.repeats > 1:
+        low, high = summary["accuracy_range"]
+        print(f"Mean of {args.repeats} runs; single runs ranged {low:.0%}-{high:.0%}. "
+              f"Always right {summary['always_right']}, always wrong {summary['always_wrong']}, "
+              f"flaky {len(summary['flaky'])}: {' '.join(summary['flaky']) or '-'}")
     print(f"Queries that ran: {summary['executed']:.0%}; fixed by a retry: {summary['fixed_by_retry']}")
     print(f"Median {summary['median_seconds']} s per question. Saved eval/results/{name}.jsonl")
     return 0

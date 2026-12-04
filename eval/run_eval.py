@@ -1,7 +1,8 @@
 """Benchmark the agent: execution accuracy on eval/questions.jsonl.
 
     python -m eval.run_eval                         # dev split, default settings, qwen2.5:3b
-    python -m eval.run_eval --split test            # the held-out questions: run rarely, never tune on them
+    python -m eval.run_eval --split test            # the first held-out set (already used once)
+    python -m eval.run_eval --split test2           # the second held-out set: run once, after all tuning
     python -m eval.run_eval --no-few-shot --retries 0 --name baseline
     python -m eval.run_eval --ids d04 d16           # just a few questions while debugging
 
@@ -34,7 +35,9 @@ DIFFICULTIES = ("easy", "medium", "hard")
 
 def load_questions(path: Path = QUESTIONS, split: str = "all", ids: list[str] | None = None) -> list[dict]:
     questions = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if split != "all":
+    if split == "all":  # dev and test; the held-out test2 split is only ever run by name
+        questions = [q for q in questions if q["split"] != "test2"]
+    elif split != "every":
         questions = [q for q in questions if q["split"] == split]
     if ids:
         questions = [q for q in questions if q["id"] in ids]
@@ -98,7 +101,8 @@ def run_name(model: str, split: str, config: AgentConfig) -> str:
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_eval", description=__doc__.split("\n")[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    parser.add_argument("--split", choices=["dev", "test", "test2", "all"], default="dev",
+                        help="all = dev + test. test2 is the second held-out set: run it once, at the end")
     parser.add_argument("--ids", nargs="+", help="only these question ids")
     parser.add_argument("--db", default=str(DEFAULT_DB))
     parser.add_argument("--no-hints", action="store_true", help="don't list column values in the schema")

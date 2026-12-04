@@ -69,14 +69,17 @@ streamlit run app.py                  # the web app
 - numbers are compared at 2 decimals (`3` equals `3.0`, the text `'2024'` equals `2024`);
 - extra columns and a different column order are allowed, as long as every column the question asked for is there.
 
-**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 60 questions, each tagged easy, medium or hard, and split into:
+**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 90 questions, each tagged easy, medium or hard, and split into:
 
 - **dev (30):** for developing and tuning the agent;
-- **test (30):** held out. They're run only to report results, never to decide what to change.
+- **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
+- **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They're run once, at the end. `--split all` leaves them out, so they're never run by accident.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 
 The other 20 (d21–d30, t21–t30, tagged `value`) word a stored value differently from how it is stored: "the US" for 'United States', "sent back" for 'returned', "cosmetics" for 'Beauty'. A misspelled value doesn't cause an error, it just matches nothing, so a test checks that none of these questions has 0 or NULL as its right answer.
+
+Questions are also tagged by the pattern that makes them hard, so results can be broken down by weakness: `ties` ("if several tie, return all"), `sets` ("in both years", "never ordered"), `per-group` (aggregate per order or per customer first, then average), `first-last` (first or latest order by date) and `ratio` (percentages). test2 is weighted toward these (14 of its 30 questions are hard, against 8 in test). A test makes sure each split has at least one `ties` question with a real tie, because a one-row answer can't catch a model that ignores ties.
 
 **Running it:**
 
@@ -84,7 +87,8 @@ The other 20 (d21–d30, t21–t30, tagged `value`) word a stored value differen
 python -m eval.run_eval                                       # dev split, all features on
 python -m eval.run_eval --no-few-shot --retries 0             # one feature off at a time
 python -m eval.run_eval --ids d16 d18                         # debug a few questions
-python -m eval.run_eval --split test                          # held-out score, run rarely
+python -m eval.run_eval --split test                          # first held-out set (already used)
+python -m eval.run_eval --split test2                         # second held-out set: once, after all tuning
 python -m eval.summarize                                      # Markdown table of all runs
 ```
 
@@ -218,7 +222,7 @@ All 60 questions with the same default settings, on the same laptop CPU. No sett
 python -m pytest -q
 ```
 
-155 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+192 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 

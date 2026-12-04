@@ -1,0 +1,29 @@
+{
+  "name": "llama3.2_3b-all",
+  "model": "llama3.2:3b",
+  "split": "all",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true
+  },
+  "minutes": 15.6,
+  "questions": 60,
+  "accuracy": 0.767,
+  "by_difficulty": {
+    "easy": 0.952,
+    "medium": 0.76,
+    "hard": 0.5
+  },
+  "by_tag": {
+    "value": 0.75
+  },
+  "executed": 0.983,
+  "fixed_by_retry": 1,
+  "mean_seconds": 15.6,
+  "median_seconds": 11.4
+}

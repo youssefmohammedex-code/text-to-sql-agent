@@ -6,7 +6,7 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
-**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth 7 more. Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%).
+**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth 7 more. Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions.
 
 Why measure? Here is a real answer from qwen2.5:3b that looks fine but is wrong:
 
@@ -177,6 +177,21 @@ The 30 test questions, run once with the final settings after all the decisions 
 
 So the main weakness is multi-step logic (ties, sets, level of aggregation), not SQL syntax or values. The next things to try are few-shot examples for those patterns, and a larger model. Any change will be decided on dev and then needs a new held-out set, because these 30 test questions have now been seen.
 
+### Which model? Accuracy against speed
+
+All 60 questions with the same default settings, on the same laptop CPU. No settings were changed for any model. The settings were tuned with qwen2.5:3b, which may favor it slightly.
+
+| Model | Size | All 60 | dev | test | Hard (14) | `value` (20) | Median s/question | Whole benchmark |
+|---|---|---|---|---|---|---|---|---|
+| llama3.2:3b | 2.0 GB | 77% | 80% | 73% | 50% | 75% | 11.4 | 16 min |
+| qwen2.5:3b | 1.9 GB | 85% | 90% | 80% | 57% | 90% | **6.0** | **9 min** |
+| qwen2.5:7b | 4.7 GB | **92%** | 97% | 87% | **64%** | **100%** | 12.6 | 19 min |
+
+- **qwen2.5:7b is the most accurate, at about twice the time:** +7 points over qwen2.5:3b, and it got every `value` question right. It rarely needed a retry (1 question, against 8 for the 3B).
+- **qwen2.5:3b is the best trade-off on a laptop:** 85% in half the time. It stays the default.
+- **llama3.2:3b is both slower and less accurate than qwen2.5:3b.** Its typical mistake is using the wrong column: `products.name = 'Clothing'` for a *category*, or `category_id = 1` with a comment saying Beauty. It ignored the value check's suggestions in those cases too.
+- **Some questions no model gets right.** All three miss the same 4: ties (d20, t11), averaging per order rather than per item (t17), and "first order by date" (t18). qwen2.5:7b also misses "ordered in both years" (t14). A bigger model alone doesn't fix multi-step logic, so that's where the agent's design has to improve next.
+
 ## Tests
 
 ```powershell
@@ -193,7 +208,7 @@ python -m pytest -q
 - [x] Value check: retry when a text value in the query matches nothing in its column.
 - [x] Confirm the final settings once on the held-out test split (80%).
 - [ ] Few-shot examples for ties, set logic and per-group aggregation, checked on dev and then on a new held-out set.
-- [ ] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
+- [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
 - [ ] A small Streamlit UI that shows the SQL, the result table and the retries.

@@ -1,0 +1,29 @@
+{
+  "name": "qwen2.5_7b-all",
+  "model": "qwen2.5:7b",
+  "split": "all",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true
+  },
+  "minutes": 18.6,
+  "questions": 60,
+  "accuracy": 0.917,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 1.0,
+    "hard": 0.643
+  },
+  "by_tag": {
+    "value": 1.0
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 0,
+  "mean_seconds": 18.6,
+  "median_seconds": 12.6
+}

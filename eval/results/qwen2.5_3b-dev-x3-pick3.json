@@ -1,0 +1,52 @@
+{
+  "name": "qwen2.5_3b-dev-x3-pick3",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "rank_values": false,
+    "pick_examples": 3
+  },
+  "minutes": 19.8,
+  "questions": 45,
+  "repeats": 3,
+  "accuracy": 0.696,
+  "by_difficulty": {
+    "easy": 0.909,
+    "medium": 0.767,
+    "hard": 0.429
+  },
+  "by_tag": {
+    "first-last": 0.333,
+    "per-group": 0.4,
+    "ratio": 1.0,
+    "sets": 0.2,
+    "ties": 0.5,
+    "value": 0.833
+  },
+  "executed": 0.941,
+  "fixed_by_retry": 0.7,
+  "mean_seconds": 8.8,
+  "median_seconds": 8.5,
+  "run_accuracies": [
+    0.711,
+    0.689,
+    0.689
+  ],
+  "accuracy_range": [
+    0.689,
+    0.711
+  ],
+  "always_right": 31,
+  "always_wrong": 13,
+  "flaky": [
+    "d30"
+  ]
+}

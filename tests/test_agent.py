@@ -142,3 +142,25 @@ def test_explain_sends_the_result(conn, fake_llm):
     result = agent.ask("Which country has the most customers?")
     assert agent.explain(result) == "Egypt has the most."
     assert "Egypt | 65" in llm.calls[1][0]["content"]
+
+
+def test_rank_values_puts_the_likely_value_first(conn, fake_llm, fake_embedder):
+    llm = fake_llm(COSMETICS, BEAUTY)
+    agent = Agent(llm, conn, AgentConfig(rank_values=True), embedder=fake_embedder("cosmetics beauty"))
+    result = agent.ask("How many cosmetics products?")
+    assert result.sql == BEAUTY
+    assert "closest in meaning first: 'Beauty', " in llm.calls[1][-1]["content"]
+
+
+def test_pick_examples_shows_the_closest_ones_closest_last(conn, fake_llm, fake_embedder):
+    llm = fake_llm("SELECT 1")
+    embedder = fake_embedder("percentage", "tie", "latest")
+    agent = Agent(llm, conn, AgentConfig(pick_examples=2), embedder=embedder)
+    agent.ask("What percentage of reviews are 5 stars, as a percentage? If several tie, return all.")
+    shown = [m["content"] for m in llm.calls[0][1:-1:2]]
+    assert len(shown) == 2
+    assert "percentage" in shown[-1] and "tie" in shown[0]
+
+
+def test_no_embedding_model_is_needed_by_default(conn, fake_llm):
+    assert Agent(fake_llm(), conn).embedder is None

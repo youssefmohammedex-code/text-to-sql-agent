@@ -11,6 +11,7 @@ import time
 from dataclasses import dataclass, field
 
 from .db import QueryError, QueryResult, describe_schema, run_query
+from .embed import Embedder, OllamaEmbedder, rank
 from .llm import LLM
 from .values import ValueProblem, find_value_problems, text_columns
 
@@ -117,6 +118,9 @@ class AgentConfig:
     retry_on_empty: bool = False  # also ask again when the query returns no rows
     value_check: bool = True      # ask again when a text value in the query matches nothing in its column
     pattern_examples: bool = False  # also show PATTERN_SHOT (ties, first/latest, percentages, per group)
+    rank_values: bool = False     # order the value check's suggestions by meaning (needs an embedding model)
+    pick_examples: int = 0        # if > 0: show only this many examples, the ones closest in meaning to the
+                                  # question, from FEW_SHOT + PATTERN_SHOT (overrides the two settings above)
 
 
 @dataclass
@@ -159,17 +163,28 @@ def format_table(result: QueryResult, max_rows: int = 20) -> str:
 
 
 class Agent:
-    def __init__(self, llm: LLM, conn: sqlite3.Connection, config: AgentConfig | None = None):
+    def __init__(self, llm: LLM, conn: sqlite3.Connection, config: AgentConfig | None = None,
+                 embedder: Embedder | None = None):
         self.llm = llm
         self.conn = conn
         self.config = config or AgentConfig()
         self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints)
         self._columns: dict[str, dict[str, str]] | None = None
+        if embedder is None and (self.config.rank_values or self.config.pick_examples):
+            embedder = OllamaEmbedder()
+        self.embedder = embedder
+
+    def examples_for(self, question: str) -> list[tuple[str, str]]:
+        if self.config.pick_examples > 0:
+            pool = FEW_SHOT + PATTERN_SHOT
+            closest = rank(self.embedder, question, [q for q, _ in pool])[:self.config.pick_examples]
+            sql_of = dict(pool)
+            return [(q, sql_of[q]) for q in reversed(closest)]  # the closest example last, next to the question
+        return (FEW_SHOT if self.config.few_shot else []) + (PATTERN_SHOT if self.config.pattern_examples else [])
 
     def messages_for(self, question: str) -> list[dict]:
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema)}]
-        examples = (FEW_SHOT if self.config.few_shot else []) + (PATTERN_SHOT if self.config.pattern_examples else [])
-        for example_question, example_sql in examples:
+        for example_question, example_sql in self.examples_for(question):
             messages.append({"role": "user", "content": example_question})
             messages.append({"role": "assistant", "content": f"```sql\n{example_sql}\n```"})
         messages.append({"role": "user", "content": question})
@@ -212,7 +227,8 @@ class Agent:
     def _value_problems(self, sql: str) -> list[ValueProblem]:
         if self._columns is None:
             self._columns = text_columns(self.conn)
-        return find_value_problems(self.conn, sql, self._columns)
+        ranker = (lambda literal, values: rank(self.embedder, literal, values)) if self.config.rank_values else None
+        return find_value_problems(self.conn, sql, self._columns, rank=ranker)
 
     def explain(self, result: AgentResult, max_rows: int = 20) -> str:
         """A short plain-language answer from the query result (used by the CLI, not the benchmark)."""

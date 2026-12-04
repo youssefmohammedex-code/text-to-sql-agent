@@ -58,3 +58,30 @@ def test_each_problem_is_reported_once(conn):
 def test_cte_columns_and_unparseable_sql_are_skipped(conn):
     assert problems(conn, "WITH m AS (SELECT status AS s FROM orders) SELECT COUNT(*) FROM m WHERE s = 'x'") == []
     assert problems(conn, "SELECT FROM WHERE ((") == []
+
+
+def test_suggestions_ranked_by_meaning(conn, fake_embedder):
+    from sqlagent.embed import rank
+
+    embedder = fake_embedder("cosmetics beauty", "apparel clothing")
+
+    def ranker(literal, values):
+        return rank(embedder, literal, values)
+
+    sql = "SELECT COUNT(*) FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = '{}'"
+    [problem] = find_value_problems(conn, sql.format("Cosmetics"), rank=ranker)
+    assert problem.ranked and problem.all_values and problem.suggestions[0] == "Beauty"
+    assert len(problem.suggestions) == 8  # every value is still listed, only the order changes
+    assert "Its values, closest in meaning first: 'Beauty'" in problem.describe()
+    [problem] = find_value_problems(conn, sql.format("Apparel%").replace("=", "LIKE"), rank=ranker)
+    assert problem.suggestions[0] == "Clothing"  # the LIKE wildcard is dropped before ranking
+
+
+def test_big_columns_ranked_by_meaning_keep_a_short_list(conn, fake_embedder):
+    from sqlagent.embed import rank
+
+    embedder = fake_embedder("speaker")
+    [problem] = find_value_problems(conn, "SELECT * FROM products WHERE name = 'speakers'",
+                                    rank=lambda literal, values: rank(embedder, literal, values))
+    assert not problem.all_values and len(problem.suggestions) == 5
+    assert "Speaker" in problem.suggestions[0]

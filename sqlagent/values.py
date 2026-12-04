@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import difflib
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import sqlglot
@@ -20,6 +21,10 @@ from sqlglot.optimizer.qualify import qualify
 
 LIST_ALL_UP_TO = 30       # list every value of columns with at most this many distinct values
 MAX_SCAN = 5_000          # distinct values read when looking for close matches in bigger columns
+SUGGEST = 5               # suggestions for bigger columns
+
+# Orders candidate values by how close they are in meaning to the literal, closest first.
+Ranker = Callable[[str, list[str]], list[str]]
 
 
 @dataclass
@@ -30,12 +35,17 @@ class ValueProblem:
     literal: str
     suggestions: list[str] = field(default_factory=list)
     all_values: bool = False  # True when `suggestions` is every value of the column
+    ranked: bool = False      # True when `suggestions` are ordered by meaning, closest first
 
     def describe(self) -> str:
         text = f"{self.table}.{self.column} {self.operator} {self.literal!r} matches no rows."
         if self.suggestions:
             values = ", ".join(repr(v) for v in self.suggestions)
-            text += f" Its values are: {values}." if self.all_values else f" Similar values: {values}."
+            if self.ranked:
+                kind = "Its values" if self.all_values else "Similar values"
+                text += f" {kind}, closest in meaning first: {values}."
+            else:
+                text += f" Its values are: {values}." if self.all_values else f" Similar values: {values}."
         return text
 
 
@@ -69,9 +79,12 @@ def _comparisons(tree: exp.Expression):
             yield left, operator, right.this
 
 
-def find_value_problems(conn: sqlite3.Connection, sql: str,
-                        schema: dict[str, dict[str, str]] | None = None) -> list[ValueProblem]:
+def find_value_problems(conn: sqlite3.Connection, sql: str, schema: dict[str, dict[str, str]] | None = None,
+                        rank: Ranker | None = None) -> list[ValueProblem]:
     """Text literals in `sql` that match no row of the column they're compared with.
+
+    Suggestions are in alphabetical order (every value) or by spelling (bigger columns), unless `rank`
+    is given: then they're ordered by meaning, so 'Beauty' comes first for 'Cosmetics'.
 
     Returns [] when the query can't be parsed: the check is a helper, never a reason to fail.
     """
@@ -93,8 +106,9 @@ def find_value_problems(conn: sqlite3.Connection, sql: str,
         seen.add((table, column.name, operator, literal))
         if _matches(conn, table, column.name, operator, literal):
             continue
-        suggestions, all_values = _suggest(conn, table, column.name, literal)
-        problems.append(ValueProblem(table, column.name, operator, literal, suggestions, all_values))
+        suggestions, all_values = _suggest(conn, table, column.name, literal, rank)
+        problems.append(ValueProblem(table, column.name, operator, literal, suggestions, all_values,
+                                     ranked=rank is not None and bool(suggestions)))
     return problems
 
 
@@ -104,15 +118,19 @@ def _matches(conn, table: str, column: str, operator: str, literal: str) -> bool
     return row is not None
 
 
-def _suggest(conn, table: str, column: str, literal: str) -> tuple[list[str], bool]:
+def _suggest(conn, table: str, column: str, literal: str, rank: Ranker | None = None) -> tuple[list[str], bool]:
     values = [v for (v,) in conn.execute(
         f'SELECT DISTINCT "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL ORDER BY 1 LIMIT {MAX_SCAN}'
     ) if isinstance(v, str)]
+    target = literal.strip("%_")
+    if rank is not None and values:
+        ranked = rank(target, values)
+        return (ranked, True) if len(values) <= LIST_ALL_UP_TO else (ranked[:SUGGEST], False)
     if len(values) <= LIST_ALL_UP_TO:
         return values, True
-    target = literal.strip("%_").lower()
+    target = target.lower()
     by_lower = {}
     for v in values:
         by_lower.setdefault(v.lower(), v)
-    close = difflib.get_close_matches(target, list(by_lower), n=5, cutoff=0.6)
+    close = difflib.get_close_matches(target, list(by_lower), n=SUGGEST, cutoff=0.6)
     return [by_lower[c] for c in close], False

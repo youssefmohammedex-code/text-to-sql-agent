@@ -89,6 +89,8 @@ python -m eval.run_eval --no-few-shot --retries 0             # one feature off 
 python -m eval.run_eval --ids d16 d18                         # debug a few questions
 python -m eval.run_eval --repeats 3                           # ask each question 3 times, report the spread
 python -m eval.run_eval --repeats 3 --pattern-examples        # add the worked examples for the hard patterns
+python -m eval.run_eval --repeats 3 --pick-examples 3         # the 3 examples closest to each question
+python -m eval.run_eval --repeats 3 --rank-values             # value suggestions closest in meaning first
 python -m eval.run_eval --split test                          # first held-out set (already used)
 python -m eval.run_eval --split test2                         # second held-out set: once, after all tuning
 python -m eval.summarize                                      # Markdown table of all runs
@@ -261,7 +263,27 @@ Four more worked examples, one per weak pattern, added after the three basic one
 - **The ranking pattern wasn't picked up.** d33 ("second-highest") tried `LIMIT 1 UNION ALL ... OFFSET 1` instead of the `DENSE_RANK()` shown; first-last stayed at 0%.
 - **Not a context problem:** the prompt grows from 1,361 to 1,803 tokens, well inside the 4,096-token window.
 
-So a 3B model doesn't learn a general pattern from one example; every example shifts how it answers *all* questions. Decision: keep the examples off by default. A more promising version is to show only the examples that resemble the question (picked by embedding similarity), so a set question never sees the ranking example. test2 is still unused and will be run once, at the end.
+So a 3B model doesn't learn a general pattern from one example; every example shifts how it answers *all* questions. Decision: keep the examples off by default.
+
+### Using embeddings: ranked value suggestions, examples picked per question
+
+Two uses of the local `nomic-embed-text` embedding model ([sqlagent/embed.py](sqlagent/embed.py)), each tried on its own against the same baseline:
+
+- **`--rank-values`:** the value check still lists every value, but closest in meaning first. Checked before the run, it put the right value first in all 11 cases tried ('Cosmetics' → 'Beauty', 'Apparel' → 'Clothing', 'sent back' → 'returned', 'Britain' → 'United Kingdom').
+- **`--pick-examples 3`:** instead of a fixed set, show the 3 of the 7 worked examples (basic and pattern ones) closest to the question, so the prompt is no longer than the baseline's. A percentage question gets the percentage example; a set question no longer sees the ranking one.
+
+| Dev split, 45 questions, 3 runs each | All | `per-group` (5) | `ratio` (2) | `ties` (4) | `first-last` (3) | `sets` (5) | `value` (10) | Questions that changed |
+|---|---|---|---|---|---|---|---|---|
+| Baseline | **71%** | 60% | 0% | 25% | 0% | **80%** | **90%** | – |
+| Ranked value suggestions | 69% | 60% | 0% | 25% | 0% | 80% | 80% | 1 |
+| 3 examples picked per question | 70% | 40% | **100%** | **50%** | **33%** | 20% | 83% | 14 |
+| All 4 pattern examples (previous section) | 70% | **93%** | 50% | 25% | 0% | 33% | 77% | 14 |
+
+- **Ranking the values changed one answer, for the worse, and not because of the ranking.** On d29 the list now started with 'Clothing', but the model repeated its `LIKE 'Apparel%'` query unchanged, which the agent reads as "no match is the right answer". The question it was meant for (d25, 'Cosmetics') was already right in every baseline run. The ranking is correct; the 3B model just doesn't reliably act on it.
+- **Picking examples moved the gains around again.** Every pattern that got its matching example improved (ratio 0% → 100%, ties 25% → 50%, first-last 0% → 33%). But the model copies details from whatever it's shown: d38 inherited the sales example's `'2024-03'` filter, and set questions that lost the basic join examples broke ("never placed an order" became `COUNT(DISTINCT customer_id) FROM orders`).
+- **Three prompt changes, three results within 2 points of the baseline, 14 questions flipping each time.** For this model, the worked examples decide which questions it gets right more than how many. Averaged over 45 questions, that churn cancels out.
+
+Decision: keep both off by default; the defaults stay as they were. These experiments don't change what the held-out test2 run measures, which is still unused and will be run once, with the default settings.
 
 ## Tests
 
@@ -269,7 +291,7 @@ So a 3B model doesn't learn a general pattern from one example; every example sh
 python -m pytest -q
 ```
 
-220 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+228 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -279,13 +301,13 @@ python -m pytest -q
 - [x] Value check: retry when a text value in the query matches nothing in its column.
 - [x] Confirm the final settings once on the held-out test split (80%).
 - [x] Few-shot examples for ties, first-last, ratio and per-group aggregation, checked on dev: no net gain, kept off.
-- [ ] Pick the worked examples per question by embedding similarity, so each question sees only the patterns it needs.
+- [x] Pick the worked examples per question by embedding similarity: no net gain, kept off.
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
 - [x] A small Streamlit UI that shows the SQL, the result table and the retries.
 - [x] Run each benchmark question several times and report the spread, not one run.
-- [ ] Rank the value check's suggestions by meaning (embeddings), not alphabetically.
+- [x] Rank the value check's suggestions by meaning (embeddings), not alphabetically: right order, no gain, kept off.
 
 ## Project layout
 
@@ -296,6 +318,7 @@ sqlagent/
   llm.py         Ollama client (any object with chat(messages) -> str works)
   matching.py    execution-accuracy comparison
   values.py      value check: text values in a query that match nothing
+  embed.py       embeddings (nomic-embed-text) to rank values and pick examples by meaning
   sample_db.py   builds the seeded shop database
   __main__.py    command line
 eval/

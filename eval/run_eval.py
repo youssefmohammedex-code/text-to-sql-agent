@@ -23,6 +23,7 @@ from pathlib import Path
 
 from sqlagent.agent import Agent, AgentConfig
 from sqlagent.db import QueryError, connect, run_query
+from sqlagent.embed import Embedder
 from sqlagent.llm import DEFAULT_MODEL, LLM, LLMError, OllamaLLM
 from sqlagent.matching import results_match
 from sqlagent.sample_db import DEFAULT_DB, build
@@ -140,10 +141,14 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
         parts.append("novaluecheck")
     if config.pattern_examples:
         parts.append("patterns")
+    if config.rank_values:
+        parts.append("rankvalues")
+    if config.pick_examples:
+        parts.append(f"pick{config.pick_examples}")
     return re.sub(r"[^\w.-]+", "_", "-".join(parts))
 
 
-def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
+def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedder | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_eval", description=__doc__.split("\n")[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--split", choices=["dev", "test", "test2", "all"], default="dev",
@@ -159,6 +164,10 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
                         help="don't retry when a text value in the query matches nothing in its column")
     parser.add_argument("--pattern-examples", action="store_true",
                         help="also show the worked examples for ties, first/latest, percentages and per-group")
+    parser.add_argument("--rank-values", action="store_true",
+                        help="order the value check's suggestions by meaning (uses nomic-embed-text)")
+    parser.add_argument("--pick-examples", type=int, default=0, metavar="K",
+                        help="show only the K worked examples closest in meaning to the question")
     parser.add_argument("--repeats", type=int, default=1,
                         help="ask every question this many times and report the spread (use 3+ to compare settings)")
     parser.add_argument("--name", help="results file name (default: built from the settings)")
@@ -168,9 +177,10 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         build()
     config = AgentConfig(value_hints=not args.no_hints, sample_rows=args.samples, few_shot=not args.no_few_shot,
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
-                         value_check=not args.no_value_check, pattern_examples=args.pattern_examples)
+                         value_check=not args.no_value_check, pattern_examples=args.pattern_examples,
+                         rank_values=args.rank_values, pick_examples=args.pick_examples)
     llm = llm or OllamaLLM(args.model)
-    agent = Agent(llm, connect(args.db), config)
+    agent = Agent(llm, connect(args.db), config, embedder=embedder)
     questions = load_questions(split=args.split, ids=args.ids)
     if not questions:
         print("No questions match.", file=sys.stderr)

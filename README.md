@@ -6,7 +6,11 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
-**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth 7 more. Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions.
+**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions.
+
+![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
+
+*The web app ([app.py](app.py)) answering a question with qwen2.5:3b on a laptop CPU. The first query asks for the category 'Cosmetics', which doesn't exist. The value check sends it back with the real category names, and the second attempt uses 'Beauty'. Recorded live with [docs/record_demo.py](docs/record_demo.py); this question was picked because the fix is repeatable on it (10 of 10 runs). On other wordings it isn't, as the [repeatability check](#is-the-fix-repeatable) shows.*
 
 Why measure? Here is a real answer from qwen2.5:3b that looks fine but is wrong:
 
@@ -48,6 +52,7 @@ ollama pull qwen2.5:3b
 python -m sqlagent.sample_db          # builds data/shop.db
 python -m sqlagent "Which customers placed at least 20 orders?"
 python -m sqlagent                    # interactive mode
+streamlit run app.py                  # the web app
 ```
 
 `--model qwen2.5:7b` switches models; `--db path\to\other.db` points it at any SQLite file.
@@ -153,6 +158,21 @@ d29  categories.name LIKE 'Apparel%' matches no rows. Its values are: 'Beauty', 
 
 There were no false alarms on the other 28 questions, and the cost is one extra model call on the 2 questions where it fired (7 s and 17 s more). It's now on by default (`--no-value-check` turns it off). The 3 remaining dev misses are logic errors that no value check can see: grouping customers by name (d07), not keeping only the tied top months (d20), and ignoring "have placed at least one order" (d30).
 
+#### Is the fix repeatable?
+
+Building the web app turned up a problem the single benchmark run hid. Asked about cosmetics in the app, the model went from 'Cosmetics' to **'Toys'** after the value check. So I repeated three questions 10 times each with the default settings:
+
+| Question | First attempt | Category after the value check |
+|---|---|---|
+| What is the average rating of cosmetics products? | 'Cosmetics' 10/10 | 'Beauty' 9, 'Toys' 1 |
+| … Round to 2 decimals. (d25, the benchmark wording) | 'Cosmetics' 10/10 | 'Beauty' **1**, 'Toys' 9 |
+| What is the most expensive cosmetics product? (t28) | 'Cosmetics' 10/10 | 'Beauty' 10 |
+
+- **The first attempt is repeatable; the retry isn't.** Even at temperature 0 with a fixed seed, the longer retry conversation doesn't come out the same every time on this CPU setup.
+- **The check itself is reliable:** it caught 'Cosmetics' in all 30 runs. What varies is whether the model then picks the right value from the list.
+- **d25 counted as fixed in the benchmark run, but that was most likely the lucky 1-in-10 outcome.** So the value check's +7 points on dev is partly luck. A single run per question overstates how stable retries are, and the next benchmark improvement should run each question several times and report the spread.
+- **An idea to try:** rank the suggested values by meaning instead of alphabetically (for example with the local `nomic-embed-text` embedding model), so 'Beauty' comes first for 'Cosmetics'.
+
 ### Held-out test split: 80%
 
 The 30 test questions, run once with the final settings after all the decisions above were made on dev. Nothing was changed after seeing these results.
@@ -198,7 +218,7 @@ All 60 questions with the same default settings, on the same laptop CPU. No sett
 python -m pytest -q
 ```
 
-151 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+155 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -211,7 +231,9 @@ python -m pytest -q
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
-- [ ] A small Streamlit UI that shows the SQL, the result table and the retries.
+- [x] A small Streamlit UI that shows the SQL, the result table and the retries.
+- [ ] Run each benchmark question several times and report the spread, not one run.
+- [ ] Rank the value check's suggestions by meaning (embeddings), not alphabetically.
 
 ## Project layout
 
@@ -229,6 +251,8 @@ eval/
   run_eval.py      runs the benchmark and saves results
   summarize.py     Markdown table of saved runs
 tests/             pytest suite (no Ollama needed)
+app.py             Streamlit web app
+docs/              demo GIF and the script that records it
 ```
 
 ## License

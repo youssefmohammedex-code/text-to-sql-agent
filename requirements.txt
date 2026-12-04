@@ -1,4 +1,5 @@
 ollama>=0.4
 # Parses queries for the value check (sqlagent/values.py); tested with 30.x.
 sqlglot>=30,<31
+streamlit>=1.50
 pytest>=8.0

@@ -1,0 +1,136 @@
+"""Web demo: ask the shop database questions and watch the agent write, run and fix SQL.
+
+    streamlit run app.py
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+
+import pandas as pd
+import streamlit as st
+
+from sqlagent import llm as llm_module
+from sqlagent.agent import Agent, AgentConfig
+from sqlagent.db import connect, describe_schema
+from sqlagent.llm import DEFAULT_MODEL, LLMError
+from sqlagent.sample_db import DEFAULT_DB, build
+
+EXAMPLES = [
+    "Which product category brought in the most revenue from delivered orders in 2023?",
+    "What is the most expensive cosmetics product? Return its name and price.",
+    "How many orders were placed in each month of 2024?",
+    "Which customers from Germany have never placed an order?",
+]
+
+st.set_page_config(page_title="SQL Agent", page_icon=":material/database:", layout="wide")
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def available_models() -> list[str]:
+    """Chat models installed in Ollama, default first. Falls back to the default if Ollama isn't reachable."""
+    try:
+        import ollama
+
+        names = [m.model for m in ollama.list().models if "embed" not in m.model]
+    except Exception:
+        names = []
+    return [DEFAULT_MODEL] + sorted(n for n in names if n != DEFAULT_MODEL)
+
+
+@st.cache_resource(show_spinner=False)
+def get_agent(model: str, settings: tuple) -> Agent:
+    if not DEFAULT_DB.exists():
+        build()
+    return Agent(llm_module.OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(**dict(settings)))
+
+
+def show_entry(entry: dict) -> None:
+    with st.chat_message("user"):
+        st.markdown(entry["question"])
+    with st.chat_message("assistant"):
+        if entry["error"]:
+            st.error(f"No answer after {len(entry['attempts'])} attempt(s): {entry['error']}")
+        else:
+            if entry["answer"]:
+                st.markdown(entry["answer"])
+            table = pd.DataFrame(entry["rows"], columns=entry["columns"])
+            st.dataframe(table, hide_index=True, width="content")
+            if entry["truncated"]:
+                st.caption("Only the first rows are shown.")
+        st.code(entry["sql"] or "-- no query", language="sql", wrap_lines=True)
+        attempts = entry["attempts"]
+        if len(attempts) > 1:
+            with st.expander(f"How it got there: {len(attempts)} attempts", expanded=True):
+                for n, attempt in enumerate(attempts, start=1):
+                    if attempt["error"]:
+                        st.markdown(f"**Attempt {n}** sent back: {attempt['error']}")
+                    else:
+                        st.markdown(f"**Attempt {n}** accepted")
+                    st.code(attempt["sql"] or "-- no query", language="sql", wrap_lines=True)
+        st.caption(f"{entry['model']} · {len(attempts)} attempt(s) · {entry['seconds']:.1f} s")
+
+
+def ask(agent: Agent, question: str, model: str, explain: bool) -> dict:
+    result = agent.ask(question)
+    entry = {
+        "question": question, "model": model, "sql": result.sql, "error": result.error,
+        "attempts": [asdict(a) for a in result.attempts], "seconds": result.seconds,
+        "columns": result.result.columns if result.ok else [], "rows": result.result.rows if result.ok else [],
+        "truncated": result.result.truncated if result.ok else False, "answer": None,
+    }
+    if result.ok and explain:
+        entry["answer"] = agent.explain(result)
+    return entry
+
+
+# ---- Sidebar: model and agent features ------------------------------------------------------------
+with st.sidebar:
+    st.header("Settings")
+    model = st.selectbox("Model (Ollama)", available_models())
+    st.subheader("Agent features")
+    value_hints = st.checkbox("Value hints in the schema", value=True,
+                              help="List the values of short text columns, such as order statuses.")
+    sample_rows = st.slider("Sample rows per table", 0, 5, 3)
+    few_shot = st.checkbox("Few-shot examples", value=True)
+    value_check = st.checkbox("Value check", value=True,
+                              help="Send a query back when a text value in it matches nothing in the database.")
+    retries = st.slider("Retries", 0, 3, 2, help="How many times a failed or questioned query goes back to the model.")
+    explain = st.checkbox("Plain-language answer", value=True, help="One extra model call per question.")
+    if st.button("Clear conversation", width="stretch"):
+        st.session_state.history = []
+    with st.expander("Database schema"):
+        if not DEFAULT_DB.exists():
+            build()
+        st.code(describe_schema(connect(DEFAULT_DB)), language="sql", wrap_lines=True)
+
+settings = (("value_hints", value_hints), ("sample_rows", sample_rows), ("few_shot", few_shot),
+            ("max_retries", retries), ("value_check", value_check))
+agent = get_agent(model, settings)
+
+# ---- Main area ---------------------------------------------------------------------------------------
+st.title("SQL Agent")
+st.caption("Ask the sample shop database a question in plain English. A local model writes the SQL, runs it "
+           "read-only, and fixes it when SQLite or the value check sends it back. Everything runs offline.")
+
+history: list[dict] = st.session_state.setdefault("history", [])
+for entry in history:
+    show_entry(entry)
+
+question = st.chat_input("Ask a question about customers, products, orders or reviews")
+if not history and not question:
+    st.markdown("**Try one of these:**")
+    columns = st.columns(2)
+    for n, example in enumerate(EXAMPLES):
+        if columns[n % 2].button(example, width="stretch"):
+            question = example
+
+if question:
+    try:
+        with st.spinner(f"{model} is writing SQL…"):
+            entry = ask(agent, question, model, explain)
+    except LLMError as e:
+        st.error(str(e))
+    else:
+        history.append(entry)
+        st.rerun()

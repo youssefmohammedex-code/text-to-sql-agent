@@ -69,9 +69,9 @@ streamlit run app.py                  # the web app
 - numbers are compared at 2 decimals (`3` equals `3.0`, the text `'2024'` equals `2024`);
 - extra columns and a different column order are allowed, as long as every column the question asked for is there.
 
-**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 90 questions, each tagged easy, medium or hard, and split into:
+**Questions: [eval/questions.jsonl](eval/questions.jsonl).** 105 questions, each tagged easy, medium or hard, and split into:
 
-- **dev (30):** for developing and tuning the agent;
+- **dev (45):** for developing and tuning the agent. d31–d45 were added after the first held-out run, to give the hard patterns enough practice questions to tune on (now 2–5 per pattern, up from 0–2). They were written after test2 and deliberately don't mirror its questions: same skills, different subjects.
 - **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
 - **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They're run once, at the end. `--split all` leaves them out, so they're never run by accident.
 
@@ -222,7 +222,7 @@ All 60 questions with the same default settings, on the same laptop CPU. No sett
 python -m pytest -q
 ```
 
-192 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+208 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 

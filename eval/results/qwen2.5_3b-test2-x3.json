@@ -1,0 +1,52 @@
+{
+  "name": "qwen2.5_3b-test2-x3",
+  "model": "qwen2.5:3b",
+  "split": "test2",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "rank_values": false,
+    "pick_examples": 0
+  },
+  "minutes": 12.7,
+  "questions": 30,
+  "repeats": 3,
+  "accuracy": 0.544,
+  "by_difficulty": {
+    "easy": 0.833,
+    "medium": 0.7,
+    "hard": 0.31
+  },
+  "by_tag": {
+    "first-last": 0.0,
+    "per-group": 0.167,
+    "ratio": 0.5,
+    "sets": 0.583,
+    "ties": 0.0,
+    "value": 0.8
+  },
+  "executed": 0.967,
+  "fixed_by_retry": 0.0,
+  "mean_seconds": 8.5,
+  "median_seconds": 6.6,
+  "run_accuracies": [
+    0.567,
+    0.533,
+    0.533
+  ],
+  "accuracy_range": [
+    0.533,
+    0.567
+  ],
+  "always_right": 16,
+  "always_wrong": 13,
+  "flaky": [
+    "n21"
+  ]
+}

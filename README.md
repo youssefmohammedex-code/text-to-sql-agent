@@ -6,7 +6,7 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
-**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions.
+**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions. On a **second held-out set written to target those weaknesses** (14 of 30 questions hard), the score is **54%**, and 31% on its hard questions: [details](#second-held-out-set-test2-54). Three attempts to fix the hard patterns with prompting (more worked examples, examples picked per question, value suggestions ranked by meaning) each moved the dev score by under 2 points.
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
 
@@ -73,7 +73,7 @@ streamlit run app.py                  # the web app
 
 - **dev (45):** for developing and tuning the agent. d31–d45 were added after the first held-out run, to give the hard patterns enough practice questions to tune on (now 2–5 per pattern, up from 0–2). They were written after test2 and deliberately don't mirror its questions: same skills, different subjects.
 - **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
-- **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They're run once, at the end. `--split all` leaves them out, so they're never run by accident.
+- **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They were run once, at the end, after all tuning (54%), so they now count as seen too. `--split all` leaves them out, so they're never run by accident.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 
@@ -92,7 +92,7 @@ python -m eval.run_eval --repeats 3 --pattern-examples        # add the worked e
 python -m eval.run_eval --repeats 3 --pick-examples 3         # the 3 examples closest to each question
 python -m eval.run_eval --repeats 3 --rank-values             # value suggestions closest in meaning first
 python -m eval.run_eval --split test                          # first held-out set (already used)
-python -m eval.run_eval --split test2                         # second held-out set: once, after all tuning
+python -m eval.run_eval --split test2                         # second held-out set (already used, 54%)
 python -m eval.summarize                                      # Markdown table of all runs
 ```
 
@@ -283,7 +283,46 @@ Two uses of the local `nomic-embed-text` embedding model ([sqlagent/embed.py](sq
 - **Picking examples moved the gains around again.** Every pattern that got its matching example improved (ratio 0% → 100%, ties 25% → 50%, first-last 0% → 33%). But the model copies details from whatever it's shown: d38 inherited the sales example's `'2024-03'` filter, and set questions that lost the basic join examples broke ("never placed an order" became `COUNT(DISTINCT customer_id) FROM orders`).
 - **Three prompt changes, three results within 2 points of the baseline, 14 questions flipping each time.** For this model, the worked examples decide which questions it gets right more than how many. Averaged over 45 questions, that churn cancels out.
 
-Decision: keep both off by default; the defaults stay as they were. These experiments don't change what the held-out test2 run measures, which is still unused and will be run once, with the default settings.
+Decision: keep both off by default; the defaults stay as they were. None of these experiments saw test2, which was then run once with the default settings (next section).
+
+### Second held-out set (test2): 54%
+
+The 30 test2 questions, run once after all the work above, with the default settings (the same as for the first held-out set). Each question was asked 3 times. test2 was written to target the weaknesses the first held-out set showed, so it's harder: 14 of its 30 questions are hard, against 8 in test.
+
+| Split | All | Easy | Medium | Hard | `value` | Single runs |
+|---|---|---|---|---|---|---|
+| dev, 45 questions (tuned on) | 71% | 100% | 65% | 57% | 90% | 71%, 71%, 71% |
+| test, 30 (held out, run once earlier) | 80% | 90% | 100% | 38% | 90% | one run |
+| **test2, 30 (held out)** | **54%** | 83% (6) | 70% (10) | **31%** (14) | 80% (5) | 57%, 53%, 53% |
+
+| test2 by pattern | `ties` (3) | `first-last` (2) | `per-group` (6) | `ratio` (2) | `sets` (4) |
+|---|---|---|---|---|---|
+| Accuracy | **0%** | **0%** | 17% | 50% | 58% |
+
+16 questions were right in all 3 runs, 13 wrong in all 3, and 1 (n21) right once. Every wrong answer but one is a query that runs and means something else:
+
+| Pattern | Question | What the model did |
+|---|---|---|
+| ties | n17, n19 | listed every group, sorted, instead of only the top one(s) |
+| ties | n18 | found the customers with the fewest orders, then grouped them by country, instead of counting orders per country |
+| per-group | n08 | one count per order (59 rows) instead of counting the orders |
+| per-group | n13 | averaged item *quantities* instead of the number of lines per order |
+| per-group | n24 | `SUM(quantity) / COUNT(DISTINCT order_id)`: the right idea, but SQLite divides whole numbers as whole numbers, so the decimals are lost |
+| per-group | n25 | grouped by customer only, ignoring "within one calendar month" |
+| per-group | n30 | every year-category pair instead of the top category per year |
+| first-last | n26 | the highest returned order per customer, not whether the latest order was returned |
+| first-last | n27 | a PostgreSQL cast (`::numeric`) that 2 retries didn't fix, and every order instead of the first |
+| ratio | n28 | counted order *items* instead of orders, and didn't round |
+| sets | n12 | used order dates for "signed up in 2024", which made the result empty |
+| value | n06 | "not sent out yet" became every status except the four it excluded, so 'shipped' instead of 'pending' |
+
+What this shows:
+
+- **The weak spots found on the first held-out set are real and general.** Each one shows up again on new questions about different subjects: ties 0%, first-last 0%, per-group 17%. Easy and `value` questions held up (83% and 80%).
+- **The retries and the value check found nothing to fix:** 0 answers fixed by a retry. The value check never fired, because the model spelled every value correctly; the one value miss (n06) picked a real value that means the wrong thing.
+- **54% is the honest score for multi-step questions with a 3B model.** The prompting experiments above couldn't move it on dev, and on dev the same patterns are just as weak (ties 25%, first-last 0%). Closing the gap would need a bigger model (qwen2.5:7b scored 64% on the first held-out set's hard questions against 38%) or a different agent design, such as a step that checks the result's shape against the question ("the most" should return one row, unless there's a tie).
+
+test2 has now been run, so it counts as seen too, like test.
 
 ## Tests
 

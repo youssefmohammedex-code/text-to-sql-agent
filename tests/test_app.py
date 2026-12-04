@@ -37,7 +37,8 @@ def test_first_screen_shows_examples_and_settings(app):
     assert app.selectbox[0].value == llm_module.DEFAULT_MODEL
     labels = [b.label for b in app.button]
     assert "What is the most expensive cosmetics product? Return its name and price." in labels
-    assert [c.value for c in app.checkbox] == [True, True, True, True]
+    assert [c.value for c in app.checkbox] == [True] * 5
+    assert "Shape check" in [c.label for c in app.checkbox]
 
 
 def test_a_question_shows_answer_table_and_sql(app):

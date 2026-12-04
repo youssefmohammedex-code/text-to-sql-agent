@@ -139,7 +139,7 @@ def test_value_check_rechecks_a_new_query(conn, fake_llm):
 def test_explain_sends_the_result(conn, fake_llm):
     llm = fake_llm("SELECT country, COUNT(*) FROM customers GROUP BY country", "Egypt has the most.")
     agent = Agent(llm, conn)
-    result = agent.ask("Which country has the most customers?")
+    result = agent.ask("How many customers does each country have?")
     assert agent.explain(result) == "Egypt has the most."
     assert "Egypt | 65" in llm.calls[1][0]["content"]
 
@@ -164,3 +164,24 @@ def test_pick_examples_shows_the_closest_ones_closest_last(conn, fake_llm, fake_
 
 def test_no_embedding_model_is_needed_by_default(conn, fake_llm):
     assert Agent(fake_llm(), conn).embedder is None
+
+
+CITIES = "SELECT city, COUNT(*) AS n FROM customers GROUP BY city ORDER BY n DESC"
+TOP_CITIES = ("WITH k AS (SELECT city, COUNT(*) AS n FROM customers GROUP BY city) "
+              "SELECT city, n FROM k WHERE n = (SELECT MAX(n) FROM k)")
+TIED_QUESTION = "Which city has the most customers? If several cities tie, return all of them."
+
+
+def test_shape_check_sends_a_whole_ranking_back(conn, fake_llm):
+    llm = fake_llm(CITIES, TOP_CITIES)
+    result = Agent(llm, conn, AgentConfig(shape_check=True)).ask(TIED_QUESTION)
+    assert result.sql == TOP_CITIES and len(result.attempts) == 2
+    assert result.attempts[0].error.startswith("Shape check: ")
+    assert "Keep only the rows that tie for first place" in llm.calls[1][-1]["content"]
+
+
+def test_shape_check_can_be_switched_off_and_accepts_a_repeat(conn, fake_llm):
+    assert AgentConfig().shape_check
+    assert len(Agent(fake_llm(CITIES), conn, AgentConfig(shape_check=False)).ask(TIED_QUESTION).attempts) == 1
+    result = Agent(fake_llm(CITIES, CITIES), conn, AgentConfig(shape_check=True)).ask(TIED_QUESTION)
+    assert result.ok and result.sql == CITIES and len(result.attempts) == 2

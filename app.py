@@ -95,6 +95,9 @@ with st.sidebar:
     few_shot = st.checkbox("Few-shot examples", value=True)
     value_check = st.checkbox("Value check", value=True,
                               help="Send a query back when a text value in it matches nothing in the database.")
+    shape_check = st.checkbox("Shape check", value=True,
+                              help="Send a query back when its result doesn't fit the question: several rows "
+                                   "for 'how many', or a whole ranking for 'which has the most'.")
     retries = st.slider("Retries", 0, 3, 2, help="How many times a failed or questioned query goes back to the model.")
     explain = st.checkbox("Plain-language answer", value=True, help="One extra model call per question.")
     if st.button("Clear conversation", width="stretch"):
@@ -105,13 +108,13 @@ with st.sidebar:
         st.code(describe_schema(connect(DEFAULT_DB)), language="sql", wrap_lines=True)
 
 settings = (("value_hints", value_hints), ("sample_rows", sample_rows), ("few_shot", few_shot),
-            ("max_retries", retries), ("value_check", value_check))
+            ("max_retries", retries), ("value_check", value_check), ("shape_check", shape_check))
 agent = get_agent(model, settings)
 
 # ---- Main area ---------------------------------------------------------------------------------------
 st.title("SQL Agent")
 st.caption("Ask the sample shop database a question in plain English. A local model writes the SQL, runs it "
-           "read-only, and fixes it when SQLite or the value check sends it back. Everything runs offline.")
+           "read-only, and fixes it when SQLite, the value check or the shape check sends it back. Everything runs offline.")
 
 history: list[dict] = st.session_state.setdefault("history", [])
 for entry in history:

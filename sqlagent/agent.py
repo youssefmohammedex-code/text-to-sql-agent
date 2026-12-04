@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
 from .llm import LLM
+from .shape import find_shape_problems
 from .values import ValueProblem, find_value_problems, text_columns
 
 SYSTEM_PROMPT = """You write SQLite queries that answer questions about the database below.
@@ -93,6 +94,10 @@ VALUE_RETRY_PROMPT = (
     "If the question means one of the existing values, write a corrected query that uses it. "
     "If matching nothing is the right answer, repeat the same query."
 )
+SHAPE_RETRY_PROMPT = (
+    "That query ran, but its result doesn't fit the question:\n{problems}\n\n"
+    "Write a corrected query. If the result is right as it is, repeat the same query."
+)
 EXPLAIN_PROMPT ="""Question: {question}
 
 SQL query that answers it:
@@ -118,7 +123,8 @@ class AgentConfig:
     retry_on_empty: bool = False  # also ask again when the query returns no rows
     value_check: bool = True      # ask again when a text value in the query matches nothing in its column
     pattern_examples: bool = False  # also show PATTERN_SHOT (ties, first/latest, percentages, per group)
-    rank_values: bool = False     # order the value check's suggestions by meaning (needs an embedding model)
+    shape_check: bool = True      # ask again when the result's shape doesn't fit the question (sqlagent/shape.py)
+    rank_values: bool = False    # order the value check's suggestions by meaning (needs an embedding model)
     pick_examples: int = 0        # if > 0: show only this many examples, the ones closest in meaning to the
                                   # question, from FEW_SHOT + PATTERN_SHOT (overrides the two settings above)
 
@@ -214,6 +220,10 @@ class Agent:
                 questioned.add(sql)
                 error = "Value check: " + " ".join(p.describe() for p in problems)
                 follow_up = VALUE_RETRY_PROMPT.format(problems="\n".join(f"- {p.describe()}" for p in problems))
+            elif self.config.shape_check and can_question and (shape := find_shape_problems(question, result)):
+                questioned.add(sql)
+                error = "Shape check: " + " ".join(shape)
+                follow_up = SHAPE_RETRY_PROMPT.format(problems="\n".join(f"- {p}" for p in shape))
             elif self.config.retry_on_empty and can_question and not result.rows:
                 questioned.add(sql)
                 error = "The query returned no rows."

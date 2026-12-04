@@ -1,0 +1,51 @@
+{
+  "name": "qwen2.5_3b-dev-x3-shapecheck",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "shape_check": true,
+    "rank_values": false,
+    "pick_examples": 0
+  },
+  "minutes": 24.2,
+  "questions": 45,
+  "repeats": 3,
+  "accuracy": 0.756,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.7,
+    "hard": 0.643
+  },
+  "by_tag": {
+    "first-last": 0.0,
+    "per-group": 0.8,
+    "ratio": 0.0,
+    "sets": 0.8,
+    "ties": 0.5,
+    "value": 0.9
+  },
+  "executed": 0.956,
+  "fixed_by_retry": 8.0,
+  "mean_seconds": 10.7,
+  "median_seconds": 8.2,
+  "run_accuracies": [
+    0.756,
+    0.756,
+    0.756
+  ],
+  "accuracy_range": [
+    0.756,
+    0.756
+  ],
+  "always_right": 34,
+  "always_wrong": 11,
+  "flaky": []
+}

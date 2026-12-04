@@ -143,6 +143,8 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
         parts.append("novaluecheck")
     if config.pattern_examples:
         parts.append("patterns")
+    if not config.shape_check:
+        parts.append("noshapecheck")
     if config.rank_values:
         parts.append("rankvalues")
     if config.pick_examples:
@@ -166,6 +168,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
                         help="don't retry when a text value in the query matches nothing in its column")
     parser.add_argument("--pattern-examples", action="store_true",
                         help="also show the worked examples for ties, first/latest, percentages and per-group")
+    parser.add_argument("--no-shape-check", action="store_true",
+                        help="don't retry when the result's shape doesn't fit the question (one answer, top result)")
     parser.add_argument("--rank-values", action="store_true",
                         help="order the value check's suggestions by meaning (uses nomic-embed-text)")
     parser.add_argument("--pick-examples", type=int, default=0, metavar="K",
@@ -180,7 +184,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
     config = AgentConfig(value_hints=not args.no_hints, sample_rows=args.samples, few_shot=not args.no_few_shot,
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
                          value_check=not args.no_value_check, pattern_examples=args.pattern_examples,
-                         rank_values=args.rank_values, pick_examples=args.pick_examples)
+                         rank_values=args.rank_values, pick_examples=args.pick_examples,
+                         shape_check=not args.no_shape_check)
     llm = llm or OllamaLLM(args.model)
     agent = Agent(llm, connect(args.db), config, embedder=embedder)
     questions = load_questions(split=args.split, ids=args.ids)

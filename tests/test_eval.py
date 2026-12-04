@@ -172,4 +172,5 @@ def test_run_name_describes_the_settings():
     config = AgentConfig(few_shot=False, max_retries=0, value_hints=False, sample_rows=0)
     assert run_eval.run_name("m", "test", config) == "m-test-nohints-samples0-nofewshot-retries0"
     assert run_eval.run_name("m", "dev", AgentConfig(value_check=False)) == "m-dev-novaluecheck"
+    assert run_eval.run_name("m", "test3", AgentConfig(shape_check=False), repeats=3) == "m-test3-x3-noshapecheck"
     assert run_eval.run_name("m", "dev", AgentConfig(pattern_examples=True), repeats=3) == "m-dev-x3-patterns"

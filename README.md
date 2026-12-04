@@ -6,7 +6,7 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
-**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions. On a **second held-out set written to target those weaknesses** (14 of 30 questions hard), the score is **54%**, and 31% on its hard questions: [details](#second-held-out-set-test2-54). Three attempts to fix the hard patterns with prompting (more worked examples, examples picked per question, value suggestions ranked by meaning) each moved the dev score by under 2 points.
+**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions. On a **second held-out set written to target those weaknesses** (14 of 30 questions hard), the score is **54%**, and 31% on its hard questions: [details](#second-held-out-set-test2-54). Three attempts to fix the hard patterns with prompting (more worked examples, examples picked per question, value suggestions ranked by meaning) each moved the dev score by under 2 points. A **shape check** that sends back results of the wrong shape ("how many" returning 59 rows) did better: 71% → 76% on dev, but only 58% → 60% on a third held-out set, because there the model's mistakes mostly had the right shape: [details](#the-shape-check-76-on-dev-60-on-test3).
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
 
@@ -41,6 +41,7 @@ It groups by *name*, so different customers called "Sara Santos" are counted as 
 3. **Run safely.** The database is opened read-only, only `SELECT`/`WITH` is accepted, one statement at a time, and a query is stopped after 10 s.
 4. **Self-correction.** When a query fails, the SQLite error goes back to the model and it tries again (2 retries by default). Optionally it also retries when a query returns no rows.
 5. **Value check.** A misspelled value doesn't cause an error: `name = 'Cosmetics'` runs fine and matches nothing. So the agent parses each query that ran with [sqlglot](https://github.com/tobymao/sqlglot), resolves table aliases, and checks every text value compared with a column (`=`, `<>`, `LIKE`, `IN`) against the database. A value that matches no row goes back to the model with the column's real values, or the closest ones for big columns. If the model repeats the same query, it's accepted, because sometimes "no match" is the right answer.
+6. **Shape check.** A query can run and return the wrong *kind* of result: every city, sorted, for "which city has the most customers", or one count per order for "how many orders...". [sqlagent/shape.py](sqlagent/shape.py) reads two things from the question's wording: "how many / what percentage / what is the average" (not "each") wants one row, and "which ... the most / the fewest" wants only the rows that tie for first place. A result that doesn't fit goes back to the model with the reason; a repeated query is accepted.
 
 ## Quick start
 
@@ -74,7 +75,7 @@ streamlit run app.py                  # the web app
 - **dev (45):** for developing and tuning the agent. d31–d45 were added after the first held-out run, to give the hard patterns enough practice questions to tune on (now 2–5 per pattern, up from 0–2). They were written after test2 and deliberately don't mirror its questions: same skills, different subjects.
 - **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
 - **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They were run once, at the end, after all tuning (54%), so they now count as seen too. `--split all` leaves them out, so they're never run by accident.
-- **test3 (30, m01–m30):** a third held-out set, for the result-shape check. Written and committed before any of the check's code, with the same make-up as test2 (the same pattern tags, 6 easy, 11 medium and 13 hard questions) on new subjects. Run once, at the end; `--split all` leaves it out too.
+- **test3 (30, m01–m30):** a third held-out set, for the result-shape check. Written and committed before any of the check's code, with the same make-up as test2 (the same pattern tags, 6 easy, 11 medium and 13 hard questions) on new subjects. Run once, at the end, with and without the check (60% and 58%), so it now counts as seen; `--split all` leaves it out too.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 
@@ -94,6 +95,8 @@ python -m eval.run_eval --repeats 3 --pick-examples 3         # the 3 examples c
 python -m eval.run_eval --repeats 3 --rank-values             # value suggestions closest in meaning first
 python -m eval.run_eval --split test                          # first held-out set (already used)
 python -m eval.run_eval --split test2                         # second held-out set (already used, 54%)
+python -m eval.run_eval --split test3 --repeats 3             # third held-out set (already used, 60%)
+python -m eval.run_eval --no-shape-check                      # turn the shape check off
 python -m eval.summarize                                      # Markdown table of all runs
 ```
 
@@ -321,9 +324,30 @@ What this shows:
 
 - **The weak spots found on the first held-out set are real and general.** Each one shows up again on new questions about different subjects: ties 0%, first-last 0%, per-group 17%. Easy and `value` questions held up (83% and 80%).
 - **The retries and the value check found nothing to fix:** 0 answers fixed by a retry. The value check never fired, because the model spelled every value correctly; the one value miss (n06) picked a real value that means the wrong thing.
-- **54% is the honest score for multi-step questions with a 3B model.** The prompting experiments above couldn't move it on dev, and on dev the same patterns are just as weak (ties 25%, first-last 0%). Closing the gap would need a bigger model (qwen2.5:7b scored 64% on the first held-out set's hard questions against 38%) or a different agent design, such as a step that checks the result's shape against the question ("the most" should return one row, unless there's a tie).
+- **54% is the honest score for multi-step questions with a 3B model.** The prompting experiments above couldn't move it on dev, and on dev the same patterns are just as weak (ties 25%, first-last 0%). Closing the gap would need a bigger model (qwen2.5:7b scored 64% on the first held-out set's hard questions against 38%) or a different agent design, such as a step that checks the result's shape against the question ("the most" should return one row, unless there's a tie). That shape check was tried next.
 
 test2 has now been run, so it counts as seen too, like test.
+
+### The shape check: 76% on dev, 60% on test3
+
+Many of test2's misses had the wrong *shape*: a sorted list of every city for "which city has the most customers", 59 rows for "how many orders contain more than 3 products". The shape check (step 6 in [How it works](#how-it-works)) catches that from the question's wording. Before it was switched on:
+
+- **A third held-out set, test3, was written and committed first** ([`1d59386`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/1d59386)), with test2's make-up on new subjects.
+- **It never flags a right answer.** A test runs it on every reference answer of dev, test and test2 (105 questions). test3's answers were kept out of that test while the check was built; afterwards, it flags none of them either.
+- **On the saved runs it would have flagged 7 answers, all wrong:** d20, d40, t11, and n08, n17, n18, n19 from test2.
+
+| 3 runs each | Without the check | With the check | Questions where it fired |
+|---|---|---|---|
+| dev, 45 questions (decided on) | 71% | **76%** | d20, d40: fixed in every run |
+| **test3, 30 (held out)** | 58% | **60%** | m27: fixed in 2 of 3 runs |
+
+The settings were fixed on dev, then test3 was run once each way. (The commit with those settings, [`4e7580c`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/4e7580c), was made a few minutes after the test3 run had started, because the first commit attempt failed; no result had been seen and the code was the same.)
+
+- **When it fires, it works.** In every case it fired on a wrong answer, and the model's next query fixed it, except for one run of m27 where the corrected query hit an "ambiguous column name" error twice and ran out of retries. It never fired on a right answer, so it costs nothing when it doesn't help.
+- **On test3 it rarely had anything to catch.** The ties mistakes went the other way: `LIMIT 1` or the wrong maximum returned *one* row where 2 or 4 tie (m17, m19), and one row might be right, so a shape check can't tell. Most other misses are a single number computed the wrong way (an average of ratings for "average number of reviews", a percentage divided by 100), which has the right shape.
+- **One pattern it could catch next:** m24 ("how many customers spent more than 3000") returned *no* rows. A count always has one row, so an empty result for a one-answer question is always wrong. Adding that would need a fourth held-out set to measure fairly.
+
+Decision: the shape check stays on by default (dev +5, test3 +2, no false alarms). The biggest remaining gap is logic that has the right shape, which needs a stronger model (qwen2.5:7b) rather than more checks.
 
 ## Tests
 
@@ -331,7 +355,7 @@ test2 has now been run, so it counts as seen too, like test.
 python -m pytest -q
 ```
 
-228 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+385 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -343,6 +367,8 @@ python -m pytest -q
 - [x] Few-shot examples for ties, first-last, ratio and per-group aggregation, checked on dev: no net gain, kept off.
 - [x] Pick the worked examples per question by embedding similarity: no net gain, kept off.
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
+- [x] Shape check: send back results that don't fit the question (dev +5, held-out test3 +2).
+- [ ] Shape check: also flag an empty result for a one-answer question ("how many" with no rows), measured on a new held-out set.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
 - [x] A small Streamlit UI that shows the SQL, the result table and the retries.
@@ -358,6 +384,7 @@ sqlagent/
   llm.py         Ollama client (any object with chat(messages) -> str works)
   matching.py    execution-accuracy comparison
   values.py      value check: text values in a query that match nothing
+  shape.py       shape check: does the result have the shape the question asks for
   embed.py       embeddings (nomic-embed-text) to rank values and pick examples by meaning
   sample_db.py   builds the seeded shop database
   __main__.py    command line

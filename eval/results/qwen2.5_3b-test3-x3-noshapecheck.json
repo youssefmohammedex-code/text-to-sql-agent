@@ -1,0 +1,53 @@
+{
+  "name": "qwen2.5_3b-test3-x3-noshapecheck",
+  "model": "qwen2.5:3b",
+  "split": "test3",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "shape_check": false,
+    "rank_values": false,
+    "pick_examples": 0
+  },
+  "minutes": 14.3,
+  "questions": 30,
+  "repeats": 3,
+  "accuracy": 0.578,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.818,
+    "hard": 0.179
+  },
+  "by_tag": {
+    "first-last": 0.0,
+    "per-group": 0.056,
+    "ratio": 0.0,
+    "sets": 0.75,
+    "ties": 0.333,
+    "value": 1.0
+  },
+  "executed": 0.889,
+  "fixed_by_retry": 0.7,
+  "mean_seconds": 9.5,
+  "median_seconds": 5.9,
+  "run_accuracies": [
+    0.6,
+    0.567,
+    0.567
+  ],
+  "accuracy_range": [
+    0.567,
+    0.6
+  ],
+  "always_right": 17,
+  "always_wrong": 12,
+  "flaky": [
+    "m25"
+  ]
+}

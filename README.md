@@ -34,6 +34,7 @@ It groups by *name*, so different customers called "Sara Santos" are counted as 
 2. **Few-shot examples.** Three worked question/SQL pairs on the same database, kept separate from the benchmark questions (a test checks they don't overlap).
 3. **Run safely.** The database is opened read-only, only `SELECT`/`WITH` is accepted, one statement at a time, and a query is stopped after 10 s.
 4. **Self-correction.** When a query fails, the SQLite error goes back to the model and it tries again (2 retries by default). Optionally it also retries when a query returns no rows.
+5. **Value check.** A misspelled value doesn't cause an error: `name = 'Cosmetics'` runs fine and matches nothing. So the agent parses each query that ran with [sqlglot](https://github.com/tobymao/sqlglot), resolves table aliases, and checks every text value compared with a column (`=`, `<>`, `LIKE`, `IN`) against the database. A value that matches no row goes back to the model with the column's real values, or the closest ones for big columns. If the model repeats the same query, it's accepted, because sometimes "no match" is the right answer.
 
 ## Quick start
 
@@ -128,7 +129,27 @@ The 10 dev `value` questions (d21–d30), run three ways. Value hints list every
 - **The value hints' own +10 is not a value fix.** The question it flipped (d22, "sent back") was wrong without hints because the model joined `order_items` and counted items instead of orders, a counting mistake, not a value mistake.
 - **What's left is synonyms.** With 'Beauty' and 'Clothing' listed in the prompt, the model still writes `name = 'Cosmetics'` and `LIKE 'Apparel%'`. Retries can't help, because the query runs: it just matches nothing. d30 is a logic error (it ignored "have placed at least one order").
 
-Decision: keep both features on. The idea to try next is a **value check**: before accepting a query, compare every text literal in its `WHERE` clause with the column's known values. If 'Cosmetics' isn't one of them, send the model a retry such as *"'Cosmetics' is not a value of categories.name; its values are 'Beauty', 'Books', …"*.
+Decision: keep both features on, and fix the synonym problem with a value check (next section).
+
+### The value check
+
+All 30 dev questions with the value check on. It doesn't change the first attempt, so every difference comes from a question where it fired.
+
+| Dev split, 30 questions | All | `value` questions (10) |
+|---|---|---|
+| Without the value check | 83% | 70% |
+| With the value check | **90%** | **90%** |
+
+It fired on exactly 2 of the 30 questions, both real mistakes, and the model fixed both on the next try:
+
+```text
+d25  categories.name = 'Cosmetics' matches no rows. Its values are: 'Beauty', 'Books', 'Clothing', ...
+     -> WHERE c.name = 'Beauty'
+d29  categories.name LIKE 'Apparel%' matches no rows. Its values are: 'Beauty', 'Books', 'Clothing', ...
+     -> WHERE c.name LIKE 'Clothing%'
+```
+
+There were no false alarms on the other 28 questions, and the cost is one extra model call on the 2 questions where it fired (7 s and 17 s more). It's now on by default (`--no-value-check` turns it off). The 3 remaining dev misses are logic errors that no value check can see: grouping customers by name (d07), not keeping only the tied top months (d20), and ignoring "have placed at least one order" (d30).
 
 The held-out test split hasn't been run yet.
 
@@ -138,14 +159,14 @@ The held-out test split hasn't been run yet.
 python -m pytest -q
 ```
 
-134 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+151 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
 - [ ] Grow the benchmark to 100 questions, keeping the dev/test split.
 - [x] Ablation table: the gain from each feature on dev.
 - [x] Questions whose wording differs from the stored values, to test value hints properly.
-- [ ] Value check: retry when a `WHERE` literal isn't a known value of its column.
+- [x] Value check: retry when a text value in the query matches nothing in its column.
 - [ ] Confirm the final settings once on the held-out test split.
 - [ ] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
@@ -160,6 +181,7 @@ sqlagent/
   db.py          read-only connection, safe query runner, schema description
   llm.py         Ollama client (any object with chat(messages) -> str works)
   matching.py    execution-accuracy comparison
+  values.py      value check: text values in a query that match nothing
   sample_db.py   builds the seeded shop database
   __main__.py    command line
 eval/

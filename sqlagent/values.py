@@ -1,0 +1,118 @@
+"""Value check: find text values in a query that match nothing in their column.
+
+A misspelled value ('Cosmetics' when the category is called 'Beauty') doesn't cause an error: the
+query runs and quietly matches nothing, so the error-driven retry never sees it. This module parses
+the query with sqlglot, finds every comparison between a table column and a text literal
+(=, <>, LIKE, IN), and checks whether any row of that column matches. For each literal that matches
+nothing it suggests the values the model probably meant.
+"""
+
+from __future__ import annotations
+
+import difflib
+import sqlite3
+from dataclasses import dataclass, field
+
+import sqlglot
+from sqlglot import exp
+from sqlglot.errors import SqlglotError
+from sqlglot.optimizer.qualify import qualify
+
+LIST_ALL_UP_TO = 30       # list every value of columns with at most this many distinct values
+MAX_SCAN = 5_000          # distinct values read when looking for close matches in bigger columns
+
+
+@dataclass
+class ValueProblem:
+    table: str
+    column: str
+    operator: str          # "=", "<>" or "LIKE" (IN lists are reported as "=")
+    literal: str
+    suggestions: list[str] = field(default_factory=list)
+    all_values: bool = False  # True when `suggestions` is every value of the column
+
+    def describe(self) -> str:
+        text = f"{self.table}.{self.column} {self.operator} {self.literal!r} matches no rows."
+        if self.suggestions:
+            values = ", ".join(repr(v) for v in self.suggestions)
+            text += f" Its values are: {values}." if self.all_values else f" Similar values: {values}."
+        return text
+
+
+def text_columns(conn: sqlite3.Connection) -> dict[str, dict[str, str]]:
+    """{table: {column: declared type}} for every table, as sqlglot's qualifier wants it."""
+    schema = {}
+    for (table,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"):
+        schema[table] = {col: (ctype or "TEXT") for _, col, ctype, *_ in conn.execute(f'PRAGMA table_info("{table}")')}
+    return schema
+
+
+def _is_text(col_type: str) -> bool:
+    col_type = col_type.upper()
+    return "CHAR" in col_type or "TEXT" in col_type or "CLOB" in col_type
+
+
+def _comparisons(tree: exp.Expression):
+    """Yield (column, operator, literal) for every column-vs-text-literal comparison."""
+    for node in tree.find_all(exp.EQ, exp.NEQ, exp.Like, exp.In):
+        if isinstance(node, exp.In):
+            if isinstance(node.this, exp.Column):
+                for item in node.expressions:
+                    if isinstance(item, exp.Literal) and item.is_string:
+                        yield node.this, "=", item.this
+            continue
+        left, right = node.this, node.expression
+        if isinstance(right, exp.Column) and isinstance(left, exp.Literal):
+            left, right = right, left  # 'Egypt' = country
+        if isinstance(left, exp.Column) and isinstance(right, exp.Literal) and right.is_string:
+            operator = "LIKE" if isinstance(node, exp.Like) else "<>" if isinstance(node, exp.NEQ) else "="
+            yield left, operator, right.this
+
+
+def find_value_problems(conn: sqlite3.Connection, sql: str,
+                        schema: dict[str, dict[str, str]] | None = None) -> list[ValueProblem]:
+    """Text literals in `sql` that match no row of the column they're compared with.
+
+    Returns [] when the query can't be parsed: the check is a helper, never a reason to fail.
+    """
+    schema = schema if schema is not None else text_columns(conn)
+    try:
+        tree = qualify(sqlglot.parse_one(sql, read="sqlite"), schema=schema, dialect="sqlite",
+                       validate_qualify_columns=False, quote_identifiers=False, identify=False)
+    except (SqlglotError, ValueError, KeyError):
+        return []
+    # Alias -> real table. Aliases of CTEs and subqueries map to names not in the schema and are skipped.
+    tables = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
+
+    problems, seen = [], set()
+    for column, operator, literal in _comparisons(tree):
+        table = tables.get(column.table)
+        col_type = schema.get(table, {}).get(column.name)
+        if col_type is None or not _is_text(col_type) or (table, column.name, operator, literal) in seen:
+            continue
+        seen.add((table, column.name, operator, literal))
+        if _matches(conn, table, column.name, operator, literal):
+            continue
+        suggestions, all_values = _suggest(conn, table, column.name, literal)
+        problems.append(ValueProblem(table, column.name, operator, literal, suggestions, all_values))
+    return problems
+
+
+def _matches(conn, table: str, column: str, operator: str, literal: str) -> bool:
+    test = "LIKE" if operator == "LIKE" else "="  # for <>, the question is still whether the value exists
+    row = conn.execute(f'SELECT 1 FROM "{table}" WHERE "{column}" {test} ? LIMIT 1', (literal,)).fetchone()
+    return row is not None
+
+
+def _suggest(conn, table: str, column: str, literal: str) -> tuple[list[str], bool]:
+    values = [v for (v,) in conn.execute(
+        f'SELECT DISTINCT "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL ORDER BY 1 LIMIT {MAX_SCAN}'
+    ) if isinstance(v, str)]
+    if len(values) <= LIST_ALL_UP_TO:
+        return values, True
+    target = literal.strip("%_").lower()
+    by_lower = {}
+    for v in values:
+        by_lower.setdefault(v.lower(), v)
+    close = difflib.get_close_matches(target, list(by_lower), n=5, cutoff=0.6)
+    return [by_lower[c] for c in close], False

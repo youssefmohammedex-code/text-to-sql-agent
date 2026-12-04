@@ -64,7 +64,7 @@ def test_no_retries(conn, fake_llm):
 
 
 def test_empty_results_are_accepted_by_default(conn, fake_llm):
-    llm = fake_llm("SELECT * FROM orders WHERE status = 'Cancelled'")
+    llm = fake_llm("SELECT * FROM products WHERE price < 0")
     result = Agent(llm, conn).ask("Q")
     assert result.ok and result.result.rows == []
 
@@ -81,6 +81,44 @@ def test_retry_on_empty_accepts_a_repeated_query(conn, fake_llm):
     llm = fake_llm(empty, empty)
     result = Agent(llm, conn, AgentConfig(retry_on_empty=True)).ask("Q")
     assert result.ok and result.result.rows == [] and len(result.attempts) == 2
+
+
+COSMETICS = ("SELECT COUNT(*) FROM products p JOIN categories c ON c.category_id = p.category_id "
+             "WHERE c.name = 'Cosmetics'")
+BEAUTY = COSMETICS.replace("Cosmetics", "Beauty")
+
+
+def test_value_check_can_be_switched_off(conn, fake_llm):
+    result = Agent(fake_llm(COSMETICS), conn, AgentConfig(value_check=False)).ask("How many cosmetics products?")
+    assert result.ok and result.result.rows == [(0,)] and len(result.attempts) == 1
+
+
+def test_value_check_sends_the_real_values_back(conn, fake_llm):
+    llm = fake_llm(COSMETICS, BEAUTY)
+    result = Agent(llm, conn, AgentConfig(value_check=True)).ask("How many cosmetics products?")
+    assert result.result.rows == [(6,)] and result.sql == BEAUTY
+    assert result.attempts[0].error.startswith("Value check: categories.name = 'Cosmetics' matches no rows.")
+    follow_up = llm.calls[1][-1]["content"]
+    assert "- categories.name = 'Cosmetics' matches no rows. Its values are: 'Beauty'" in follow_up
+    assert "repeat the same query" in follow_up
+
+
+def test_value_check_accepts_a_repeated_query(conn, fake_llm):
+    llm = fake_llm(COSMETICS, COSMETICS)
+    result = Agent(llm, conn, AgentConfig(value_check=True)).ask("Q")
+    assert result.ok and result.result.rows == [(0,)] and len(result.attempts) == 2
+
+
+def test_value_check_needs_a_retry_left(conn, fake_llm):
+    llm = fake_llm(COSMETICS)
+    result = Agent(llm, conn, AgentConfig(value_check=True, max_retries=0)).ask("Q")
+    assert result.ok and len(llm.calls) == 1
+
+
+def test_value_check_rechecks_a_new_query(conn, fake_llm):
+    llm = fake_llm(COSMETICS, COSMETICS.replace("Cosmetics", "Make-up"), BEAUTY)
+    result = Agent(llm, conn, AgentConfig(value_check=True, max_retries=2)).ask("Q")
+    assert result.sql == BEAUTY and len(result.attempts) == 3
 
 
 def test_explain_sends_the_result(conn, fake_llm):

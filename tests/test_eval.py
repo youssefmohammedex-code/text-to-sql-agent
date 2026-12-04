@@ -85,3 +85,4 @@ def test_run_name_describes_the_settings():
     assert run_eval.run_name("qwen2.5:3b", "dev", AgentConfig()) == "qwen2.5_3b-dev"
     config = AgentConfig(few_shot=False, max_retries=0, value_hints=False, sample_rows=0)
     assert run_eval.run_name("m", "test", config) == "m-test-nohints-samples0-nofewshot-retries0"
+    assert run_eval.run_name("m", "dev", AgentConfig(value_check=False)) == "m-dev-novaluecheck"

@@ -90,6 +90,8 @@ def run_name(model: str, split: str, config: AgentConfig) -> str:
         parts.append(f"retries{config.max_retries}")
     if config.retry_on_empty:
         parts.append("retryempty")
+    if not config.value_check:
+        parts.append("novaluecheck")
     return re.sub(r"[^\w.-]+", "_", "-".join(parts))
 
 
@@ -104,13 +106,16 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser.add_argument("--no-few-shot", action="store_true", help="don't show worked examples")
     parser.add_argument("--retries", type=int, default=2, help="error-correction rounds")
     parser.add_argument("--retry-on-empty", action="store_true", help="also retry when a query returns no rows")
-    parser.add_argument("--name", help="results file name (default: built from the settings)")
+    parser.add_argument("--no-value-check", action="store_true",
+                        help="don't retry when a text value in the query matches nothing in its column")
+    parser.add_argument("--name",help="results file name (default: built from the settings)")
     args = parser.parse_args(argv)
 
     if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
         build()
     config = AgentConfig(value_hints=not args.no_hints, sample_rows=args.samples, few_shot=not args.no_few_shot,
-                         max_retries=args.retries, retry_on_empty=args.retry_on_empty)
+                         max_retries=args.retries, retry_on_empty=args.retry_on_empty,
+                         value_check=not args.no_value_check)
     llm = llm or OllamaLLM(args.model)
     agent = Agent(llm, connect(args.db), config)
     questions = load_questions(split=args.split, ids=args.ids)

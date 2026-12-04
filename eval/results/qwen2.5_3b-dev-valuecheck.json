@@ -1,0 +1,29 @@
+{
+  "name": "qwen2.5_3b-dev-valuecheck",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true
+  },
+  "minutes": 5.2,
+  "questions": 30,
+  "accuracy": 0.9,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.846,
+    "hard": 0.833
+  },
+  "by_tag": {
+    "value": 0.9
+  },
+  "executed": 1.0,
+  "fixed_by_retry": 5,
+  "mean_seconds": 10.3,
+  "median_seconds": 6.5
+}

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .llm import LLM
+from .values import ValueProblem, find_value_problems, text_columns
 
 SYSTEM_PROMPT = """You write SQLite queries that answer questions about the database below.
 
@@ -54,7 +55,12 @@ EMPTY_RETRY_PROMPT = (
     "That query ran but returned no rows. If the question should have an answer, write a corrected query. "
     "If no rows is the right answer, repeat the same query."
 )
-EXPLAIN_PROMPT = """Question: {question}
+VALUE_RETRY_PROMPT = (
+    "That query ran, but some of its text values match nothing in the database:\n{problems}\n\n"
+    "If the question means one of the existing values, write a corrected query that uses it. "
+    "If matching nothing is the right answer, repeat the same query."
+)
+EXPLAIN_PROMPT ="""Question: {question}
 
 SQL query that answers it:
 ```sql
@@ -77,6 +83,7 @@ class AgentConfig:
     few_shot: bool = True         # show the worked examples before the question
     max_retries: int = 2          # how many times to feed an error back to the model
     retry_on_empty: bool = False  # also ask again when the query returns no rows
+    value_check: bool = True      # ask again when a text value in the query matches nothing in its column
 
 
 @dataclass
@@ -124,6 +131,7 @@ class Agent:
         self.conn = conn
         self.config = config or AgentConfig()
         self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints)
+        self._columns: dict[str, dict[str, str]] | None = None
 
     def messages_for(self, question: str) -> list[dict]:
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema)}]
@@ -137,7 +145,7 @@ class Agent:
     def ask(self, question: str) -> AgentResult:
         messages = self.messages_for(question)
         attempts: list[Attempt] = []
-        tried_empty: set[str] = set()
+        questioned: set[str] = set()  # queries that ran but were sent back; repeating one accepts it
         sql = error = None
         for attempt in range(self.config.max_retries + 1):
             started = time.perf_counter()
@@ -151,11 +159,15 @@ class Agent:
                     result = run_query(self.conn, sql)
                 except QueryError as e:
                     error = str(e)
+            can_question = sql not in questioned and attempt < self.config.max_retries
             if error:
                 follow_up = RETRY_PROMPT.format(error=error)
-            elif (self.config.retry_on_empty and not result.rows and sql not in tried_empty
-                  and attempt < self.config.max_retries):
-                tried_empty.add(sql)
+            elif self.config.value_check and can_question and (problems := self._value_problems(sql)):
+                questioned.add(sql)
+                error = "Value check: " + " ".join(p.describe() for p in problems)
+                follow_up = VALUE_RETRY_PROMPT.format(problems="\n".join(f"- {p.describe()}" for p in problems))
+            elif self.config.retry_on_empty and can_question and not result.rows:
+                questioned.add(sql)
                 error = "The query returned no rows."
                 follow_up = EMPTY_RETRY_PROMPT
             attempts.append(Attempt(sql, error, time.perf_counter() - started))
@@ -163,6 +175,11 @@ class Agent:
                 return AgentResult(question, sql, result, None, attempts)
             messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": follow_up}]
         return AgentResult(question, sql, None, error, attempts)
+
+    def _value_problems(self, sql: str) -> list[ValueProblem]:
+        if self._columns is None:
+            self._columns = text_columns(self.conn)
+        return find_value_problems(self.conn, sql, self._columns)
 
     def explain(self, result: AgentResult, max_rows: int = 20) -> str:
         """A short plain-language answer from the query result (used by the CLI, not the benchmark)."""

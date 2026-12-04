@@ -138,6 +138,8 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
         parts.append("retryempty")
     if not config.value_check:
         parts.append("novaluecheck")
+    if config.pattern_examples:
+        parts.append("patterns")
     return re.sub(r"[^\w.-]+", "_", "-".join(parts))
 
 
@@ -155,6 +157,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser.add_argument("--retry-on-empty", action="store_true", help="also retry when a query returns no rows")
     parser.add_argument("--no-value-check", action="store_true",
                         help="don't retry when a text value in the query matches nothing in its column")
+    parser.add_argument("--pattern-examples", action="store_true",
+                        help="also show the worked examples for ties, first/latest, percentages and per-group")
     parser.add_argument("--repeats", type=int, default=1,
                         help="ask every question this many times and report the spread (use 3+ to compare settings)")
     parser.add_argument("--name", help="results file name (default: built from the settings)")
@@ -164,7 +168,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         build()
     config = AgentConfig(value_hints=not args.no_hints, sample_rows=args.samples, few_shot=not args.no_few_shot,
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
-                         value_check=not args.no_value_check)
+                         value_check=not args.no_value_check, pattern_examples=args.pattern_examples)
     llm = llm or OllamaLLM(args.model)
     agent = Agent(llm, connect(args.db), config)
     questions = load_questions(split=args.split, ids=args.ids)

@@ -1,0 +1,53 @@
+{
+  "name": "qwen2.5_3b-dev-x3-patterns",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": true,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": true
+  },
+  "minutes": 48.3,
+  "questions": 45,
+  "repeats": 3,
+  "accuracy": 0.696,
+  "by_difficulty": {
+    "easy": 0.909,
+    "medium": 0.717,
+    "hard": 0.5
+  },
+  "by_tag": {
+    "first-last": 0.0,
+    "per-group": 0.933,
+    "ratio": 0.5,
+    "sets": 0.333,
+    "ties": 0.25,
+    "value": 0.767
+  },
+  "executed": 0.97,
+  "fixed_by_retry": 2.3,
+  "mean_seconds": 21.5,
+  "median_seconds": 12.9,
+  "run_accuracies": [
+    0.667,
+    0.711,
+    0.711
+  ],
+  "accuracy_range": [
+    0.667,
+    0.711
+  ],
+  "always_right": 29,
+  "always_wrong": 12,
+  "flaky": [
+    "d18",
+    "d30",
+    "d36",
+    "d38"
+  ]
+}

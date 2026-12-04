@@ -50,6 +50,38 @@ FEW_SHOT = [
     ),
 ]
 
+# Worked examples for the patterns the 3B model gets wrong on dev (see README, "Starting point for the
+# next round"): ties and "Nth highest", first/latest by date, percentages, and aggregating per group first.
+# Each teaches the pattern on a subject no benchmark question asks about. AgentConfig.pattern_examples.
+PATTERN_SHOT = [
+    (
+        "Which products have the third-highest average rating? If several products tie, return all of them. "
+        "Return the product name and the average rating.",
+        "WITH per_product AS (\n  SELECT p.name, AVG(r.rating) AS avg_rating\n  FROM products p\n"
+        "  JOIN reviews r ON r.product_id = p.product_id\n  GROUP BY p.product_id\n),\n"
+        "ranked AS (\n  SELECT name, avg_rating, DENSE_RANK() OVER (ORDER BY avg_rating DESC) AS rnk\n"
+        "  FROM per_product\n)\nSELECT name, avg_rating\nFROM ranked\nWHERE rnk = 3;",
+    ),
+    (
+        "What rating did each customer from Egypt give in their latest review? A customer's latest review is "
+        "their latest by date, then the highest review ID. Return the first name, last name and rating.",
+        "WITH numbered AS (\n  SELECT r.customer_id, r.rating,\n"
+        "         ROW_NUMBER() OVER (PARTITION BY r.customer_id ORDER BY r.review_date DESC, r.review_id DESC) AS rn\n"
+        "  FROM reviews r\n)\nSELECT c.first_name, c.last_name, n.rating\nFROM numbered n\n"
+        "JOIN customers c ON c.customer_id = n.customer_id\nWHERE n.rn = 1 AND c.country = 'Egypt';",
+    ),
+    (
+        "What percentage of the Electronics products are discontinued? Round to 1 decimal.",
+        "SELECT ROUND(100.0 * SUM(CASE WHEN p.discontinued = 1 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct\n"
+        "FROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Electronics';",
+    ),
+    (
+        "On average, how many units of stock does a category hold in total? Round to 2 decimals.",
+        "SELECT ROUND(AVG(total_stock), 2)\nFROM (\n  SELECT p.category_id, SUM(p.stock) AS total_stock\n"
+        "  FROM products p\n  GROUP BY p.category_id\n);",
+    ),
+]
+
 RETRY_PROMPT = "That query failed with this error:\n{error}\n\nWrite a corrected query."
 EMPTY_RETRY_PROMPT = (
     "That query ran but returned no rows. If the question should have an answer, write a corrected query. "
@@ -84,6 +116,7 @@ class AgentConfig:
     max_retries: int = 2          # how many times to feed an error back to the model
     retry_on_empty: bool = False  # also ask again when the query returns no rows
     value_check: bool = True      # ask again when a text value in the query matches nothing in its column
+    pattern_examples: bool = False  # also show PATTERN_SHOT (ties, first/latest, percentages, per group)
 
 
 @dataclass
@@ -135,10 +168,10 @@ class Agent:
 
     def messages_for(self, question: str) -> list[dict]:
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema)}]
-        if self.config.few_shot:
-            for example_question, example_sql in FEW_SHOT:
-                messages.append({"role": "user", "content": example_question})
-                messages.append({"role": "assistant", "content": f"```sql\n{example_sql}\n```"})
+        examples = (FEW_SHOT if self.config.few_shot else []) + (PATTERN_SHOT if self.config.pattern_examples else [])
+        for example_question, example_sql in examples:
+            messages.append({"role": "user", "content": example_question})
+            messages.append({"role": "assistant", "content": f"```sql\n{example_sql}\n```"})
         messages.append({"role": "user", "content": question})
         return messages
 

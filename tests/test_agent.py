@@ -1,6 +1,7 @@
 import pytest
 
-from sqlagent.agent import FEW_SHOT, Agent, AgentConfig, extract_sql
+from sqlagent.agent import FEW_SHOT, PATTERN_SHOT, Agent, AgentConfig, extract_sql
+from sqlagent.db import run_query
 
 
 @pytest.mark.parametrize("reply, expected", [
@@ -37,6 +38,20 @@ def test_few_shot_can_be_switched_off(conn, fake_llm):
     llm = fake_llm("SELECT 1")
     Agent(llm, conn, AgentConfig(few_shot=False)).ask("Q")
     assert len(llm.calls[0]) == 2
+
+
+def test_pattern_examples_come_after_the_basic_ones(conn, fake_llm):
+    llm = fake_llm("SELECT 1")
+    Agent(llm, conn, AgentConfig(pattern_examples=True)).ask("Q")
+    messages = llm.calls[0]
+    assert len(messages) == 1 + 2 * (len(FEW_SHOT) + len(PATTERN_SHOT)) + 1
+    assert messages[1 + 2 * len(FEW_SHOT)]["content"] == PATTERN_SHOT[0][0]
+
+
+@pytest.mark.parametrize("question, sql", FEW_SHOT + PATTERN_SHOT, ids=lambda x: x[:30])
+def test_worked_examples_run_and_answer_something(conn, question, sql):
+    """A broken example would teach the model broken SQL."""
+    assert run_query(conn, sql).rows
 
 
 def test_an_error_is_shown_to_the_model_which_fixes_the_query(conn, fake_llm):

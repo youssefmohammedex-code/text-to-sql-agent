@@ -4,7 +4,7 @@ import re
 import pytest
 
 from eval import run_eval
-from sqlagent.agent import FEW_SHOT
+from sqlagent.agent import FEW_SHOT, PATTERN_SHOT
 from sqlagent.db import run_query
 
 QUESTIONS = run_eval.load_questions(split="every")
@@ -58,7 +58,19 @@ def test_top_n_answers_have_no_tie_at_the_cutoff(conn, q):
 
 def test_few_shot_examples_are_not_benchmark_questions():
     asked = {q["question"].lower() for q in QUESTIONS}
-    assert not [question for question, _ in FEW_SHOT if question.lower() in asked]
+    assert not [question for question, _ in FEW_SHOT + PATTERN_SHOT if question.lower() in asked]
+
+
+def test_worked_examples_do_not_give_away_a_benchmark_answer(conn):
+    """An example whose result equals a benchmark question's answer could be copied rather than learned.
+    A single whole number (a count) is skipped: small counts match by chance."""
+    answers = {tuple(run_query(conn, q["sql"]).rows) for q in QUESTIONS}
+    copied = []
+    for question, sql in FEW_SHOT + PATTERN_SHOT:
+        rows = tuple(run_query(conn, sql).rows)
+        if rows in answers and not (len(rows) == 1 and len(rows[0]) == 1 and isinstance(rows[0][0], int)):
+            copied.append(question)
+    assert not copied
 
 
 def test_full_run_with_a_perfect_fake_model(tmp_path, monkeypatch, db_path, fake_llm, capsys):
@@ -158,3 +170,4 @@ def test_run_name_describes_the_settings():
     config = AgentConfig(few_shot=False, max_retries=0, value_hints=False, sample_rows=0)
     assert run_eval.run_name("m", "test", config) == "m-test-nohints-samples0-nofewshot-retries0"
     assert run_eval.run_name("m", "dev", AgentConfig(value_check=False)) == "m-dev-novaluecheck"
+    assert run_eval.run_name("m", "dev", AgentConfig(pattern_examples=True), repeats=3) == "m-dev-x3-patterns"

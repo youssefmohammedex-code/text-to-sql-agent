@@ -88,6 +88,7 @@ python -m eval.run_eval                                       # dev split, all f
 python -m eval.run_eval --no-few-shot --retries 0             # one feature off at a time
 python -m eval.run_eval --ids d16 d18                         # debug a few questions
 python -m eval.run_eval --repeats 3                           # ask each question 3 times, report the spread
+python -m eval.run_eval --repeats 3 --pattern-examples        # add the worked examples for the hard patterns
 python -m eval.run_eval --split test                          # first held-out set (already used)
 python -m eval.run_eval --split test2                         # second held-out set: once, after all tuning
 python -m eval.summarize                                      # Markdown table of all runs
@@ -246,7 +247,21 @@ Before trying fixes for the hard patterns, I measured where they start, on all 4
 
 - **Time:** 39 minutes, a median of 11.7 s per question. Another model was running on the same CPU for part of the run, so the times are higher than in the tables above; the answers aren't affected.
 
-Next: few-shot examples for ties, first-last and ratio, and suggestions ranked by meaning, each compared with this baseline on dev over 3 runs. test2 is run once, at the end.
+### Worked examples for the hard patterns: no net gain
+
+Four more worked examples, one per weak pattern, added after the three basic ones (`--pattern-examples`): `DENSE_RANK()` for "the most / the second-highest, ties included", `ROW_NUMBER() OVER (PARTITION BY ...)` for "latest by date", `ROUND(100.0 * SUM(CASE ...) / COUNT(*), 1)` for percentages, and totals per group in a subquery before averaging. Each uses a subject no benchmark question asks about, and tests check that none of them returns a benchmark answer.
+
+| Dev split, 45 questions, 3 runs each | All | `per-group` (5) | `ratio` (2) | `ties` (4) | `first-last` (3) | `sets` (5) | `value` (10) |
+|---|---|---|---|---|---|---|---|
+| Baseline | **71%** | 60% | 0% | 25% | 0% | **80%** | **90%** |
+| With the pattern examples | 70% | **93%** | **50%** | 25% | 0% | 33% | 77% |
+
+- **They helped where the example matches the question's shape.** Per-group answers now total per customer or per order first (d39, d40 fixed in every run), and d45 now computes its percentage without a broken `CAST`.
+- **They hurt other questions as much.** Simple set questions broke: "never placed an order" became `COUNT(DISTINCT customer_id) FROM orders` (d10), and "never written a review" became `NOT IN` the same table (d34). The value check's fixes stopped working: after the check listed the real categories, the model picked 'Toys' for cosmetics in every run (d25). Answers fixed by a retry fell from 6 per run to 2.3, and 4 questions became flaky.
+- **The ranking pattern wasn't picked up.** d33 ("second-highest") tried `LIMIT 1 UNION ALL ... OFFSET 1` instead of the `DENSE_RANK()` shown; first-last stayed at 0%.
+- **Not a context problem:** the prompt grows from 1,361 to 1,803 tokens, well inside the 4,096-token window.
+
+So a 3B model doesn't learn a general pattern from one example; every example shifts how it answers *all* questions. Decision: keep the examples off by default. A more promising version is to show only the examples that resemble the question (picked by embedding similarity), so a set question never sees the ranking example. test2 is still unused and will be run once, at the end.
 
 ## Tests
 
@@ -254,7 +269,7 @@ Next: few-shot examples for ties, first-last and ratio, and suggestions ranked b
 python -m pytest -q
 ```
 
-211 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+220 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -263,7 +278,8 @@ python -m pytest -q
 - [x] Questions whose wording differs from the stored values, to test value hints properly.
 - [x] Value check: retry when a text value in the query matches nothing in its column.
 - [x] Confirm the final settings once on the held-out test split (80%).
-- [ ] Few-shot examples for ties, set logic and per-group aggregation, checked on dev and then on a new held-out set.
+- [x] Few-shot examples for ties, first-last, ratio and per-group aggregation, checked on dev: no net gain, kept off.
+- [ ] Pick the worked examples per question by embedding similarity, so each question sees only the patterns it needs.
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
 - [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).

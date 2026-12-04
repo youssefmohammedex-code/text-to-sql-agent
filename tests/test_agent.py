@@ -1,0 +1,91 @@
+import pytest
+
+from sqlagent.agent import FEW_SHOT, Agent, AgentConfig, extract_sql
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ("```sql\nSELECT 1;\n```", "SELECT 1;"),
+    ("```SQL\nSELECT 1\n```", "SELECT 1"),
+    ("```\nSELECT 1\n```", "SELECT 1"),
+    ("Here you go:\n```sqlite\nWITH t AS (SELECT 1) SELECT * FROM t\n```\nThis counts rows.",
+     "WITH t AS (SELECT 1) SELECT * FROM t"),
+    ("SELECT name FROM products", "SELECT name FROM products"),
+    ("The query is: select count(*) from orders", "select count(*) from orders"),
+    ("I don't know.", None),
+])
+def test_extract_sql(reply, expected):
+    assert extract_sql(reply) == expected
+
+
+def test_answers_on_the_first_try(conn, fake_llm):
+    llm = fake_llm("```sql\nSELECT COUNT(*) FROM customers\n```")
+    result = Agent(llm, conn).ask("How many customers?")
+    assert result.ok and result.result.rows == [(220,)]
+    assert len(result.attempts) == 1 and result.error is None
+
+
+def test_prompt_has_schema_examples_and_question(conn, fake_llm):
+    llm = fake_llm("SELECT 1")
+    Agent(llm, conn).ask("How many customers?")
+    messages = llm.calls[0]
+    assert messages[0]["role"] == "system" and "CREATE TABLE orders" in messages[0]["content"]
+    assert len(messages) == 1 + 2 * len(FEW_SHOT) + 1
+    assert messages[-1] == {"role": "user", "content": "How many customers?"}
+
+
+def test_few_shot_can_be_switched_off(conn, fake_llm):
+    llm = fake_llm("SELECT 1")
+    Agent(llm, conn, AgentConfig(few_shot=False)).ask("Q")
+    assert len(llm.calls[0]) == 2
+
+
+def test_an_error_is_shown_to_the_model_which_fixes_the_query(conn, fake_llm):
+    llm = fake_llm("SELECT COUNT(*) FROM customer", "SELECT COUNT(*) FROM customers")
+    result = Agent(llm, conn).ask("How many customers?")
+    assert result.ok and result.result.rows == [(220,)]
+    assert [a.error is None for a in result.attempts] == [False, True]
+    retry_message = llm.calls[1][-1]["content"]
+    assert "no such table: customer" in retry_message
+    assert llm.calls[1][-2] == {"role": "assistant", "content": "SELECT COUNT(*) FROM customer"}
+
+
+def test_gives_up_after_the_last_retry(conn, fake_llm):
+    llm = fake_llm("SELECT x FROM nowhere", "no sql here", "```sql\nDELETE FROM orders\n```")
+    result = Agent(llm, conn, AgentConfig(max_retries=2)).ask("Q")
+    assert not result.ok and len(result.attempts) == 3
+    assert result.error == "Only read-only SELECT queries are allowed."
+    assert result.attempts[1].error == "The reply did not contain a SQL query."
+
+
+def test_no_retries(conn, fake_llm):
+    llm = fake_llm("SELECT x FROM nowhere")
+    result = Agent(llm, conn, AgentConfig(max_retries=0)).ask("Q")
+    assert not result.ok and len(llm.calls) == 1
+
+
+def test_empty_results_are_accepted_by_default(conn, fake_llm):
+    llm = fake_llm("SELECT * FROM orders WHERE status = 'Cancelled'")
+    result = Agent(llm, conn).ask("Q")
+    assert result.ok and result.result.rows == []
+
+
+def test_retry_on_empty_asks_again(conn, fake_llm):
+    llm = fake_llm("SELECT COUNT(*) FROM orders WHERE status = 'X' GROUP BY status",
+                   "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'")
+    result = Agent(llm, conn, AgentConfig(retry_on_empty=True)).ask("Q")
+    assert result.result.rows == [(200,)] and len(result.attempts) == 2
+
+
+def test_retry_on_empty_accepts_a_repeated_query(conn, fake_llm):
+    empty = "SELECT name FROM products WHERE price < 0"
+    llm = fake_llm(empty, empty)
+    result = Agent(llm, conn, AgentConfig(retry_on_empty=True)).ask("Q")
+    assert result.ok and result.result.rows == [] and len(result.attempts) == 2
+
+
+def test_explain_sends_the_result(conn, fake_llm):
+    llm = fake_llm("SELECT country, COUNT(*) FROM customers GROUP BY country", "Egypt has the most.")
+    agent = Agent(llm, conn)
+    result = agent.ask("Which country has the most customers?")
+    assert agent.explain(result) == "Egypt has the most."
+    assert "Egypt | 65" in llm.calls[1][0]["content"]

@@ -1,0 +1,72 @@
+import json
+import re
+
+import pytest
+
+from eval import run_eval
+from sqlagent.agent import FEW_SHOT
+from sqlagent.db import run_query
+
+QUESTIONS = run_eval.load_questions()
+
+
+def test_question_file_is_well_formed():
+    ids = [q["id"] for q in QUESTIONS]
+    assert len(ids) == len(set(ids))
+    for q in QUESTIONS:
+        assert q["split"] in ("dev", "test")
+        assert q["difficulty"] in run_eval.DIFFICULTIES
+        assert set(q) <= {"id", "split", "difficulty", "question", "sql", "ordered"}
+    assert {q["split"] for q in QUESTIONS} == {"dev", "test"}
+
+
+@pytest.mark.parametrize("q", QUESTIONS, ids=lambda q: q["id"])
+def test_reference_query_runs_and_has_an_answer(conn, q):
+    assert run_query(conn, q["sql"]).rows
+
+
+@pytest.mark.parametrize("q", [q for q in QUESTIONS if re.search(r"LIMIT \d+\s*$", q["sql"])], ids=lambda q: q["id"])
+def test_top_n_answers_have_no_tie_at_the_cutoff(conn, q):
+    """'Top 3' is ambiguous when the 3rd and 4th place tie, so the benchmark avoids it."""
+    n = int(re.search(r"LIMIT (\d+)\s*$", q["sql"]).group(1))
+    rows = run_query(conn, re.sub(r"LIMIT \d+\s*$", "", q["sql"])).rows
+    if len(rows) > n:
+        assert rows[n - 1][-1] != rows[n][-1]
+
+
+def test_few_shot_examples_are_not_benchmark_questions():
+    asked = {q["question"].lower() for q in QUESTIONS}
+    assert not [question for question, _ in FEW_SHOT if question.lower() in asked]
+
+
+def test_full_run_with_a_perfect_fake_model(tmp_path, monkeypatch, db_path, fake_llm, capsys):
+    """A model that answers with the reference SQL must score 100%, and the files must be written."""
+    questions = run_eval.load_questions(split="dev")
+    llm = fake_llm(*[f"```sql\n{q['sql']}\n```" for q in questions])
+    monkeypatch.setattr(run_eval, "RESULTS", tmp_path)
+    assert run_eval.main(["--split", "dev", "--db", str(db_path), "--name", "perfect"], llm=llm) == 0
+
+    report = json.loads((tmp_path / "perfect.json").read_text(encoding="utf-8"))
+    assert report["accuracy"] == 1.0 and report["questions"] == len(questions)
+    lines = (tmp_path / "perfect.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == len(questions) and all(json.loads(line)["correct"] for line in lines)
+    assert "Execution accuracy: 100%" in capsys.readouterr().out
+
+
+def test_wrong_and_failed_answers_are_scored(conn, fake_llm):
+    from sqlagent.agent import Agent, AgentConfig
+
+    questions = run_eval.load_questions(ids=["d01", "d03", "d05"])
+    llm = fake_llm("SELECT 219", "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'", "SELECT nope")
+    records = run_eval.evaluate(Agent(llm, conn, AgentConfig(max_retries=0)), questions, log=lambda *_: None)
+    assert [(r["correct"], r["executed"]) for r in records] == [(False, True), (True, True), (False, False)]
+    summary = run_eval.summarize(records)
+    assert summary["accuracy"] == 0.333 and summary["executed"] == 0.667
+
+
+def test_run_name_describes_the_settings():
+    from sqlagent.agent import AgentConfig
+
+    assert run_eval.run_name("qwen2.5:3b", "dev", AgentConfig()) == "qwen2.5_3b-dev"
+    config = AgentConfig(few_shot=False, max_retries=0, value_hints=False, sample_rows=0)
+    assert run_eval.run_name("m", "test", config) == "m-test-nohints-samples0-nofewshot-retries0"

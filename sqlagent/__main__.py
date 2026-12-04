@@ -1,0 +1,63 @@
+"""Ask questions from the command line.
+
+    python -m sqlagent "Which country has the most customers?"
+    python -m sqlagent                      # interactive: one question per line
+    python -m sqlagent --model qwen2.5:7b --no-explain "..."
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .agent import Agent, AgentConfig, format_table
+from .db import connect
+from .llm import DEFAULT_MODEL, LLMError, OllamaLLM
+from .sample_db import DEFAULT_DB, build
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m sqlagent", description="Ask a SQLite database questions.")
+    parser.add_argument("question", nargs="*", help="the question (omit for interactive mode)")
+    parser.add_argument("--db", default=str(DEFAULT_DB), help="SQLite file (default: the sample shop database)")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Ollama model (default: {DEFAULT_MODEL})")
+    parser.add_argument("--no-explain", action="store_true", help="show only the SQL and the result")
+    args = parser.parse_args(argv)
+
+    if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
+        print(f"Building the sample database at {build()}")
+    agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig())
+
+    questions = [" ".join(args.question)] if args.question else _read_questions()
+    for question in questions:
+        try:
+            result = agent.ask(question)
+            print(f"\nSQL ({len(result.attempts)} attempt(s), {result.seconds:.1f} s):\n{result.sql}\n")
+            if not result.ok:
+                print(f"Failed: {result.error}")
+                continue
+            print(format_table(result.result))
+            if len(result.result.rows) > 20:
+                print(f"... {len(result.result.rows)} rows in total")
+            if not args.no_explain:
+                print(f"\n{agent.explain(result)}")
+        except LLMError as e:
+            print(e, file=sys.stderr)
+            return 1
+    return 0
+
+
+def _read_questions():
+    print("Ask a question (empty line or Ctrl+C to quit).")
+    while True:
+        try:
+            line = input("\n> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return
+        if not line:
+            return
+        yield line
+
+
+if __name__ == "__main__":
+    sys.exit(main())

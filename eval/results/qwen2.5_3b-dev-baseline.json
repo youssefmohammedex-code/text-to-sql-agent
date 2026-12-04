@@ -1,0 +1,25 @@
+{
+  "name": "qwen2.5_3b-dev-baseline",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "ids": null,
+  "config": {
+    "value_hints": false,
+    "sample_rows": 0,
+    "few_shot": false,
+    "max_retries": 0,
+    "retry_on_empty": false
+  },
+  "minutes": 2.2,
+  "questions": 20,
+  "accuracy": 0.65,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.875,
+    "hard": 0.0
+  },
+  "executed": 0.8,
+  "fixed_by_retry": 0,
+  "mean_seconds": 6.5,
+  "median_seconds": 5.6
+}

@@ -45,7 +45,7 @@ def run_query(conn: sqlite3.Connection, sql: str, timeout_s: float = 10.0, max_r
     try:
         cursor = conn.execute(body)
         rows = cursor.fetchmany(max_rows + 1)
-    except sqlite3.Error as e:
+    except (sqlite3.Error, sqlite3.Warning) as e:  # Python < 3.12 reports two statements as a Warning
         message = str(e)
         if message == "interrupted":
             message = f"The query took longer than {timeout_s:g} s and was stopped."

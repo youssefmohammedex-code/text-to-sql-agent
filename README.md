@@ -6,7 +6,21 @@ A local LLM answers questions about a SQLite database. It writes the SQL, runs i
 
 The point of the project is measurement: every part of the agent can be switched off, and a benchmark of hand-written questions measures what each part adds, on questions held out from tuning.
 
-**In short:** with qwen2.5:3b on a laptop CPU, the agent answers **80% of 30 held-out questions** correctly (90% on the 30 dev questions it was tuned on), in a median of 6 s per question. Error-driven retries and few-shot examples are worth 15 points each, and a value check that catches misspelled values like 'Cosmetics' for 'Beauty' is worth up to 7 more (it always catches the mistake, but the model's fix isn't repeatable on every wording: [details](#is-the-fix-repeatable)). Every remaining miss is a query that runs but means the wrong thing, mostly multi-step logic, and hard questions held out from tuning are where the agent is weakest (38%). Switching to qwen2.5:7b raises the held-out score to 87% at about twice the time per question, but still misses the same hardest questions. On a **second held-out set written to target those weaknesses** (14 of 30 questions hard), the score is **54%**, and 31% on its hard questions: [details](#second-held-out-set-test2-54). Three attempts to fix the hard patterns with prompting (more worked examples, examples picked per question, value suggestions ranked by meaning) each moved the dev score by under 2 points. A **shape check** that sends back results of the wrong shape ("how many" returning 59 rows) did better: 71% → 76% on dev, but only 58% → 60% on a third held-out set, because there the model's mistakes mostly had the right shape: [details](#the-shape-check-76-on-dev-60-on-test3).
+## Results at a glance
+
+qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out set was run once, after the work it measures, and never used for tuning.
+
+| Question set | Questions | Hard ones | Accuracy | |
+|---|---|---|---|---|
+| dev (used for tuning) | 45 | 14 | 76% | 3 runs each |
+| test, held out | 30 | 8 | **80%** | [details](#held-out-test-split-80) |
+| test2, held out, written to target the weak spots | 30 | 14 | **54%** | [details](#second-held-out-set-test2-54) |
+| test3, held out, the same make-up as test2 | 30 | 13 | **60%** | [details](#the-shape-check-76-on-dev-60-on-test3) |
+
+- **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
+- **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)).
+- **Where it fails:** multi-step logic in queries that run and look plausible: ties ("if several tie, return all"), first/latest by date, and averaging per order or per customer first. Easy questions stay at 83–100% on every held-out set; hard ones at 23–38%.
+- **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)).
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
 

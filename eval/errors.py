@@ -14,7 +14,8 @@ import json
 from eval.run_eval import RESULTS
 
 # The held-out runs with the default settings of their time (test before the shape check existed).
-RUNS = {"test": "qwen2.5_3b-test", "test2": "qwen2.5_3b-test2-x3", "test3": "qwen2.5_3b-test3-x3"}
+RUNS = {"test": "qwen2.5_3b-test", "test2": "qwen2.5_3b-test2-x3", "test3": "qwen2.5_3b-test3-x3",
+        "chinook": "qwen2.5_3b-chinook-x3-nofewshot-ctx8192"}
 
 CAUSES = {
     "ties": "Ties and rankings: kept every row, or cut to one with LIMIT 1",
@@ -24,6 +25,7 @@ CAUSES = {
     "sets": "Set logic: 'both', 'never' or 'but not' built wrong",
     "meaning": "A real value with the wrong meaning ('pending' for 'on their way')",
     "sql-error": "SQL error that the retries didn't fix",
+    "invented": "Invented a condition or formula the question doesn't ask for",
 }
 
 LABELS = {
@@ -60,6 +62,20 @@ LABELS = {
     "m28": ("first-last", "HAVING MIN(date) = date instead of each customer's first order"),
     "m29": ("sql-error", "PostgreSQL cast (::numeric) that 2 retries didn't fix"),
     "m30": ("arithmetic", "share of 5-star reviews instead of share of products"),
+    "c10": ("meaning", "'electronic dance music' became a media type, not the genre 'Electronica/Dance'"),
+    "c12": ("invented", "added WHERE ReportsTo IS NULL, leaving one employee"),
+    "c14": ("arithmetic", "share without a composer, among tracks with one, times 100 twice"),
+    "c16": ("invented", "MAX(Milliseconds / 30000) instead of counting tracks per album"),
+    "c17": ("level", "GROUP BY artist HAVING COUNT(*) = 0 on Album: no rows; the retry didn't fix it"),
+    "c18": ("sql-error", "1 of 3 runs: the corrected ranking query hit 'ambiguous column name'"),
+    "c19": ("sql-error", "1 of 3 runs: used i.Total outside the subquery that defines it"),
+    "c21": ("sets", "'both Rock and Jazz' not enforced (32 rows); the retry didn't fix it"),
+    "c22": ("sets", "listed artists with no albums instead of albums never sold"),
+    "c23": ("level", "averaged quantity per invoice line, not tracks per invoice"),
+    "c25": ("sql-error", "looked for Milliseconds on Album instead of Track, through both retries"),
+    "c26": ("sql-error", "looked for Email on Invoice, through both retries"),
+    "c29": ("first-last", "1 of 3 runs: highest invoice ID per customer instead of the latest date"),
+    "c30": ("arithmetic", "SUM(...) * 100 / COUNT(*) on whole numbers: decimals lost"),
 }
 
 

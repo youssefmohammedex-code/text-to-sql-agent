@@ -16,10 +16,11 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | test, held out | 30 | 8 | **80%** | [details](#held-out-test-split-80) |
 | test2, held out, written to target the weak spots | 30 | 14 | **54%** | [details](#second-held-out-set-test2-54) |
 | test3, held out, the same make-up as test2 | 30 | 13 | **60%** | [details](#the-shape-check-76-on-dev-60-on-test3) |
+| Chinook: a different database, never tuned on | 30 | 13 | **60%** | [details](#a-second-database-the-agent-was-never-tuned-on-chinook-60) |
 
 - **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
 - **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)).
-- **Where it fails:** multi-step logic in queries that run and look plausible: ties ("if several tie, return all"), first/latest by date, and averaging per order or per customer first. Easy questions stay at 83–100% on every held-out set; hard ones at 23–38%.
+- **Where it fails:** multi-step logic in queries that run and look plausible, most often aggregating at the wrong level (per item instead of per order): [every miss by cause](#why-the-held-out-answers-were-wrong). Easy questions stay at 83–100% on every held-out set; hard ones at 23–46%.
 - **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)).
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
@@ -90,6 +91,7 @@ streamlit run app.py                  # the web app
 - **test (30):** held out. They're run only to report results, never to decide what to change. They've been run once (80%), so they now count as seen.
 - **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They were run once, at the end, after all tuning (54%), so they now count as seen too. `--split all` leaves them out, so they're never run by accident.
 - **test3 (30, m01–m30):** a third held-out set, for the result-shape check. Written and committed before any of the check's code, with the same make-up as test2 (the same pattern tags, 6 easy, 11 medium and 13 hard questions) on new subjects. Run once, at the end, with and without the check (60% and 58%), so it now counts as seen; `--split all` leaves it out too.
+- **chinook (30, c01–c30, in [eval/chinook_questions.jsonl](eval/chinook_questions.jsonl)):** the same make-up on a different database, [Chinook](#a-second-database-the-agent-was-never-tuned-on-chinook-60), which nothing was tuned on. Run once each way, with and without the shape check.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 
@@ -111,6 +113,8 @@ python -m eval.run_eval --split test                          # first held-out s
 python -m eval.run_eval --split test2                         # second held-out set (already used, 54%)
 python -m eval.run_eval --split test3 --repeats 3             # third held-out set (already used, 60%)
 python -m eval.run_eval --no-shape-check                      # turn the shape check off
+python -m eval.run_eval --split chinook --repeats 3 --no-few-shot --num-ctx 8192   # the Chinook database
+python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
 
@@ -359,9 +363,52 @@ The settings were fixed on dev, then test3 was run once each way. (The commit wi
 
 - **When it fires, it works.** In every case it fired on a wrong answer, and the model's next query fixed it, except for one run of m27 where the corrected query hit an "ambiguous column name" error twice and ran out of retries. It never fired on a right answer, so it costs nothing when it doesn't help.
 - **On test3 it rarely had anything to catch.** The ties mistakes went the other way: `LIMIT 1` or the wrong maximum returned *one* row where 2 or 4 tie (m17, m19), and one row might be right, so a shape check can't tell. Most other misses are a single number computed the wrong way (an average of ratings for "average number of reviews", a percentage divided by 100), which has the right shape.
-- **One pattern it could catch next:** m24 ("how many customers spent more than 3000") returned *no* rows. A count always has one row, so an empty result for a one-answer question is always wrong. Adding that would need a fourth held-out set to measure fairly.
+- **One pattern it could catch next:** m24 ("how many customers spent more than 3000") returned *no* rows. A count always has one row, so an empty result for a one-answer question is always wrong. That rule was added afterwards and measured on a new database (next section).
 
 Decision: the shape check stays on by default (dev +5, test3 +2, no false alarms). The biggest remaining gap is logic that has the right shape, which needs a stronger model (qwen2.5:7b) rather than more checks.
+
+### A second database the agent was never tuned on: Chinook, 60%
+
+Everything above was built and tuned on one database, which I generated myself. To check the agent wasn't fitted to it, I ran it on [Chinook](https://github.com/lerocha/chinook-database), a well-known sample database of a digital music store (11 tables: artists, albums, tracks, playlists, customers, invoices, employees), by Luis Rocha under an MIT-style license. `python -m sqlagent.chinook` downloads release v1.4.5 and checks its SHA-256; the file isn't in this repository.
+
+[eval/chinook_questions.jsonl](eval/chinook_questions.jsonl) has 30 questions with test3's make-up (the same pattern tags; 6 easy, 11 medium, 13 hard), written and committed ([`7d6d58d`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/7d6d58d)) before the agent was run on Chinook. Two settings differ from the shop runs, both decided before any run:
+
+- **No worked examples.** All three are about the shop's tables (orders, Toys, reviews); on a music store they would mislead.
+- **An 8,192-token context window instead of 4,096.** Chinook's schema prompt is about 3,700 tokens: with the value hints and sample rows of 11 wide tables, it's three times the shop's. At 4,096 the first retry would overflow the window, and Ollama silently cuts the start of the prompt. `--num-ctx` sets it.
+
+Setting up the run found a real bug: **the value check did nothing on Chinook.** The SQL parser lowercases names, the check looked them up as the schema spells them (`Customer.Country`), and every lookup silently missed. The shop database uses lowercase names, so no earlier result was affected. It's fixed, with a test on a CamelCase schema.
+
+| 3 runs each, Chinook (30 questions) | All | Easy | Medium | Hard | Single runs |
+|---|---|---|---|---|---|
+| Without the shape check | 56% | 100% | 55% | 36% | 53%–57% |
+| **With the shape check (the default)** | **60%** | 100% | 55% | **46%** | 53%–63% |
+| For comparison: test3 on the shop database, same make-up | 60% | 100% | 82% | 23% | 60% |
+
+- **The agent carries over to a database it was never tuned on: 60%, the same as on the shop's held-out test3,** without its worked examples. Easy questions are still 100%.
+- **The value check fired on 3 questions** ('United States' when Chinook stores 'USA', 'Hip Hop' for 'Hip Hop/Rap'), and all three were right in every run. Before the case fix it couldn't have fired.
+- **The shape check fired 7 times, always on a wrong answer,** and fixed c18 (a whole ranking for "which genre has the most tracks") and c29, each in 2 of 3 runs. It flags none of Chinook's 30 reference answers.
+- **The empty-result rule fired once:** c17, "how many artists have no albums", returned no rows (`GROUP BY ... HAVING COUNT(*) = 0`). The check was right, but the model's retry didn't fix the query. So the rule is sound but gained nothing here.
+- **What's new on Chinook is schema mistakes:** 4 of its 14 misses are SQL errors that both retries repeated, such as looking for `Milliseconds` on Album instead of Track, against 0–2 per held-out set on the shop database. A bigger schema with no worked examples is harder to navigate.
+
+### Why the held-out answers were wrong
+
+Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
+
+| Main cause | test | test2 | test3 | Chinook | All | Examples |
+|---|---|---|---|---|---|---|
+| Wrong level of aggregation | 1 | 5 | 5 | 2 | **13** | t17: averaged units per order *item*, not per order; n08: one count per order (59 rows) instead of a count of orders |
+| Arithmetic: whole-number division, no rounding, wrong denominator | 1 | 2 | 2 | 2 | **7** | n24: `SUM / COUNT` on whole numbers, decimals lost; m16: a percentage divided by 100 again |
+| SQL error the retries didn't fix | 0 | 1 | 2 | 4 | **7** | n27, m29: a PostgreSQL cast (`::numeric`); c25: `Milliseconds` looked for on Album instead of Track |
+| Set logic ("both", "never", "but not") | 1 | 2 | 1 | 2 | **6** | t14: "both years" reduced to "ordered in 2024"; c22: artists with no albums instead of albums never sold |
+| Ties and rankings | 1 | 2 | 2 | 0 | **5** | t11: listed all 169 reviewers, sorted; m19: `LIMIT 1` where 4 customers tie |
+| First or latest by date | 1 | 1 | 1 | 1 | **4** | t18: lowest order ID instead of earliest date; n26: highest returned order instead of the latest order |
+| A real value with the wrong meaning | 1 | 1 | 0 | 1 | **3** | t22: "on their way" became 'pending'; c10: "electronic dance music" became a media type |
+| Invented a condition or formula | 0 | 0 | 0 | 2 | **2** | c12: added `WHERE ReportsTo IS NULL`; c16: `MAX(Milliseconds / 30000)` for "number of tracks" |
+| **All misses** | 6 | 14 | 13 | 14 | **47** | |
+
+- **The most common error is the wrong level of aggregation (13 of 47):** the right calculation over the wrong unit, such as items instead of orders or orders instead of customers. It's also the hardest to check from outside, because the result usually has the right shape.
+- **SQL errors are rare on the database the agent was built on** (3 of 33 shop misses). Retries fix almost every query that fails there. On Chinook, with no worked examples and a bigger schema, they're the second most common cause (4 of 14).
+- **Ties and arithmetic are partly checkable.** The shape check catches ties answered with a whole list; ties answered with `LIMIT 1` and unrounded or mis-divided numbers have the right shape and slip through.
 
 ## Tests
 
@@ -369,7 +416,7 @@ Decision: the shape check stays on by default (dev +5, test3 +2, no false alarms
 python -m pytest -q
 ```
 
-385 tests, run on GitHub Actions without Ollama (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%) and that the sample database is the same on every build.
+392 tests, run on GitHub Actions without Ollama or the Chinook download (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook download's checksum, and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -382,9 +429,9 @@ python -m pytest -q
 - [x] Pick the worked examples per question by embedding similarity: no net gain, kept off.
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
 - [x] Shape check: send back results that don't fit the question (dev +5, held-out test3 +2).
-- [ ] Shape check: also flag an empty result for a one-answer question ("how many" with no rows), measured on a new held-out set.
-- [ ] A second, unseen database (for example Chinook) to check the agent wasn't tuned to this one.
-- [ ] Error analysis: group the wrong answers by cause (wrong join, wrong filter value, date handling, ...).
+- [x] Shape check: also flag an empty result for a one-answer question: fired once on Chinook, correctly, but the retry didn't fix the query.
+- [x] A second, unseen database (Chinook) to check the agent wasn't tuned to this one: 60%, the same as the shop's held-out test3.
+- [x] Error analysis: every held-out miss labeled by cause (the most common is the wrong level of aggregation).
 - [x] A small Streamlit UI that shows the SQL, the result table and the retries.
 - [x] Run each benchmark question several times and report the spread, not one run.
 - [x] Rank the value check's suggestions by meaning (embeddings), not alphabetically: right order, no gain, kept off.
@@ -401,11 +448,14 @@ sqlagent/
   shape.py       shape check: does the result have the shape the question asks for
   embed.py       embeddings (nomic-embed-text) to rank values and pick examples by meaning
   sample_db.py   builds the seeded shop database
+  chinook.py     downloads the Chinook database (fixed release, checksum checked)
   __main__.py    command line
 eval/
-  questions.jsonl  benchmark questions with reference SQL
-  run_eval.py      runs the benchmark and saves results
-  summarize.py     Markdown table of saved runs
+  questions.jsonl          benchmark questions with reference SQL (shop database)
+  chinook_questions.jsonl  30 questions on Chinook
+  run_eval.py              runs the benchmark and saves results
+  errors.py                every held-out miss, labeled by cause
+  summarize.py             Markdown table of saved runs
 tests/             pytest suite (no Ollama needed)
 app.py             Streamlit web app
 docs/              demo GIF and the script that records it

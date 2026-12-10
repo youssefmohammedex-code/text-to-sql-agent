@@ -183,7 +183,7 @@ def test_every_held_out_miss_has_a_labeled_cause():
     missed = {i for ids in found.values() for i in ids}
     assert missed == set(errors.LABELS), (missed - set(errors.LABELS), set(errors.LABELS) - missed)
     assert {cause for cause, _ in errors.LABELS.values()} <= set(errors.CAUSES)
-    assert "**All misses** | 6 | 14 | 13 | **33**" in errors.table()
+    assert "**All misses** | 6 | 14 | 13 | 14 | **47**" in errors.table()
 
 
 CHINOOK = run_eval.load_questions(run_eval.CHINOOK_QUESTIONS, split="every")

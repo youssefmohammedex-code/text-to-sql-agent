@@ -85,3 +85,24 @@ def test_big_columns_ranked_by_meaning_keep_a_short_list(conn, fake_embedder):
                                     rank=lambda literal, values: rank(embedder, literal, values))
     assert not problem.all_values and len(problem.suggestions) == 5
     assert "Speaker" in problem.suggestions[0]
+
+
+def test_mixed_case_names_are_checked(tmp_path):
+    """SQLite names are case-insensitive; the check must work on CamelCase schemas (e.g. Chinook)."""
+    import sqlite3
+
+    from sqlagent.db import connect
+
+    path = tmp_path / "camel.db"
+    raw = sqlite3.connect(path)
+    raw.executescript("CREATE TABLE [Customer] ([CustomerId] INTEGER, [Country] NVARCHAR(40));"
+                      "INSERT INTO Customer VALUES (1, 'USA'), (2, 'Canada');")
+    raw.close()
+    conn = connect(path)
+    for sql in ("SELECT COUNT(*) FROM Customer c WHERE c.Country = 'United States'",
+                "SELECT COUNT(*) FROM customer WHERE country = 'United States'"):
+        [problem] = find_value_problems(conn, sql)
+        assert (problem.table, problem.column) == ("Customer", "Country")
+        assert problem.suggestions == ["Canada", "USA"]
+    assert find_value_problems(conn, "SELECT * FROM Customer WHERE Country = 'USA'") == []
+    conn.close()

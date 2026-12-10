@@ -22,6 +22,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
+from sqlagent import chinook
 from sqlagent.agent import Agent, AgentConfig
 from sqlagent.db import QueryError, connect, run_query
 from sqlagent.embed import Embedder
@@ -31,6 +32,7 @@ from sqlagent.sample_db import DEFAULT_DB, build
 
 EVAL_DIR = Path(__file__).resolve().parent
 QUESTIONS = EVAL_DIR / "questions.jsonl"
+CHINOOK_QUESTIONS = EVAL_DIR / "chinook_questions.jsonl"  # for the Chinook database, held out like test3
 RESULTS = EVAL_DIR / "results"
 DIFFICULTIES = ("easy", "medium", "hard")
 HELD_OUT = ("test2", "test3")  # run once each, by name, after the work they measure
@@ -155,10 +157,13 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
 def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedder | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_eval", description=__doc__.split("\n")[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--split", choices=["dev", "test", "test2", "test3", "all"], default="dev",
-                        help="all = dev + test. test2 and test3 are held out: each is run once, at the end")
+    parser.add_argument("--split", choices=["dev", "test", "test2", "test3", "all", "chinook"], default="dev",
+                        help="all = dev + test. test2 and test3 are held out: each is run once, at the end. "
+                             "chinook = 30 questions on the Chinook database (downloaded on first use)")
     parser.add_argument("--ids", nargs="+", help="only these question ids")
-    parser.add_argument("--db", default=str(DEFAULT_DB))
+    parser.add_argument("--db", help="database file (default: the shop database, or Chinook for --split chinook)")
+    parser.add_argument("--num-ctx", type=int, default=4096,
+                        help="the model's context window in tokens; a bigger schema needs more (Chinook: 8192)")
     parser.add_argument("--no-hints", action="store_true", help="don't list column values in the schema")
     parser.add_argument("--samples", type=int, default=3, help="example rows per table in the schema")
     parser.add_argument("--no-few-shot", action="store_true", help="don't show worked examples")
@@ -179,23 +184,32 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
     parser.add_argument("--name", help="results file name (default: built from the settings)")
     args = parser.parse_args(argv)
 
-    if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
-        build()
+    if args.db is None:
+        if args.split == "chinook":
+            args.db = str(chinook.download())
+        else:
+            args.db = str(DEFAULT_DB)
+            if not DEFAULT_DB.exists():
+                build()
     config = AgentConfig(value_hints=not args.no_hints, sample_rows=args.samples, few_shot=not args.no_few_shot,
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
                          value_check=not args.no_value_check, pattern_examples=args.pattern_examples,
                          rank_values=args.rank_values, pick_examples=args.pick_examples,
                          shape_check=not args.no_shape_check)
-    llm = llm or OllamaLLM(args.model)
+    llm = llm or OllamaLLM(args.model, num_ctx=args.num_ctx)
     agent = Agent(llm, connect(args.db), config, embedder=embedder)
-    questions = load_questions(split=args.split, ids=args.ids)
+    if args.split == "chinook":
+        questions = load_questions(CHINOOK_QUESTIONS, split="every", ids=args.ids)
+    else:
+        questions = load_questions(split=args.split, ids=args.ids)
     if not questions:
         print("No questions match.", file=sys.stderr)
         return 1
 
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
-    name = args.name or run_name(llm.name, args.split, config, args.repeats)
+    name = args.name or run_name(llm.name, args.split, config, args.repeats) + (
+        f"-ctx{args.num_ctx}" if args.num_ctx != 4096 else "")
     times = f", {args.repeats} runs each" if args.repeats > 1 else ""
     print(f"{len(questions)} questions{times}, model {llm.name}, settings {asdict(config)}\n")
     started = time.perf_counter()
@@ -211,6 +225,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
         for record in records:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
     report = {"name": name, "model": llm.name, "split": args.split, "ids": args.ids, "config": asdict(config),
+              "db": Path(args.db).name, "num_ctx": args.num_ctx,
               "minutes": round((time.perf_counter() - started) / 60, 1), **summary}
     (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 

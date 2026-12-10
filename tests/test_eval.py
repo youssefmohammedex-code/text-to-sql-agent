@@ -174,3 +174,34 @@ def test_run_name_describes_the_settings():
     assert run_eval.run_name("m", "dev", AgentConfig(value_check=False)) == "m-dev-novaluecheck"
     assert run_eval.run_name("m", "test3", AgentConfig(shape_check=False), repeats=3) == "m-test3-x3-noshapecheck"
     assert run_eval.run_name("m", "dev", AgentConfig(pattern_examples=True), repeats=3) == "m-dev-x3-patterns"
+
+
+def test_every_held_out_miss_has_a_labeled_cause():
+    from eval import errors
+
+    found = errors.misses()
+    missed = {i for ids in found.values() for i in ids}
+    assert missed == set(errors.LABELS), (missed - set(errors.LABELS), set(errors.LABELS) - missed)
+    assert {cause for cause, _ in errors.LABELS.values()} <= set(errors.CAUSES)
+    assert "**All misses** | 6 | 14 | 13 | **33**" in errors.table()
+
+
+CHINOOK = run_eval.load_questions(run_eval.CHINOOK_QUESTIONS, split="every")
+
+
+def test_chinook_questions_are_well_formed():
+    assert len(CHINOOK) == 30 and len({q["id"] for q in CHINOOK}) == 30
+    assert {q["split"] for q in CHINOOK} == {"chinook"}
+    for q in CHINOOK:
+        assert q["difficulty"] in run_eval.DIFFICULTIES and set(q.get("tags", [])) <= TAGS
+
+
+def test_chinook_download_refuses_a_wrong_file(tmp_path, monkeypatch):
+    import io
+
+    from sqlagent import chinook
+
+    monkeypatch.setattr(chinook.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(b"not chinook"))
+    with pytest.raises(ValueError, match="Checksum mismatch"):
+        chinook.download(tmp_path / "chinook.db")
+    assert not (tmp_path / "chinook.db").exists()

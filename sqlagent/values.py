@@ -89,25 +89,33 @@ def find_value_problems(conn: sqlite3.Connection, sql: str, schema: dict[str, di
     Returns [] when the query can't be parsed: the check is a helper, never a reason to fail.
     """
     schema = schema if schema is not None else text_columns(conn)
+    # SQLite names are case-insensitive and the parser lowercases them, so look them up in lowercase and
+    # report them as the schema spells them ('Customer.Country', not 'customer.country').
+    lower = {t.lower(): {c.lower(): ctype for c, ctype in cols.items()} for t, cols in schema.items()}
+    real = {t.lower(): (t, {c.lower(): c for c in cols}) for t, cols in schema.items()}
     try:
-        tree = qualify(sqlglot.parse_one(sql, read="sqlite"), schema=schema, dialect="sqlite",
+        tree = qualify(sqlglot.parse_one(sql, read="sqlite"), schema=lower, dialect="sqlite",
                        validate_qualify_columns=False, quote_identifiers=False, identify=False)
     except (SqlglotError, ValueError, KeyError):
         return []
-    # Alias -> real table. Aliases of CTEs and subqueries map to names not in the schema and are skipped.
-    tables = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
+    # Alias -> table. Aliases of CTEs and subqueries map to names not in the schema and are skipped.
+    tables = {t.alias_or_name.lower(): t.name.lower() for t in tree.find_all(exp.Table)}
 
     problems, seen = [], set()
     for column, operator, literal in _comparisons(tree):
-        table = tables.get(column.table)
-        col_type = schema.get(table, {}).get(column.name)
-        if col_type is None or not _is_text(col_type) or (table, column.name, operator, literal) in seen:
+        table = tables.get(column.table.lower())
+        col_type = lower.get(table, {}).get(column.name.lower())
+        if col_type is None or not _is_text(col_type):
             continue
-        seen.add((table, column.name, operator, literal))
-        if _matches(conn, table, column.name, operator, literal):
+        table_name, columns = real[table]
+        column_name = columns[column.name.lower()]
+        if (table_name, column_name, operator, literal) in seen:
             continue
-        suggestions, all_values = _suggest(conn, table, column.name, literal, rank)
-        problems.append(ValueProblem(table, column.name, operator, literal, suggestions, all_values,
+        seen.add((table_name, column_name, operator, literal))
+        if _matches(conn, table_name, column_name, operator, literal):
+            continue
+        suggestions, all_values = _suggest(conn, table_name, column_name, literal, rank)
+        problems.append(ValueProblem(table_name, column_name, operator, literal, suggestions, all_values,
                                      ranked=rank is not None and bool(suggestions)))
     return problems
 

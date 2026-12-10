@@ -7,7 +7,8 @@ never sees them. This module reads two things from the question's wording and ch
 result:
 
 - "How many ...", "What percentage ...", "What is the average ..." (and not "... in each ...") ask for
-  one answer, so the result should have one row.
+  one answer, so the result should have exactly one row: not several, and not none (a count over no
+  matching rows is still one row, 0).
 - "Which ... the most / the fewest / the highest ..." asks only for the top result, or the results that
   tie for it, so every row should have the same value in the measured column.
 
@@ -40,7 +41,13 @@ def find_shape_problems(question: str, result: QueryResult) -> list[str]:
     """Descriptions of how `result` doesn't fit `question`; [] when it fits or the rules don't apply."""
     q = " ".join(question.lower().split())
     rows = result.rows
-    if len(rows) <= 1 or PER_GROUP.search(q):
+    if PER_GROUP.search(q):
+        return []
+    if not rows and ONE_ANSWER.search(q):
+        return ["The question asks for one answer, but the query returned no rows. A count, sum or average over "
+                "no matching rows still returns one row, so the query probably groups or filters at the wrong "
+                "level (for example GROUP BY ... HAVING where the condition belongs in a subquery)."]
+    if len(rows) <= 1:
         return []
     if ONE_ANSWER.search(q):
         return [f"The question asks for one answer, but the query returned {len(rows)} rows. If it asks for a "

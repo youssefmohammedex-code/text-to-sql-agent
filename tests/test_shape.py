@@ -34,6 +34,20 @@ def test_a_single_row_is_never_flagged():
     assert find_shape_problems("How many customers are there?", result(["n"], [(220,)])) == []
 
 
+def test_no_rows_for_a_one_answer_question_is_flagged():
+    question = "How many customers spent more than 3000 in total on delivered orders?"
+    [problem] = find_shape_problems(question, result(["n"], []))
+    assert "returned no rows" in problem
+
+
+@pytest.mark.parametrize("question", [
+    "Which products have never been ordered? Return their names.",   # an empty list can be right
+    "How many orders were placed in each month?",                     # per group
+])
+def test_no_rows_is_fine_for_lists_and_groups(question):
+    assert find_shape_problems(question, result(["n"], [])) == []
+
+
 def test_superlative_with_different_values_is_flagged():
     question = "Which city has the most customers? If several cities tie, return all of them."
     [problem] = find_shape_problems(question, result(["city", "n"], [("Giza", 21), ("Austin", 21), ("Cairo", 19)]))

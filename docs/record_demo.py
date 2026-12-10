@@ -11,6 +11,7 @@ The model runs live, so the answer can differ between recordings: check the GIF 
 from __future__ import annotations
 
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -42,8 +43,13 @@ def main() -> int:
         page.get_by_text("is writing SQL").wait_for(timeout=10_000)
         frames.append((shot(page), 2500))
 
-        page.get_by_text("accepted").wait_for(timeout=180_000)  # the real model is working
+        # the real model is working; every answer ends with "<model> · N attempt(s) · S s"
+        page.get_by_text(re.compile(r"attempt\(s\) · ")).wait_for(timeout=180_000)
         page.wait_for_timeout(1500)
+        if not page.get_by_text("How it got there").count():
+            print("The model answered on its first try this time, so there's no retry to show. Run it again.")
+            browser.close()
+            return 1
         page.get_by_test_id("stChatMessage").first.scroll_into_view_if_needed()
         page.get_by_test_id("stChatMessage").first.evaluate("e => e.scrollIntoView({block: 'start'})")
         page.wait_for_timeout(500)

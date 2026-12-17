@@ -94,7 +94,15 @@ def _run_once(agent: Agent, q: dict, gold) -> dict:
         "executed": result.ok, "error": result.error, "sql": result.sql,
         "attempts": [asdict(a) for a in result.attempts], "seconds": round(result.seconds, 2),
         "rows": len(result.result.rows) if result.ok else None,
+        **({"votes": result.votes, "queries": len(result.candidates),
+            "first_correct": _correct(result.candidates[0], gold, q),  # what the agent without voting would say
+            "any_correct": any(_correct(c, gold, q) for c in result.candidates)}  # the most voting could reach
+           if agent.config.votes > 1 else {}),
     }
+
+
+def _correct(result, gold, q: dict) -> bool:
+    return result.ok and results_match(gold, result.result, ordered=q.get("ordered", False))
 
 
 def summarize(records: list[dict]) -> dict:
@@ -121,6 +129,12 @@ def summarize(records: list[dict]) -> dict:
         "mean_seconds": round(statistics.mean(seconds), 1) if seconds else None,
         "median_seconds": round(statistics.median(seconds), 1) if seconds else None,
     }
+    if records and "any_correct" in runs_of(records[0])[0]:  # a voting run
+        summary.update({
+            "first_query_accuracy": accuracy(records, key="first_correct"),
+            "any_query_accuracy": accuracy(records, key="any_correct"),
+            "mean_queries": round(statistics.mean(run["queries"] for r in records for run in runs_of(r)), 2),
+        })
     if repeats > 1:
         per_run = [round(sum(r["runs"][i]["correct"] for r in records) / len(records), 3) for i in range(repeats)]
         summary.update({
@@ -159,6 +173,10 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
         parts.append(f"pick{config.pick_examples}")
     if config.select_tables:
         parts.append(f"tables{config.select_tables}")
+    if config.votes > 1:
+        parts.append(f"votes{config.votes}")
+        if config.vote_temperature != 0.7:
+            parts.append(f"t{config.vote_temperature}")
     return re.sub(r"[^\w.-]+", "_", "-".join(parts))
 
 
@@ -192,6 +210,10 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
                         help="show only the K worked examples closest in meaning to the question")
     parser.add_argument("--select-tables", type=int, default=0, metavar="K",
                         help="show only the K tables most relevant to each question, plus tables joining them")
+    parser.add_argument("--votes", type=int, default=1, metavar="N",
+                        help="write up to N queries per question and keep the result most of them agree on")
+    parser.add_argument("--vote-temperature", type=float, default=0.7,
+                        help="sampling temperature for every voting query after the first")
     parser.add_argument("--repeats", type=int, default=1,
                         help="ask every question this many times and report the spread (use 3+ to compare settings)")
     parser.add_argument("--name", help="results file name (default: built from the settings)")
@@ -211,7 +233,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
                          value_check=not args.no_value_check, pattern_examples=args.pattern_examples,
                          rank_values=args.rank_values, pick_examples=args.pick_examples,
-                         shape_check=not args.no_shape_check, select_tables=args.select_tables)
+                         shape_check=not args.no_shape_check, select_tables=args.select_tables,
+                         votes=args.votes, vote_temperature=args.vote_temperature)
     llm = llm or OllamaLLM(args.model, num_ctx=args.num_ctx)
     if args.split in SPIDER_SPLITS:
         @lru_cache(maxsize=None)
@@ -231,6 +254,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
 
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
+    if args.votes < 1:
+        parser.error("--votes must be at least 1")
     name = args.name or run_name(llm.name, args.split, config, args.repeats) + (
         f"-ctx{args.num_ctx}" if args.num_ctx != 4096 else "")
     times = f", {args.repeats} runs each" if args.repeats > 1 else ""
@@ -261,6 +286,10 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
               f"Always right {summary['always_right']}, always wrong {summary['always_wrong']}, "
               f"flaky {len(summary['flaky'])}: {' '.join(summary['flaky']) or '-'}")
     print(f"Queries that ran: {summary['executed']:.0%}; fixed by a retry: {summary['fixed_by_retry']}")
+    if "any_query_accuracy" in summary:
+        print(f"Voting: the first query alone {summary['first_query_accuracy']:.0%}, the vote "
+              f"{summary['accuracy']:.0%}, any query right {summary['any_query_accuracy']:.0%}; "
+              f"{summary['mean_queries']} queries per question on average")
     print(f"Median {summary['median_seconds']} s per question. Saved eval/results/{name}.jsonl")
     return 0
 

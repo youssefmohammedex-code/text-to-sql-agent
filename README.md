@@ -21,7 +21,7 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | Spider test sample: 10 other databases, held out | 100 | 26 | **64%** | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
 
 - **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
-- **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)). Showing the model only the tables a question needs halved Chinook's schema prompt but scored 49% against 60%, so it stays off ([table selection](#table-selection-half-the-prompt-no-gain)).
+- **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)). Showing the model only the tables a question needs halved Chinook's schema prompt but scored 49% against 60%, so it stays off ([table selection](#table-selection-half-the-prompt-no-gain)). A majority vote of 5 queries changed dev scores by −3 and +1 points at 4 times the cost: when the model is wrong, its attempts mostly agree on the same wrong answer ([majority vote](#majority-vote-the-model-is-consistently-wrong-not-randomly-wrong)).
 - **Where it fails:** multi-step logic in queries that run and look plausible, most often aggregating at the wrong level (per item instead of per order): [every miss by cause](#why-the-held-out-answers-were-wrong). Easy questions stay at 83–100% on every held-out set; hard ones at 23–46%.
 - **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)).
 
@@ -121,6 +121,7 @@ python -m sqlagent.spider                                     # download the Spi
 python -m eval.run_eval --split spider-dev --repeats 3 --no-few-shot                 # Spider, tuning half
 python -m eval.run_eval --split spider-test --repeats 3 --no-few-shot --select-tables 5   # held-out half, 5 tables shown
 python -m eval.table_recall                                   # does table selection keep the tables each answer needs?
+python -m eval.run_eval --votes 5                             # majority vote of up to 5 queries per question
 python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
@@ -447,6 +448,27 @@ Accuracy, 3 runs each:
 - **It's not faster either.** The run took 18 minutes instead of 21, but the median question went from 7.0 s to 8.3 s. A shorter prompt is cheaper to read, but it changes with every question, so Ollama can't reuse the previous one from its cache.
 - **So it stays off (`select_tables=0`, the default).** Recall shows the selection itself works; a 3B model doesn't get better from a shorter, more focused prompt. It may still be needed for a database whose schema doesn't fit the context window at all, which none of these do. Chinook had already been run before, so its number isn't held out.
 
+### Majority vote: the model is consistently wrong, not randomly wrong
+
+Some questions come out right in one run and wrong in the next, so a natural fix is to ask several times and keep the answer most attempts agree on. With `--votes N` the agent writes up to N queries, each with its own retries and checks:
+
+- The first is the usual query (temperature 0). The rest are sampled at temperature 0.7, each with its own seed.
+- Results with the same rows count as the same answer, in any order and whatever the columns are called.
+- It stops as soon as one answer has a majority. A tie goes to the first query.
+
+Each run also records what the first query alone would have scored (the agent without voting), and whether *any* query was right, which is the most a vote could reach.
+
+| 5 votes, one run each | First query alone | **The vote** | Any query right | Queries per question | Seconds per question (mean) |
+|---|---|---|---|---|---|
+| Shop dev (45) | 76% | **73%** | 80% | 3.6 | 41 (about 4× slower) |
+| spider-dev (100) | 78% | **79%** | 82% | 3.4 | 32 |
+
+- **The most voting could reach is only 4 points above the first query.** On 79 of 100 Spider questions, all the queries returned the same result. When the 3B model gets a question wrong, its other attempts mostly make the same mistake.
+- **When the right answer did come up, the vote often lost it.** Across both sets, the vote fixed 3 questions and broke 3: a right first query outvoted by wrong ones that agreed with each other (d37 on the shop, sd060 and sd066 on Spider).
+- **So it stays off (`votes=1`, the default).** It costs 3 to 4 times the time for no gain. I didn't spend the held-out spider-test on it, because only changes that are kept get a held-out run.
+
+**A bug the voting runs found.** On sd069 ("which address holds the most students"), qwen2.5:3b writes `SELECT address_id, line_1, line_2, line_3, ...` and never stops: Ollama has no limit on reply length by default. In the Spider baseline that reply grew to 65,000 characters and took about 1.5 hours per try. The baseline's accuracy is unaffected, but it took 5 hours instead of 40 minutes. Replies are now capped at 1,024 tokens, three times the longest real query in all saved runs (about 350 tokens), so the cap changes no earlier result. A cut-off reply is broken SQL, which the retry loop already handles. A 10-minute timeout per request, retried once, is a second safety net.
+
 ### Why the held-out answers were wrong
 
 Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
@@ -473,7 +495,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-415 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), and that the sample database is the same on every build.
+431 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -494,7 +516,7 @@ python -m pytest -q
 - [x] Rank the value check's suggestions by meaning (embeddings), not alphabetically: right order, no gain, kept off.
 - [x] A public benchmark: 200 Spider questions split by database (77% on the tuning half, 64% held out).
 - [x] Table selection: show only the tables a question needs. 100% recall on Spider, 93% on Chinook, but no accuracy gain (Chinook 60% → 49%), kept off.
-- [ ] Majority vote: generate several queries and keep the answer most of them agree on.
+- [x] Majority vote: write several queries and keep the answer most of them agree on. No gain (shop dev −3, spider-dev +1), kept off.
 - [ ] Start with the 3B model and fall back to 7B when the checks keep failing.
 
 ## Project layout

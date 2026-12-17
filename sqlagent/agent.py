@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
 from .llm import LLM
+from .matching import normalize
 from .shape import find_shape_problems
 from .tables import Table, read_tables, select
 from .values import ValueProblem, find_value_problems, text_columns
@@ -130,6 +131,8 @@ class AgentConfig:
                                   # question, from FEW_SHOT + PATTERN_SHOT (overrides the two settings above)
     select_tables: int = 0        # if > 0: show only the tables most relevant to the question, this many plus
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
+    votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
+    vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
 
 
 @dataclass
@@ -146,6 +149,8 @@ class AgentResult:
     result: QueryResult | None
     error: str | None
     attempts: list[Attempt] = field(default_factory=list)
+    votes: list[int] = field(default_factory=list)  # with voting: the size of each group of matching results
+    candidates: list[AgentResult] = field(default_factory=list)  # with voting: every query written, in order
 
     @property
     def ok(self) -> bool:
@@ -163,6 +168,13 @@ def extract_sql(reply: str) -> str | None:
             return block.strip()
     match = _BARE_QUERY.search(reply)
     return match.group(0).strip() if match else None
+
+
+def result_key(result: QueryResult) -> tuple:
+    """What two results must share to count as the same answer in a vote: the same rows, in any order, with
+    numbers compared at 2 decimals as in sqlagent/matching.py. Column names don't count."""
+    rows = [tuple(normalize(v) for v in row) for row in result.rows]
+    return tuple(sorted(rows, key=repr))
 
 
 def format_table(result: QueryResult, max_rows: int = 20) -> str:
@@ -210,12 +222,44 @@ class Agent:
 
     def ask(self, question: str) -> AgentResult:
         messages = self.messages_for(question)
+        if self.config.votes <= 1:
+            return self._ask_once(question, messages, self.llm)
+        return self._vote(question, messages)
+
+    def _vote(self, question: str, messages: list[dict]) -> AgentResult:
+        """Write up to `votes` queries, each with its own retries and checks, and return the result most of them
+        agree on. The first query is the usual one; the rest are sampled at `vote_temperature`, each with its own
+        seed. Stops as soon as one result has a majority. A tie goes to the group the first query is in, or the
+        group formed first. Queries that never ran don't vote."""
+        n = self.config.votes
+        candidates: list[AgentResult] = []
+        groups: dict[tuple, list[int]] = {}  # result key -> indexes of the candidates that returned it
+        for i in range(n):
+            llm = self.llm
+            if i > 0 and hasattr(self.llm, "sampled"):
+                llm = self.llm.sampled(self.config.vote_temperature, seed=1000 + i)
+            candidate = self._ask_once(question, list(messages), llm)
+            candidates.append(candidate)
+            if candidate.ok:
+                groups.setdefault(result_key(candidate.result), []).append(i)
+            if groups and max(len(g) for g in groups.values()) > n // 2:
+                break
+        attempts = [a for c in candidates for a in c.attempts]
+        if not groups:
+            first = candidates[0]
+            return AgentResult(question, first.sql, None, first.error, attempts, votes=[], candidates=candidates)
+        best = max(groups.values(), key=lambda g: (len(g), -g[0]))  # biggest; on a tie, the one formed first
+        chosen = candidates[best[0]]
+        sizes = sorted((len(g) for g in groups.values()), reverse=True)
+        return AgentResult(question, chosen.sql, chosen.result, None, attempts, votes=sizes, candidates=candidates)
+
+    def _ask_once(self, question: str, messages: list[dict], llm: LLM) -> AgentResult:
         attempts: list[Attempt] = []
         questioned: set[str] = set()  # queries that ran but were sent back; repeating one accepts it
         sql = error = None
         for attempt in range(self.config.max_retries + 1):
             started = time.perf_counter()
-            reply = self.llm.chat(messages)
+            reply = llm.chat(messages)
             sql = extract_sql(reply)
             result, error, follow_up = None, None, None
             if sql is None:

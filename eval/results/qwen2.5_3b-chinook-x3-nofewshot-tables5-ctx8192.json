@@ -1,0 +1,60 @@
+{
+  "name": "qwen2.5_3b-chinook-x3-nofewshot-tables5-ctx8192",
+  "model": "qwen2.5:3b",
+  "split": "chinook",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": false,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "shape_check": true,
+    "rank_values": false,
+    "pick_examples": 0,
+    "select_tables": 5
+  },
+  "db": "chinook.db",
+  "num_ctx": 8192,
+  "minutes": 18.4,
+  "questions": 30,
+  "repeats": 3,
+  "accuracy": 0.489,
+  "by_difficulty": {
+    "easy": 1.0,
+    "medium": 0.394,
+    "hard": 0.333
+  },
+  "by_tag": {
+    "first-last": 0.667,
+    "per-group": 0.111,
+    "ratio": 0.0,
+    "sets": 0.333,
+    "ties": 0.667,
+    "value": 0.467
+  },
+  "executed": 0.933,
+  "fixed_by_retry": 3.3,
+  "mean_seconds": 12.2,
+  "median_seconds": 8.3,
+  "run_accuracies": [
+    0.467,
+    0.5,
+    0.5
+  ],
+  "accuracy_range": [
+    0.467,
+    0.5
+  ],
+  "always_right": 12,
+  "always_wrong": 13,
+  "flaky": [
+    "c09",
+    "c21",
+    "c27",
+    "c28",
+    "c29"
+  ]
+}

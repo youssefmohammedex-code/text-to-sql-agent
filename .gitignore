@@ -8,6 +8,8 @@ venv/
 
 # Built by: python -m sqlagent.sample_db (same seed, same database)
 data/*.db
+# Downloaded by: python -m sqlagent.spider (pinned revision, checksums in sqlagent/spider.py)
+data/spider/
 
 # Editors / OS
 .vscode/

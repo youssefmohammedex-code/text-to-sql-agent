@@ -17,9 +17,11 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | test2, held out, written to target the weak spots | 30 | 14 | **54%** | [details](#second-held-out-set-test2-54) |
 | test3, held out, the same make-up as test2 | 30 | 13 | **60%** | [details](#the-shape-check-76-on-dev-60-on-test3) |
 | Chinook: a different database, never tuned on | 30 | 13 | **60%** | [details](#a-second-database-the-agent-was-never-tuned-on-chinook-60) |
+| Spider dev sample: public benchmark, 10 databases | 100 | 14 | 77% | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
+| Spider test sample: 10 other databases, held out | 100 | 26 | **64%** | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
 
 - **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
-- **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)).
+- **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)). Showing the model only the tables a question needs halved Chinook's schema prompt but scored 49% against 60%, so it stays off ([table selection](#table-selection-half-the-prompt-no-gain)).
 - **Where it fails:** multi-step logic in queries that run and look plausible, most often aggregating at the wrong level (per item instead of per order): [every miss by cause](#why-the-held-out-answers-were-wrong). Easy questions stay at 83–100% on every held-out set; hard ones at 23–46%.
 - **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)).
 
@@ -92,6 +94,7 @@ streamlit run app.py                  # the web app
 - **test2 (30, n01–n30):** a second held-out set, written and committed *before* any work on the weaknesses the first one revealed. The commit history shows they were added before any change they're meant to measure. They were run once, at the end, after all tuning (54%), so they now count as seen too. `--split all` leaves them out, so they're never run by accident.
 - **test3 (30, m01–m30):** a third held-out set, for the result-shape check. Written and committed before any of the check's code, with the same make-up as test2 (the same pattern tags, 6 easy, 11 medium and 13 hard questions) on new subjects. Run once, at the end, with and without the check (60% and 58%), so it now counts as seen; `--split all` leaves it out too.
 - **chinook (30, c01–c30, in [eval/chinook_questions.jsonl](eval/chinook_questions.jsonl)):** the same make-up on a different database, [Chinook](#a-second-database-the-agent-was-never-tuned-on-chinook-60), which nothing was tuned on. Run once each way, with and without the shape check.
+- **spider-dev and spider-test (100 each, in [eval/spider_questions.jsonl](eval/spider_questions.jsonl)):** a sample of the public [Spider](#spider-a-public-benchmark-64-on-held-out-databases) benchmark, split by database so the held-out half shares no database with the half used for tuning.
 
 The first 40 (d01–d20, t01–t20) cover counting, filtering, joins across up to four tables, grouping, `HAVING`, anti-joins ("never ordered"), date handling, ties ("if several tie, return all"), integer-division traps (percentages) and window functions ("first order"). Questions whose answer would be ambiguous were rewritten: a test fails if a "top N" question has a tie at the cutoff.
 
@@ -114,6 +117,10 @@ python -m eval.run_eval --split test2                         # second held-out 
 python -m eval.run_eval --split test3 --repeats 3             # third held-out set (already used, 60%)
 python -m eval.run_eval --no-shape-check                      # turn the shape check off
 python -m eval.run_eval --split chinook --repeats 3 --no-few-shot --num-ctx 8192   # the Chinook database
+python -m sqlagent.spider                                     # download the Spider databases, rebuild the sample
+python -m eval.run_eval --split spider-dev --repeats 3 --no-few-shot                 # Spider, tuning half
+python -m eval.run_eval --split spider-test --repeats 3 --no-few-shot --select-tables 5   # held-out half, 5 tables shown
+python -m eval.table_recall                                   # does table selection keep the tables each answer needs?
 python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
@@ -390,6 +397,56 @@ Setting up the run found a real bug: **the value check did nothing on Chinook.**
 - **The empty-result rule fired once:** c17, "how many artists have no albums", returned no rows (`GROUP BY ... HAVING COUNT(*) = 0`). The check was right, but the model's retry didn't fix the query. So the rule is sound but gained nothing here.
 - **What's new on Chinook is schema mistakes:** 4 of its 14 misses are SQL errors that both retries repeated, such as looking for `Milliseconds` on Album instead of Track, against 0–2 per held-out set on the shop database. A bigger schema with no worked examples is harder to navigate.
 
+### Spider: a public benchmark, 64% on held-out databases
+
+My own questions show what the agent does on questions I wrote. [Spider](https://yale-lily.github.io/spider) (Yu et al., 2018) is the standard public text-to-SQL benchmark, so a score on it can be compared. [sqlagent/spider.py](sqlagent/spider.py) downloads the official dev questions (`xlangai/spider` on Hugging Face, CC BY-SA 4.0) and their 20 SQLite databases at pinned revisions, and checks every file's SHA-256. Nothing from Spider is in this repository except the 200 sampled questions.
+
+- **Split by database, not by question.** The 20 databases are shuffled with a fixed seed into two halves of 10. 100 questions are sampled from each half: **spider-dev** for tuning, **spider-test** held out. No held-out question shares a database with the tuning half, so nothing learned about a schema carries over.
+- **Difficulty is a proxy.** easy: one table, no `GROUP BY`; hard: a subquery, a set operation (`UNION`, `INTERSECT`, `EXCEPT`) or 3+ tables; medium: the rest. It isn't Spider's official hardness.
+- **The same settings as Chinook:** no worked examples (they're about the shop), 3 runs per question.
+
+| 3 runs each | All | Easy | Medium | Hard | Single runs |
+|---|---|---|---|---|---|
+| spider-dev (10 databases) | 77% | 89% | 66% | 64% | 77%–77% |
+| **spider-test (10 other databases, held out)** | **64%** | 74% | 67% | 46% | 63%–65% |
+
+Caveats, read before comparing these numbers with others:
+
+- **Spider is public and old, so qwen2.5 has probably seen it in training.** Its questions and SQL have been on the web since 2018. My own question sets don't have this problem.
+- **Spider's schemas are small:** 2 to 11 tables, about 300 to 1,400 prompt tokens. Chinook's 11 wide tables with value hints are about 3,700.
+- **6 reference answers are wrong in a known way.** flight_2 stores its values with extra spaces ('Aberdeen ', ' APG'), and Spider's reference queries compare them without, so they return no rows. A model that handles the spaces gets marked wrong. I kept Spider's reference answers as they are.
+- 200 of Spider's 1,034 dev questions, so one question is half a point on each half.
+
+### Table selection: half the prompt, no gain
+
+Every question gets the whole schema in its prompt. On a big database most of it is noise, and it costs time. With `--select-tables K`, [sqlagent/tables.py](sqlagent/tables.py) shows the model only the K tables most relevant to the question, plus any table that links two of them (the bridge in a many-to-many join). Each table is scored by:
+
+- the embedding similarity between the question and a short description of the table (its name, columns and a few of its values);
+- a bonus when the question names the table or one of its columns;
+- a bonus when a word in the question is one of the table's stored values ("North Carolina" pulls in addresses).
+
+The value bonus came from reading the misses: at first every dropped table held a value the question named. **K was chosen on recall alone, before any model run:** the share of questions whose reference query uses only tables that were kept ([eval/table_recall.py](eval/table_recall.py), no model needed). On the tuning set (spider-dev's databases and the shop), K=5 kept every needed table, at 5.4 of 11 tables shown on the largest database.
+
+On the held-out databases (`python -m eval.table_recall --final`, run once):
+
+| K=5 | Questions where it cuts tables | Recall | Tables shown |
+|---|---|---|---|
+| Spider, the 10 held-out databases | 174 | 100% | 5.5 of 6.9 |
+| Chinook | 30 | 93% | 5.2 of 11 |
+
+Accuracy, 3 runs each:
+
+| | Without selection | With selection (K=5) | Schema prompt saved |
+|---|---|---|---|
+| spider-dev | 77% | 77% | |
+| spider-test (held out) | 64% | 65% | 9% |
+| Chinook (seen before) | 60% | **49%** | 51% |
+
+- **On Spider it changes nothing:** most of its databases have 5 tables or fewer, so there is little to cut. 2 of 100 dev questions changed, in opposite directions.
+- **On Chinook it halves the schema prompt (8,800 to 4,400 characters) but costs 11 points.** 10 questions changed: 3 better, 7 worse. **None of the 7 losses is a missing table.** In c08 the Genre table and its rows were in the prompt, the value check even listed 'Hip Hop/Rap', and the model still wrote 'Hip-Hop' twice. In c13 it counted tracks missing from playlists instead of from invoice lines, with both tables shown. The 3B model is sensitive to its prompt: change the context and different questions break. This is the same pattern as the prompting experiments above.
+- **It's not faster either.** The run took 18 minutes instead of 21, but the median question went from 7.0 s to 8.3 s. A shorter prompt is cheaper to read, but it changes with every question, so Ollama can't reuse the previous one from its cache.
+- **So it stays off (`select_tables=0`, the default).** Recall shows the selection itself works; a 3B model doesn't get better from a shorter, more focused prompt. It may still be needed for a database whose schema doesn't fit the context window at all, which none of these do. Chinook had already been run before, so its number isn't held out.
+
 ### Why the held-out answers were wrong
 
 Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
@@ -416,7 +473,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-392 tests, run on GitHub Actions without Ollama or the Chinook download (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook download's checksum, and that the sample database is the same on every build.
+415 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -435,6 +492,10 @@ python -m pytest -q
 - [x] A small Streamlit UI that shows the SQL, the result table and the retries.
 - [x] Run each benchmark question several times and report the spread, not one run.
 - [x] Rank the value check's suggestions by meaning (embeddings), not alphabetically: right order, no gain, kept off.
+- [x] A public benchmark: 200 Spider questions split by database (77% on the tuning half, 64% held out).
+- [x] Table selection: show only the tables a question needs. 100% recall on Spider, 93% on Chinook, but no accuracy gain (Chinook 60% → 49%), kept off.
+- [ ] Majority vote: generate several queries and keep the answer most of them agree on.
+- [ ] Start with the 3B model and fall back to 7B when the checks keep failing.
 
 ## Project layout
 
@@ -449,10 +510,14 @@ sqlagent/
   embed.py       embeddings (nomic-embed-text) to rank values and pick examples by meaning
   sample_db.py   builds the seeded shop database
   chinook.py     downloads the Chinook database (fixed release, checksum checked)
+  spider.py      downloads Spider (pinned revisions, checksums) and builds the 200-question sample
+  tables.py      table selection: score each table against the question, keep the top K and bridges
   __main__.py    command line
 eval/
   questions.jsonl          benchmark questions with reference SQL (shop database)
   chinook_questions.jsonl  30 questions on Chinook
+  spider_questions.jsonl   200 Spider questions, split by database
+  table_recall.py          does table selection keep the tables each answer needs (no model)
   run_eval.py              runs the benchmark and saves results
   errors.py                every held-out miss, labeled by cause
   summarize.py             Markdown table of saved runs

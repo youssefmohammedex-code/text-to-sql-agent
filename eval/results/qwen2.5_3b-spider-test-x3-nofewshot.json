@@ -1,0 +1,56 @@
+{
+  "name": "qwen2.5_3b-spider-test-x3-nofewshot",
+  "model": "qwen2.5:3b",
+  "split": "spider-test",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": false,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "shape_check": true,
+    "rank_values": false,
+    "pick_examples": 0,
+    "select_tables": 0
+  },
+  "db": "spider",
+  "num_ctx": 4096,
+  "minutes": 42.7,
+  "questions": 100,
+  "repeats": 3,
+  "accuracy": 0.637,
+  "by_difficulty": {
+    "easy": 0.735,
+    "medium": 0.667,
+    "hard": 0.462
+  },
+  "by_tag": {},
+  "executed": 0.89,
+  "fixed_by_retry": 5.3,
+  "mean_seconds": 8.5,
+  "median_seconds": 4.9,
+  "run_accuracies": [
+    0.65,
+    0.63,
+    0.63
+  ],
+  "accuracy_range": [
+    0.63,
+    0.65
+  ],
+  "always_right": 60,
+  "always_wrong": 32,
+  "flaky": [
+    "st001",
+    "st014",
+    "st019",
+    "st024",
+    "st030",
+    "st051",
+    "st078",
+    "st082"
+  ]
+}

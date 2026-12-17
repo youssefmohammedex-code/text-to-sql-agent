@@ -1,0 +1,51 @@
+{
+  "name": "qwen2.5_3b-spider-dev-x3-nofewshot",
+  "model": "qwen2.5:3b",
+  "split": "spider-dev",
+  "ids": null,
+  "config": {
+    "value_hints": true,
+    "sample_rows": 3,
+    "few_shot": false,
+    "max_retries": 2,
+    "retry_on_empty": false,
+    "value_check": true,
+    "pattern_examples": false,
+    "shape_check": true,
+    "rank_values": false,
+    "pick_examples": 0
+  },
+  "db": "spider",
+  "num_ctx": 4096,
+  "minutes": 293.1,
+  "questions": 100,
+  "repeats": 3,
+  "accuracy": 0.77,
+  "by_difficulty": {
+    "easy": 0.891,
+    "medium": 0.658,
+    "hard": 0.643
+  },
+  "by_tag": {},
+  "executed": 0.983,
+  "fixed_by_retry": 10.3,
+  "mean_seconds": 58.6,
+  "median_seconds": 4.0,
+  "run_accuracies": [
+    0.77,
+    0.77,
+    0.77
+  ],
+  "accuracy_range": [
+    0.77,
+    0.77
+  ],
+  "always_right": 75,
+  "always_wrong": 21,
+  "flaky": [
+    "sd002",
+    "sd062",
+    "sd066",
+    "sd089"
+  ]
+}

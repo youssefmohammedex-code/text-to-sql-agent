@@ -26,6 +26,7 @@ import sqlglot
 from sqlglot import exp
 
 from .sample_db import DEFAULT_DB
+from .tables import tables_in
 
 SPIDER_DIR = DEFAULT_DB.parent / "spider"
 SAMPLE = Path(__file__).resolve().parent.parent / "eval" / "spider_questions.jsonl"
@@ -78,13 +79,6 @@ def load_dev() -> list[dict]:
     return df[["db_id", "question", "query"]].to_dict("records")
 
 
-def tables_in(sql: str) -> set[str]:
-    """Lower-case names of the tables a query reads."""
-    tree = sqlglot.parse_one(sql, read="sqlite")
-    ctes = {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
-    return {t.name.lower() for t in tree.find_all(exp.Table)} - ctes
-
-
 def difficulty(sql: str) -> str:
     """A rough difficulty from the reference SQL (not Spider's own hardness levels, which need its scripts):
     hard = a subquery or set operation (INTERSECT, UNION, EXCEPT) or three or more tables;
@@ -106,16 +100,21 @@ def ordered(sql: str) -> bool:
     return tree.args.get("order") is not None and not one_row
 
 
+def split_databases(dbs: list[str], rng: random.Random | None = None) -> dict[str, set[str]]:
+    """The 20 dev databases in two fixed halves: 10 for spider-dev, 10 for spider-test."""
+    dbs = list(dbs)
+    (rng or random.Random(SEED)).shuffle(dbs)
+    return {"spider-dev": set(dbs[:10]), "spider-test": set(dbs[10:])}
+
+
 def make_sample(questions: list[dict]) -> list[dict]:
     """100 dev and 100 test questions, from two disjoint halves of the 20 databases.
 
     Splitting by database, not by question, means the test set's schemas are new too: nothing tuned on
     spider-dev has seen a spider-test database.
     """
-    dbs = sorted({q["db_id"] for q in questions})
     rng = random.Random(SEED)
-    rng.shuffle(dbs)
-    halves = {"spider-dev": set(dbs[:10]), "spider-test": set(dbs[10:])}
+    halves = split_databases(sorted({q["db_id"] for q in questions}), rng)
     sample = []
     for split, half in halves.items():
         pool = [q for q in questions if q["db_id"] in half]

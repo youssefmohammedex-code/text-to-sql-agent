@@ -14,6 +14,7 @@ from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
 from .llm import LLM
 from .shape import find_shape_problems
+from .tables import Table, read_tables, select
 from .values import ValueProblem, find_value_problems, text_columns
 
 SYSTEM_PROMPT = """You write SQLite queries that answer questions about the database below.
@@ -127,6 +128,8 @@ class AgentConfig:
     rank_values: bool = False    # order the value check's suggestions by meaning (needs an embedding model)
     pick_examples: int = 0        # if > 0: show only this many examples, the ones closest in meaning to the
                                   # question, from FEW_SHOT + PATTERN_SHOT (overrides the two settings above)
+    select_tables: int = 0        # if > 0: show only the tables most relevant to the question, this many plus
+                                  # the tables joining them (sqlagent/tables.py; needs an embedding model)
 
 
 @dataclass
@@ -176,7 +179,8 @@ class Agent:
         self.config = config or AgentConfig()
         self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints)
         self._columns: dict[str, dict[str, str]] | None = None
-        if embedder is None and (self.config.rank_values or self.config.pick_examples):
+        self._tables: list[Table] | None = read_tables(conn) if self.config.select_tables else None
+        if embedder is None and (self.config.rank_values or self.config.pick_examples or self.config.select_tables):
             embedder = OllamaEmbedder()
         self.embedder = embedder
 
@@ -188,8 +192,16 @@ class Agent:
             return [(q, sql_of[q]) for q in reversed(closest)]  # the closest example last, next to the question
         return (FEW_SHOT if self.config.few_shot else []) + (PATTERN_SHOT if self.config.pattern_examples else [])
 
+    def schema_for(self, question: str) -> str:
+        """The whole schema, or with table selection on, only the tables picked for this question."""
+        if not self._tables:
+            return self.schema
+        kept = {n.lower() for n in select(question, self._tables, self.config.select_tables, self.embedder)}
+        return describe_schema(self.conn, sample_rows=self.config.sample_rows,
+                               value_hints=self.config.value_hints, only=kept)
+
     def messages_for(self, question: str) -> list[dict]:
-        messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema)}]
+        messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(question))}]
         for example_question, example_sql in self.examples_for(question):
             messages.append({"role": "user", "content": example_question})
             messages.append({"role": "assistant", "content": f"```sql\n{example_sql}\n```"})

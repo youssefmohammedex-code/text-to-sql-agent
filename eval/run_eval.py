@@ -19,10 +19,12 @@ import re
 import statistics
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 
-from sqlagent import chinook
+from sqlagent import chinook, spider
 from sqlagent.agent import Agent, AgentConfig
 from sqlagent.db import QueryError, connect, run_query
 from sqlagent.embed import Embedder
@@ -33,6 +35,7 @@ from sqlagent.sample_db import DEFAULT_DB, build
 EVAL_DIR = Path(__file__).resolve().parent
 QUESTIONS = EVAL_DIR / "questions.jsonl"
 CHINOOK_QUESTIONS = EVAL_DIR / "chinook_questions.jsonl"  # for the Chinook database, held out like test3
+SPIDER_SPLITS = ("spider-dev", "spider-test")  # eval/spider_questions.jsonl; spider-test is held out
 RESULTS = EVAL_DIR / "results"
 DIFFICULTIES = ("easy", "medium", "hard")
 HELD_OUT = ("test2", "test3")  # run once each, by name, after the work they measure
@@ -49,7 +52,7 @@ def load_questions(path: Path = QUESTIONS, split: str = "all", ids: list[str] | 
     return questions
 
 
-def evaluate(agent: Agent, questions: list[dict], log=print, repeats: int = 1) -> list[dict]:
+def evaluate(agent: Agent | Callable[[str], Agent], questions: list[dict], log=print, repeats: int = 1) -> list[dict]:
     """Ask every question `repeats` times.
 
     With one run, `correct` and `executed` are True/False. With several, they are the share of runs that
@@ -59,11 +62,14 @@ def evaluate(agent: Agent, questions: list[dict], log=print, repeats: int = 1) -
     """
     records = []
     for q in questions:
-        gold = run_query(agent.conn, q["sql"])
-        runs = [_run_once(agent, q, gold) for _ in range(repeats)]
+        # Spider questions each name their database: then `agent` makes (and caches) one agent per database.
+        a = agent(q["db"]) if callable(agent) and not isinstance(agent, Agent) else agent
+        gold = run_query(a.conn, q["sql"])
+        runs = [_run_once(a, q, gold) for _ in range(repeats)]
         first = runs[0]
         record = {
             "id": q["id"], "split": q["split"], "difficulty": q["difficulty"], "tags": q.get("tags", []),
+            **({"db": q["db"]} if "db" in q else {}),
             "question": q["question"], **first, "gold_sql": q["sql"], "gold_rows": len(gold.rows),
         }
         if repeats > 1:
@@ -151,15 +157,20 @@ def run_name(model: str, split: str, config: AgentConfig, repeats: int = 1) -> s
         parts.append("rankvalues")
     if config.pick_examples:
         parts.append(f"pick{config.pick_examples}")
+    if config.select_tables:
+        parts.append(f"tables{config.select_tables}")
     return re.sub(r"[^\w.-]+", "_", "-".join(parts))
 
 
 def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedder | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_eval", description=__doc__.split("\n")[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--split", choices=["dev", "test", "test2", "test3", "all", "chinook"], default="dev",
+    parser.add_argument("--split", choices=["dev", "test", "test2", "test3", "all", "chinook", *SPIDER_SPLITS],
+                        default="dev",
                         help="all = dev + test. test2 and test3 are held out: each is run once, at the end. "
-                             "chinook = 30 questions on the Chinook database (downloaded on first use)")
+                             "chinook = 30 questions on the Chinook database (downloaded on first use). "
+                             "spider-dev and spider-test = 100 Spider questions each, on 10 databases each; "
+                             "spider-test is held out")
     parser.add_argument("--ids", nargs="+", help="only these question ids")
     parser.add_argument("--db", help="database file (default: the shop database, or Chinook for --split chinook)")
     parser.add_argument("--num-ctx", type=int, default=4096,
@@ -179,12 +190,17 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
                         help="order the value check's suggestions by meaning (uses nomic-embed-text)")
     parser.add_argument("--pick-examples", type=int, default=0, metavar="K",
                         help="show only the K worked examples closest in meaning to the question")
+    parser.add_argument("--select-tables", type=int, default=0, metavar="K",
+                        help="show only the K tables most relevant to each question, plus tables joining them")
     parser.add_argument("--repeats", type=int, default=1,
                         help="ask every question this many times and report the spread (use 3+ to compare settings)")
     parser.add_argument("--name", help="results file name (default: built from the settings)")
     args = parser.parse_args(argv)
 
-    if args.db is None:
+    if args.split in SPIDER_SPLITS:
+        if args.db:
+            parser.error("--db doesn't apply to Spider: each question names its database")
+    elif args.db is None:
         if args.split == "chinook":
             args.db = str(chinook.download())
         else:
@@ -195,10 +211,17 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
                          max_retries=args.retries, retry_on_empty=args.retry_on_empty,
                          value_check=not args.no_value_check, pattern_examples=args.pattern_examples,
                          rank_values=args.rank_values, pick_examples=args.pick_examples,
-                         shape_check=not args.no_shape_check)
+                         shape_check=not args.no_shape_check, select_tables=args.select_tables)
     llm = llm or OllamaLLM(args.model, num_ctx=args.num_ctx)
-    agent = Agent(llm, connect(args.db), config, embedder=embedder)
-    if args.split == "chinook":
+    if args.split in SPIDER_SPLITS:
+        @lru_cache(maxsize=None)
+        def agent(db: str) -> Agent:
+            return Agent(llm, connect(spider.download_db(db)), config, embedder=embedder)
+    else:
+        agent = Agent(llm, connect(args.db), config, embedder=embedder)
+    if args.split in SPIDER_SPLITS:
+        questions = load_questions(spider.SAMPLE, split=args.split, ids=args.ids)
+    elif args.split == "chinook":
         questions = load_questions(CHINOOK_QUESTIONS, split="every", ids=args.ids)
     else:
         questions = load_questions(split=args.split, ids=args.ids)
@@ -225,7 +248,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None, embedder: Embedd
         for record in records:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
     report = {"name": name, "model": llm.name, "split": args.split, "ids": args.ids, "config": asdict(config),
-              "db": Path(args.db).name, "num_ctx": args.num_ctx,
+              "db": "spider" if args.split in SPIDER_SPLITS else Path(args.db).name, "num_ctx": args.num_ctx,
               "minutes": round((time.perf_counter() - started) / 60, 1), **summary}
     (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 

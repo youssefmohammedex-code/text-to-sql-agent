@@ -65,16 +65,20 @@ def describe_schema(
     sample_rows: int = 0,
     value_hints: bool = True,
     max_hint_values: int = 12,
+    only: set[str] | None = None,
 ) -> str:
     """The schema as the model sees it: CREATE TABLE statements, plus optional extras.
 
     value_hints: for text columns with few distinct values (statuses, countries, category names),
         list those values, so the model writes status = 'cancelled' and not status = 'Cancelled'.
     sample_rows: show the first N rows of each table, so the model sees how values look.
+    only: lower-case names of the tables to include (table selection); None means all of them.
     """
     blocks = []
     tables = conn.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
     for table, create_sql in tables.fetchall():
+        if only is not None and table.lower() not in only:
+            continue
         lines = [create_sql.strip() + ";"]
         if value_hints:
             for _, column, col_type, *_ in conn.execute(f"PRAGMA table_info({_quote(table)})").fetchall():

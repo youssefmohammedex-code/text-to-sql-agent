@@ -112,6 +112,8 @@ Result ({n} rows{shown}):
 
 Answer the question in one or two sentences using only this result."""
 
+MAX_HISTORY = 3  # earlier turns of a conversation shown with a follow-up question
+
 _CODE_BLOCK = re.compile(r"```[ \t]*(?:sqlite|sql)?[ \t]*\n?(.*?)```", re.DOTALL | re.IGNORECASE)
 _BARE_QUERY = re.compile(r"\b(SELECT|WITH)\b.*", re.DOTALL | re.IGNORECASE)
 
@@ -212,16 +214,24 @@ class Agent:
         return describe_schema(self.conn, sample_rows=self.config.sample_rows,
                                value_hints=self.config.value_hints, only=kept)
 
-    def messages_for(self, question: str) -> list[dict]:
-        messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(question))}]
-        for example_question, example_sql in self.examples_for(question):
-            messages.append({"role": "user", "content": example_question})
-            messages.append({"role": "assistant", "content": f"```sql\n{example_sql}\n```"})
+    def messages_for(self, question: str, history: list[tuple[str, str]] | None = None) -> list[dict]:
+        """System prompt with the schema, the worked examples, the conversation so far (each earlier question
+        with the SQL that answered it), then the question."""
+        earlier = [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql]
+        # with table selection on, pick tables for the whole conversation: "what about 2023?" names none
+        topic = " ".join([q for q, _ in earlier] + [question])
+        messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(topic))}]
+        turns = self.examples_for(question) + earlier
+        for earlier_question, earlier_sql in turns:
+            messages.append({"role": "user", "content": earlier_question})
+            messages.append({"role": "assistant", "content": f"```sql\n{earlier_sql}\n```"})
         messages.append({"role": "user", "content": question})
         return messages
 
-    def ask(self, question: str) -> AgentResult:
-        messages = self.messages_for(question)
+    def ask(self, question: str, history: list[tuple[str, str]] | None = None) -> AgentResult:
+        """Answer `question`. `history` holds the earlier turns of a conversation as (question, sql) pairs, so
+        a follow-up such as "what about 2023?" can build on them; only the last MAX_HISTORY are shown."""
+        messages = self.messages_for(question, history)
         if self.config.votes <= 1:
             return self._ask_once(question, messages, self.llm)
         return self._vote(question, messages)

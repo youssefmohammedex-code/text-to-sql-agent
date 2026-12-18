@@ -29,9 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig())
 
     questions = [" ".join(args.question)] if args.question else _read_questions()
+    history: list[tuple[str, str]] = []  # interactive mode: earlier questions and their SQL, for follow-ups
     for question in questions:
         try:
-            result = agent.ask(question)
+            result = agent.ask(question, history=history)
+            if result.ok:
+                history.append((question, result.sql))
             print(f"\nSQL ({len(result.attempts)} attempt(s), {result.seconds:.1f} s):\n{result.sql}\n")
             if not result.ok:
                 print(f"Failed: {result.error}")
@@ -48,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _read_questions():
-    print("Ask a question (empty line or Ctrl+C to quit).")
+    print("Ask a question (empty line or Ctrl+C to quit). Follow-ups such as 'what about 2023?' build on the last ones.")
     while True:
         try:
             line = input("\n> ").strip()

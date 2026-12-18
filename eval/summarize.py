@@ -12,6 +12,7 @@ from eval.run_eval import RESULTS
 
 def table() -> str:
     runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
+    runs = [r for r in runs if "by_difficulty" in r]  # benchmark runs only, not the follow-up runs
     lines = [
         "| Run | Questions | Accuracy | Easy | Medium | Hard | Ran | Fixed by retry | Median s |",
         "|---|---|---|---|---|---|---|---|---|",

@@ -12,11 +12,15 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 REPLIES: list[str] = []
 
 
+SENT: list[list[dict]] = []  # every prompt the app sent to the model
+
+
 class ScriptedOllama:
     def __init__(self, model, **_):
         self.name = model
 
     def chat(self, messages):
+        SENT.append(messages)
         return REPLIES.pop(0)
 
 
@@ -26,6 +30,7 @@ def app(monkeypatch):
     st.cache_resource.clear()
     st.cache_data.clear()
     REPLIES.clear()
+    SENT.clear()
     at = AppTest.from_file(APP, default_timeout=30)
     at.run()
     assert not at.exception
@@ -37,7 +42,7 @@ def test_first_screen_shows_examples_and_settings(app):
     assert app.selectbox[0].value == llm_module.DEFAULT_MODEL
     labels = [b.label for b in app.button]
     assert "What is the most expensive cosmetics product? Return its name and price." in labels
-    assert [c.value for c in app.checkbox] == [True] * 5
+    assert [c.value for c in app.checkbox] == [True] * 6
     assert "Shape check" in [c.label for c in app.checkbox]
 
 
@@ -63,6 +68,34 @@ def test_value_check_retry_is_shown(app):
     assert [e.label for e in app.expander if "attempts" in e.label] == ["How it got there: 2 attempts"]
     assert any("Value check: categories.name = 'Cosmetics' matches no rows" in m.value for m in app.markdown)
     assert app.dataframe[0].value.values.tolist() == [["Sunscreen SPF 50", 88.99]]
+
+
+FIRST_SQL = "SELECT COUNT(*) FROM orders WHERE order_date LIKE '2024%'"
+
+
+def ask_twice(app):
+    explain = next(c for c in app.checkbox if c.label == "Plain-language answer")
+    explain.uncheck().run()
+    REPLIES.extend([f"```sql\n{FIRST_SQL}\n```", "```sql\nSELECT COUNT(*) FROM orders WHERE order_date LIKE '2023%'\n```"])
+    app.chat_input[0].set_value("How many orders were placed in 2024?").run()
+    app.chat_input[0].set_value("What about 2023?").run()
+    assert not app.exception and not REPLIES
+
+
+def test_a_follow_up_sees_the_earlier_question_and_its_sql(app):
+    ask_twice(app)
+    follow_up = SENT[-1]
+    assert follow_up[-1] == {"role": "user", "content": "What about 2023?"}
+    assert {"role": "user", "content": "How many orders were placed in 2024?"} in follow_up
+    assert any(m["role"] == "assistant" and FIRST_SQL in m["content"] for m in follow_up)
+    assert app.dataframe[1].value.values.tolist() == [[411]]
+    assert "follow-up" in app.chat_input[0].placeholder
+
+
+def test_follow_ups_can_be_switched_off(app):
+    next(c for c in app.checkbox if c.label == "Follow-up questions").uncheck().run()
+    ask_twice(app)
+    assert not any(FIRST_SQL in m["content"] for m in SENT[-1])
 
 
 def test_explanation_can_be_switched_off_and_failures_are_reported(app):

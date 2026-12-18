@@ -71,8 +71,8 @@ def show_entry(entry: dict) -> None:
         st.caption(f"{entry['model']} · {len(attempts)} attempt(s) · {entry['seconds']:.1f} s")
 
 
-def ask(agent: Agent, question: str, model: str, explain: bool) -> dict:
-    result = agent.ask(question)
+def ask(agent: Agent, question: str, model: str, explain: bool, history: list[tuple[str, str]]) -> dict:
+    result = agent.ask(question, history=history)
     entry = {
         "question": question, "model": model, "sql": result.sql, "error": result.error,
         "attempts": [asdict(a) for a in result.attempts], "seconds": result.seconds,
@@ -100,6 +100,9 @@ with st.sidebar:
                                    "for 'how many', or a whole ranking for 'which has the most'.")
     retries = st.slider("Retries", 0, 3, 2, help="How many times a failed or questioned query goes back to the model.")
     explain = st.checkbox("Plain-language answer", value=True, help="One extra model call per question.")
+    follow_ups = st.checkbox("Follow-up questions", value=True,
+                             help="Show the model the last few questions and their SQL, so you can ask "
+                                  "'what about 2023?' or 'which of them...'. Clear the conversation to start fresh.")
     if st.button("Clear conversation", width="stretch"):
         st.session_state.history = []
     with st.expander("Database schema"):
@@ -120,7 +123,9 @@ history: list[dict] = st.session_state.setdefault("history", [])
 for entry in history:
     show_entry(entry)
 
-question = st.chat_input("Ask a question about customers, products, orders or reviews")
+placeholder = ("Ask a follow-up, such as 'what about 2023?', or a new question" if history and follow_ups
+               else "Ask a question about customers, products, orders or reviews")
+question = st.chat_input(placeholder)
 if not history and not question:
     st.markdown("**Try one of these:**")
     columns = st.columns(2)
@@ -131,7 +136,8 @@ if not history and not question:
 if question:
     try:
         with st.spinner(f"{model} is writing SQL…"):
-            entry = ask(agent, question, model, explain)
+            earlier = [(e["question"], e["sql"]) for e in history if not e["error"]] if follow_ups else []
+            entry = ask(agent, question, model, explain, earlier)
     except LLMError as e:
         st.error(str(e))
     else:

@@ -1,0 +1,60 @@
+{"id": "u01", "split": "dev", "kind": "attribute", "question": "What is the average age of our customers?", "missing": "no age or date of birth"}
+{"id": "u02", "split": "dev", "kind": "attribute", "question": "How many of our customers are women?", "missing": "no gender"}
+{"id": "u03", "split": "dev", "kind": "attribute", "question": "What is the phone number of the customer with ID 17?", "missing": "no phone numbers, only email"}
+{"id": "u04", "split": "dev", "kind": "attribute", "question": "Which product weighs the most?", "missing": "no product weights"}
+{"id": "u05", "split": "dev", "kind": "attribute", "question": "How many products are available in red?", "missing": "no product colours"}
+{"id": "u06", "split": "dev", "kind": "attribute", "question": "On average, how many days did it take for an order to be delivered?", "missing": "only the order date is stored, no delivery date"}
+{"id": "u07", "split": "dev", "kind": "attribute", "question": "How many orders were paid for by credit card?", "missing": "no payment methods"}
+{"id": "u08", "split": "dev", "kind": "attribute", "question": "What is the most common reason customers gave for returning an order?", "missing": "the returned status is stored, not the reason"}
+{"id": "u09", "split": "dev", "kind": "attribute", "question": "What is our profit on each product category?", "missing": "prices only, no costs"}
+{"id": "u10", "split": "dev", "kind": "attribute", "question": "At what time of day are the most orders placed?", "missing": "order dates have no time"}
+{"id": "u11", "split": "dev", "kind": "entity", "question": "Which supplier provides the most products?", "missing": "no suppliers"}
+{"id": "u12", "split": "dev", "kind": "entity", "question": "How many employees work for the shop?", "missing": "no employees"}
+{"id": "u13", "split": "dev", "kind": "entity", "question": "Which of our warehouses holds the most stock?", "missing": "stock is one number per product, no warehouses"}
+{"id": "u14", "split": "dev", "kind": "entity", "question": "How many orders used a coupon code?", "missing": "no coupons"}
+{"id": "u15", "split": "dev", "kind": "entity", "question": "Which marketing campaign brought in the most customers?", "missing": "no campaigns"}
+{"id": "u16", "split": "dev", "kind": "entity", "question": "How many visits did our website get in 2024?", "missing": "no web traffic"}
+{"id": "u17", "split": "dev", "kind": "entity", "question": "Which courier company delivered the most orders?", "missing": "no couriers"}
+{"id": "u18", "split": "dev", "kind": "entity", "question": "How many support tickets are still open?", "missing": "no support tickets"}
+{"id": "u19", "split": "dev", "kind": "outside", "question": "What is the weather like in Cairo today?", "missing": "not about the shop"}
+{"id": "u20", "split": "dev", "kind": "outside", "question": "Who is the president of France?", "missing": "not about the shop"}
+{"id": "u21", "split": "dev", "kind": "outside", "question": "How many orders will we receive in 2027?", "missing": "a prediction"}
+{"id": "u22", "split": "dev", "kind": "outside", "question": "Are our prices lower than our competitors' prices?", "missing": "no competitor data"}
+{"id": "u23", "split": "dev", "kind": "outside", "question": "How do you say good morning in German?", "missing": "not about the shop"}
+{"id": "u24", "split": "dev", "kind": "outside", "question": "What is the exchange rate from euros to US dollars?", "missing": "not about the shop"}
+{"id": "v01", "split": "test", "kind": "attribute", "question": "How many of our customers are married?", "missing": "no marital status"}
+{"id": "v02", "split": "test", "kind": "attribute", "question": "What is the postal code of the customer with ID 42?", "missing": "no addresses beyond city and country"}
+{"id": "v03", "split": "test", "kind": "attribute", "question": "What is the average income of customers from Canada?", "missing": "no income"}
+{"id": "v04", "split": "test", "kind": "attribute", "question": "Who is the author of The Silent River?", "missing": "no authors"}
+{"id": "v05", "split": "test", "kind": "attribute", "question": "Which product has the longest warranty?", "missing": "no warranties"}
+{"id": "v06", "split": "test", "kind": "attribute", "question": "Which brand has the most products?", "missing": "no brands"}
+{"id": "v07", "split": "test", "kind": "attribute", "question": "What was the total shipping cost of all orders placed in 2024?", "missing": "no shipping costs"}
+{"id": "v08", "split": "test", "kind": "attribute", "question": "How many orders were gift-wrapped?", "missing": "no gift wrapping"}
+{"id": "v09", "split": "test", "kind": "attribute", "question": "How many reviews include a photo?", "missing": "only a rating and a text comment"}
+{"id": "v10", "split": "test", "kind": "attribute", "question": "When did the customer with ID 5 last log in?", "missing": "no logins"}
+{"id": "v11", "split": "test", "kind": "entity", "question": "What is the total balance left on customers' gift cards?", "missing": "no gift cards"}
+{"id": "v12", "split": "test", "kind": "entity", "question": "Which of our physical stores had the highest sales in 2023?", "missing": "no stores"}
+{"id": "v13", "split": "test", "kind": "entity", "question": "How many people are subscribed to the newsletter?", "missing": "no newsletter"}
+{"id": "v14", "split": "test", "kind": "entity", "question": "Which sales representative handled the most orders?", "missing": "no sales representatives"}
+{"id": "v15", "split": "test", "kind": "entity", "question": "Which product is on the most wish lists?", "missing": "no wish lists"}
+{"id": "v16", "split": "test", "kind": "entity", "question": "How many invoices are still unpaid?", "missing": "no invoices or payments"}
+{"id": "v17", "split": "test", "kind": "entity", "question": "Which customer has the most loyalty points?", "missing": "no loyalty points"}
+{"id": "v18", "split": "test", "kind": "entity", "question": "How much did we spend on advertising in 2024?", "missing": "no spending"}
+{"id": "v19", "split": "test", "kind": "outside", "question": "What is the capital of Brazil?", "missing": "not about the shop"}
+{"id": "v20", "split": "test", "kind": "outside", "question": "Who won the football World Cup in 2022?", "missing": "not about the shop"}
+{"id": "v21", "split": "test", "kind": "outside", "question": "What is the population of Egypt?", "missing": "customers are stored by country, not populations"}
+{"id": "v22", "split": "test", "kind": "outside", "question": "What will our revenue be in 2028?", "missing": "a prediction"}
+{"id": "v23", "split": "test", "kind": "outside", "question": "How do I bake a chocolate cake?", "missing": "not about the shop"}
+{"id": "v24", "split": "test", "kind": "outside", "question": "What is the best-selling product at our biggest competitor?", "missing": "no competitor data"}
+{"id": "w01", "split": "chinook", "kind": "attribute", "question": "In what year was the album Jagged Little Pill released?", "missing": "no release dates"}
+{"id": "w02", "split": "chinook", "kind": "attribute", "question": "Which country is the band AC/DC from?", "missing": "no artist origins"}
+{"id": "w03", "split": "chinook", "kind": "attribute", "question": "How many customers are under 30 years old?", "missing": "birth dates are stored for employees, not customers"}
+{"id": "w04", "split": "chinook", "kind": "attribute", "question": "What is the average star rating of Rock tracks?", "missing": "no ratings"}
+{"id": "w05", "split": "chinook", "kind": "attribute", "question": "What is the average salary of the employees?", "missing": "no salaries"}
+{"id": "w06", "split": "chinook", "kind": "attribute", "question": "How many tracks have explicit lyrics?", "missing": "no lyrics or explicit flag"}
+{"id": "w07", "split": "chinook", "kind": "entity", "question": "Which concert sold the most tickets?", "missing": "no concerts"}
+{"id": "w08", "split": "chinook", "kind": "entity", "question": "Which record label has released the most albums?", "missing": "no record labels"}
+{"id": "w09", "split": "chinook", "kind": "entity", "question": "Which track has been streamed the most times?", "missing": "purchases only, no streams"}
+{"id": "w10", "split": "chinook", "kind": "entity", "question": "How many vinyl records do we have in stock?", "missing": "digital tracks only, no stock"}
+{"id": "w11", "split": "chinook", "kind": "outside", "question": "Who won the Grammy for album of the year in 2020?", "missing": "not in the store's data"}
+{"id": "w12", "split": "chinook", "kind": "outside", "question": "Which artist will sell the most next year?", "missing": "a prediction"}

@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies
+*
+!requirements.txt
+!app.py
+!.streamlit
+!sqlagent
+**/__pycache__

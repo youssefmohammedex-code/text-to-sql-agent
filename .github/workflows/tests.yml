@@ -25,6 +25,31 @@ jobs:
       # No Ollama needed: the tests use a scripted fake model.
       - run: python -m pytest -q
 
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t sql-agent .
+      - name: The web app starts
+        run: |
+          docker run -d --name app -p 8501:8501 sql-agent
+          for i in $(seq 1 30); do curl -sf localhost:8501/_stcore/health && break; sleep 1; done
+          curl -sf localhost:8501/_stcore/health
+      - name: A question goes from the container to Ollama on the host and back
+        run: |
+          python3 tests/fake_ollama.py 11434 &
+          for i in $(seq 1 30); do (echo > /dev/tcp/localhost/11434) 2>/dev/null && break; sleep 1; done
+          docker run --rm --add-host=host.docker.internal:host-gateway sql-agent \
+            python -m sqlagent --no-explain "How many customers are there?" | tee out.txt
+          grep -qx 220 out.txt
+          # the Linux command in the README
+          docker run --rm --network host -e OLLAMA_HOST=http://127.0.0.1:11434 sql-agent \
+            python -m sqlagent --no-explain "How many customers are there?" | tee out.txt
+          grep -qx 220 out.txt
+          docker image ls sql-agent --format 'Image size: {{.Size}}'
+      - if: failure()
+        run: docker logs app
+
   lint:
     runs-on: ubuntu-latest
     steps:

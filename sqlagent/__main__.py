@@ -22,19 +22,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", default=str(DEFAULT_DB), help="SQLite file (default: the sample shop database)")
     parser.add_argument("--model", default=DEFAULT_MODEL, help=f"Ollama model (default: {DEFAULT_MODEL})")
     parser.add_argument("--no-explain", action="store_true", help="show only the SQL and the result")
+    parser.add_argument("--no-answer-check", action="store_true",
+                        help="don't first ask the model whether the database holds the answer")
     args = parser.parse_args(argv)
 
     if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
         print(f"Building the sample database at {build()}")
-    agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig())
+    agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig(answer_check=not args.no_answer_check))
 
     questions = [" ".join(args.question)] if args.question else _read_questions()
     history: list[tuple[str, str]] = []  # interactive mode: earlier questions and their SQL, for follow-ups
     for question in questions:
         try:
             result = agent.ask(question, history=history)
-            if result.ok:
+            if result.ok and not result.missing:
                 history.append((question, result.sql))
+            if result.missing:
+                print(f"\nThe database doesn't seem to hold the answer: {result.missing}")
+                if result.ok:
+                    print("The query below ran, but check that it really answers the question.")
             print(f"\nSQL ({len(result.attempts)} attempt(s), {result.seconds:.1f} s):\n{result.sql}\n")
             if not result.ok:
                 print(f"Failed: {result.error}")
@@ -42,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
             print(format_table(result.result))
             if len(result.result.rows) > 20:
                 print(f"... {len(result.result.rows)} rows in total")
-            if not args.no_explain:
+            if not args.no_explain and not result.missing:
                 print(f"\n{agent.explain(result)}")
         except LLMError as e:
             print(e, file=sys.stderr)

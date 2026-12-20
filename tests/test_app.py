@@ -42,12 +42,12 @@ def test_first_screen_shows_examples_and_settings(app):
     assert app.selectbox[0].value == llm_module.DEFAULT_MODEL
     labels = [b.label for b in app.button]
     assert "What is the most expensive cosmetics product? Return its name and price." in labels
-    assert [c.value for c in app.checkbox] == [True] * 6
+    assert [c.value for c in app.checkbox] == [True] * 7
     assert "Shape check" in [c.label for c in app.checkbox]
 
 
 def test_a_question_shows_answer_table_and_sql(app):
-    REPLIES.extend(["```sql\nSELECT country, COUNT(*) AS n FROM customers GROUP BY country ORDER BY n DESC LIMIT 1\n```",
+    REPLIES.extend(["YES", "```sql\nSELECT country, COUNT(*) AS n FROM customers GROUP BY country ORDER BY n DESC LIMIT 1\n```",
                     "Egypt has the most customers (65)."])
     app.chat_input[0].set_value("Which country has the most customers?").run()
     assert not app.exception
@@ -62,7 +62,7 @@ def test_a_question_shows_answer_table_and_sql(app):
 def test_value_check_retry_is_shown(app):
     wrong = ("SELECT p.name, p.price FROM products p JOIN categories c ON c.category_id = p.category_id "
              "WHERE c.name = 'Cosmetics' ORDER BY p.price DESC LIMIT 1")
-    REPLIES.extend([wrong, wrong.replace("Cosmetics", "Beauty"), "Sunscreen SPF 50, at 88.99."])
+    REPLIES.extend(["YES", wrong, wrong.replace("Cosmetics", "Beauty"), "Sunscreen SPF 50, at 88.99."])
     app.button[1].click().run()  # an example question
     assert not app.exception
     assert [e.label for e in app.expander if "attempts" in e.label] == ["How it got there: 2 attempts"]
@@ -76,7 +76,7 @@ FIRST_SQL = "SELECT COUNT(*) FROM orders WHERE order_date LIKE '2024%'"
 def ask_twice(app):
     explain = next(c for c in app.checkbox if c.label == "Plain-language answer")
     explain.uncheck().run()
-    REPLIES.extend([f"```sql\n{FIRST_SQL}\n```", "```sql\nSELECT COUNT(*) FROM orders WHERE order_date LIKE '2023%'\n```"])
+    REPLIES.extend(["YES", f"```sql\n{FIRST_SQL}\n```", "YES", "```sql\nSELECT COUNT(*) FROM orders WHERE order_date LIKE '2023%'\n```"])
     app.chat_input[0].set_value("How many orders were placed in 2024?").run()
     app.chat_input[0].set_value("What about 2023?").run()
     assert not app.exception and not REPLIES
@@ -101,8 +101,32 @@ def test_follow_ups_can_be_switched_off(app):
 def test_explanation_can_be_switched_off_and_failures_are_reported(app):
     explain = next(c for c in app.checkbox if c.label == "Plain-language answer")
     explain.uncheck().run()
-    REPLIES.extend(["SELECT nope FROM customers"] * 3)
+    REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 3)
     app.chat_input[0].set_value("Q").run()
     assert not app.exception
     assert "No answer after 3 attempt(s): no such column: nope" in app.error[0].value
     assert not REPLIES
+
+
+def test_a_doubted_question_shows_a_warning_and_folds_the_result_away(app):
+    REPLIES.extend(["NO: product weights aren't stored", "SELECT name FROM products LIMIT 1"])  # no explanation call
+    app.chat_input[0].set_value("Which product weighs the most?").run()
+    assert not app.exception and not REPLIES
+    assert app.warning[0].value == "The database doesn't seem to hold the answer: product weights aren't stored"
+    fold = next(e for e in app.expander if e.label == "Show the query and its result anyway")
+    assert len(fold.dataframe) == 1 and not fold.proto.expanded
+
+
+def test_a_doubted_question_is_not_history_for_the_next_one(app):
+    REPLIES.extend(["NO: no weights", "SELECT name FROM products LIMIT 1", "YES", "SELECT 1", "One."])
+    app.chat_input[0].set_value("Which product weighs the most?").run()
+    app.chat_input[0].set_value("How many customers are there?").run()
+    assert not app.exception and not REPLIES
+    assert not any("weighs" in m["content"] for m in SENT[-2])
+
+
+def test_the_answer_check_can_be_switched_off(app):
+    next(c for c in app.checkbox if c.label == "Answer check").uncheck().run()
+    REPLIES.extend(["SELECT 1", "One."])
+    app.chat_input[0].set_value("Q").run()
+    assert not app.exception and not app.warning and not REPLIES

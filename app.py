@@ -49,37 +49,47 @@ def show_entry(entry: dict) -> None:
     with st.chat_message("user"):
         st.markdown(entry["question"])
     with st.chat_message("assistant"):
-        if entry["error"]:
-            st.error(f"No answer after {len(entry['attempts'])} attempt(s): {entry['error']}")
+        if entry["missing"]:
+            st.warning(f"The database doesn't seem to hold the answer: {entry['missing']}")
+            with st.expander("Show the query and its result anyway"):
+                show_result(entry)
         else:
-            if entry["answer"]:
-                st.markdown(entry["answer"])
-            table = pd.DataFrame(entry["rows"], columns=entry["columns"])
-            st.dataframe(table, hide_index=True, width="content")
-            if entry["truncated"]:
-                st.caption("Only the first rows are shown.")
-        st.code(entry["sql"] or "-- no query", language="sql", wrap_lines=True)
-        attempts = entry["attempts"]
-        if len(attempts) > 1:
-            with st.expander(f"How it got there: {len(attempts)} attempts", expanded=True):
-                for n, attempt in enumerate(attempts, start=1):
-                    if attempt["error"]:
-                        st.markdown(f"**Attempt {n}** sent back: {attempt['error']}")
-                    else:
-                        st.markdown(f"**Attempt {n}** accepted")
-                    st.code(attempt["sql"] or "-- no query", language="sql", wrap_lines=True)
-        st.caption(f"{entry['model']} · {len(attempts)} attempt(s) · {entry['seconds']:.1f} s")
+            show_result(entry)
+        st.caption(f"{entry['model']} · {len(entry['attempts'])} attempt(s) · {entry['seconds']:.1f} s")
+
+
+def show_result(entry: dict) -> None:
+    if entry["error"]:
+        st.error(f"No answer after {len(entry['attempts'])} attempt(s): {entry['error']}")
+    else:
+        if entry["answer"]:
+            st.markdown(entry["answer"])
+        table = pd.DataFrame(entry["rows"], columns=entry["columns"])
+        st.dataframe(table, hide_index=True, width="content")
+        if entry["truncated"]:
+            st.caption("Only the first rows are shown.")
+    st.code(entry["sql"] or "-- no query", language="sql", wrap_lines=True)
+    attempts = entry["attempts"]
+    if len(attempts) > 1:
+        with st.expander(f"How it got there: {len(attempts)} attempts", expanded=True):
+            for n, attempt in enumerate(attempts, start=1):
+                if attempt["error"]:
+                    st.markdown(f"**Attempt {n}** sent back: {attempt['error']}")
+                else:
+                    st.markdown(f"**Attempt {n}** accepted")
+                st.code(attempt["sql"] or "-- no query", language="sql", wrap_lines=True)
 
 
 def ask(agent: Agent, question: str, model: str, explain: bool, history: list[tuple[str, str]]) -> dict:
     result = agent.ask(question, history=history)
     entry = {
         "question": question, "model": model, "sql": result.sql, "error": result.error,
+        "missing": result.missing,
         "attempts": [asdict(a) for a in result.attempts], "seconds": result.seconds,
         "columns": result.result.columns if result.ok else [], "rows": result.result.rows if result.ok else [],
         "truncated": result.result.truncated if result.ok else False, "answer": None,
     }
-    if result.ok and explain:
+    if result.ok and explain and not result.missing:
         entry["answer"] = agent.explain(result)
     return entry
 
@@ -98,6 +108,9 @@ with st.sidebar:
     shape_check = st.checkbox("Shape check", value=True,
                               help="Send a query back when its result doesn't fit the question: several rows "
                                    "for 'how many', or a whole ranking for 'which has the most'.")
+    answer_check = st.checkbox("Answer check", value=True,
+                               help="First ask the model whether the database holds the answer at all. If not, say "
+                                    "what is missing and fold the result away.")
     retries = st.slider("Retries", 0, 3, 2, help="How many times a failed or questioned query goes back to the model.")
     explain = st.checkbox("Plain-language answer", value=True, help="One extra model call per question.")
     follow_ups = st.checkbox("Follow-up questions", value=True,
@@ -111,7 +124,8 @@ with st.sidebar:
         st.code(describe_schema(connect(DEFAULT_DB)), language="sql", wrap_lines=True)
 
 settings = (("value_hints", value_hints), ("sample_rows", sample_rows), ("few_shot", few_shot),
-            ("max_retries", retries), ("value_check", value_check), ("shape_check", shape_check))
+            ("max_retries", retries), ("value_check", value_check), ("shape_check", shape_check),
+            ("answer_check", answer_check))
 agent = get_agent(model, settings)
 
 # ---- Main area ---------------------------------------------------------------------------------------
@@ -136,7 +150,8 @@ if not history and not question:
 if question:
     try:
         with st.spinner(f"{model} is writing SQL…"):
-            earlier = [(e["question"], e["sql"]) for e in history if not e["error"]] if follow_ups else []
+            earlier = [(e["question"], e["sql"]) for e in history
+                       if not e["error"] and not e["missing"]] if follow_ups else []
             entry = ask(agent, question, model, explain, earlier)
     except LLMError as e:
         st.error(str(e))

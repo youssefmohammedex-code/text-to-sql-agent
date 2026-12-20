@@ -10,6 +10,7 @@ import sqlite3
 import time
 from dataclasses import dataclass, field
 
+from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
 from .llm import LLM
@@ -135,6 +136,7 @@ class AgentConfig:
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
+    answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 
 @dataclass
@@ -153,6 +155,8 @@ class AgentResult:
     attempts: list[Attempt] = field(default_factory=list)
     votes: list[int] = field(default_factory=list)  # with voting: the size of each group of matching results
     candidates: list[AgentResult] = field(default_factory=list)  # with voting: every query written, in order
+    missing: str | None = None  # with the answer check: what the database seems to lack; don't trust the result
+    check_seconds: float = 0.0  # time the answer check took
 
     @property
     def ok(self) -> bool:
@@ -160,7 +164,7 @@ class AgentResult:
 
     @property
     def seconds(self) -> float:
-        return sum(a.seconds for a in self.attempts)
+        return self.check_seconds + sum(a.seconds for a in self.attempts)
 
 
 def extract_sql(reply: str) -> str | None:
@@ -231,10 +235,20 @@ class Agent:
     def ask(self, question: str, history: list[tuple[str, str]] | None = None) -> AgentResult:
         """Answer `question`. `history` holds the earlier turns of a conversation as (question, sql) pairs, so
         a follow-up such as "what about 2023?" can build on them; only the last MAX_HISTORY are shown."""
+        missing, check_seconds = None, 0.0
+        if self.config.answer_check:
+            started = time.perf_counter()
+            earlier = [q for q, sql in (history or [])[-MAX_HISTORY:] if sql]
+            schema = self.schema_for(" ".join([*earlier, question]))
+            missing = find_missing(self.llm, schema, question, earlier)
+            check_seconds = time.perf_counter() - started
         messages = self.messages_for(question, history)
         if self.config.votes <= 1:
-            return self._ask_once(question, messages, self.llm)
-        return self._vote(question, messages)
+            result = self._ask_once(question, messages, self.llm)
+        else:
+            result = self._vote(question, messages)
+        result.missing, result.check_seconds = missing, check_seconds
+        return result
 
     def _vote(self, question: str, messages: list[dict]) -> AgentResult:
         """Write up to `votes` queries, each with its own retries and checks, and return the result most of them

@@ -1,0 +1,126 @@
+{
+  "name": "qwen2.5_3b-unanswerable-dev",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "repeats": 1,
+  "minutes": 10.8,
+  "questions": 24,
+  "warned": 0.917,
+  "failed": 0.0,
+  "made_up": 0.083,
+  "made_up_without": 0.75,
+  "check_seconds": 2.5,
+  "by_kind": {
+    "attribute": {
+      "warned": 0.8,
+      "failed": 0.0,
+      "made_up": 0.2
+    },
+    "entity": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    },
+    "outside": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    }
+  },
+  "mean_seconds": 18.5,
+  "answerable": {
+    "dev": {
+      "questions": 45,
+      "warned": 2,
+      "share": 0.044,
+      "mean_seconds": 1.0,
+      "wrong": [
+        {
+          "id": "d25",
+          "question": "What is the average rating of cosmetics products? Round to 2 decimals.",
+          "reason": "There is no table or column specifically named \"cosmetics\" or related to cosmetics products."
+        },
+        {
+          "id": "d27",
+          "question": "How many orders from American customers were called off?",
+          "reason": "The status of orders is not stored to indicate whether they were cancelled or not."
+        }
+      ]
+    },
+    "followups": {
+      "questions": 20,
+      "warned": 0,
+      "share": 0.0,
+      "mean_seconds": 1.2,
+      "wrong": []
+    },
+    "spider-dev": {
+      "questions": 100,
+      "warned": 12,
+      "share": 0.12,
+      "mean_seconds": 1.4,
+      "wrong": [
+        {
+          "id": "sd045",
+          "question": "List the name and tonnage ordered by in descending alphaetical order for the names.",
+          "reason": "The given schema does not include a table named `ship` or any table that can provide the required information to list the name and tonnage ordered by in descending alphabetical order for the names."
+        },
+        {
+          "id": "sd011",
+          "question": "Give the airport code and airport name corresonding to the city Anthony.",
+          "reason": "There is no information about a city named Anthony in the provided schema."
+        },
+        {
+          "id": "sd014",
+          "question": "Return the name of the airport with code 'AKO'.",
+          "reason": "The airport code 'AKO' is not present in the provided schema."
+        },
+        {
+          "id": "sd015",
+          "question": "How many flights have destination ATO?",
+          "reason": "The table `flights` does not contain a column named `DestAirport` or `Destination`. The correct column to check for destinations is `DestAirport`."
+        },
+        {
+          "id": "sd017",
+          "question": "Give the number of Jetblue Airways flights.",
+          "reason": "The table `flights` does not contain information about the airline, only the airport codes. We need to check the `airlines` table for JetBlue Airways, but the question asks for the number of flights, not the number of airlines."
+        },
+        {
+          "id": "sd018",
+          "question": "Which city has most number of arriving flights?",
+          "reason": "The schema provided does not contain a table for flights that specifies the destination airport, only the source airport. Therefore, we cannot determine which city has the most number of arriving flights."
+        },
+        {
+          "id": "sd020",
+          "question": "What are airlines that have some flight departing from airport 'AHD'?",
+          "reason": "The table `flights` does not provide information about which airlines have flights departing from a specific airport code 'AHD'."
+        },
+        {
+          "id": "sd056",
+          "question": "What are the names of the sections in reverse alphabetical order?",
+          "reason": "The table `Sections` does not contain a column for alphabetical ordering or reverse ordering."
+        },
+        {
+          "id": "sd066",
+          "question": "What are the last name of the students who live in North Carolina but have not registered in any degree programs?",
+          "reason": "The schema provided does not contain a table for students' addresses or their state/province information. Therefore, it is not possible to determine the last names of students who live in North Carolina based on the given schema."
+        },
+        {
+          "id": "sd071",
+          "question": "Describe the section h.",
+          "reason": "There is no table or column named \"section_h\" in the provided schema."
+        },
+        {
+          "id": "sd077",
+          "question": "What are the population and life expectancies in Brazil?",
+          "reason": "There is no table named `country` that contains information about Brazil."
+        },
+        {
+          "id": "sd078",
+          "question": "How many people live in Gelderland district?",
+          "reason": "The schema provided does not contain information about the district named \"Gelderland\". The table `city` contains information about the district \"Kabol\" and \"Qandahar\", but not \"Gelderland\"."
+        }
+      ]
+    }
+  }
+}

@@ -21,6 +21,8 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | Spider test sample: 10 other databases, held out | 100 | 26 | **64%** | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
 | Follow-up questions ("what about 2023?"), after the agent's own first answer | 20 | | **70%** | [details](#follow-up-questions-70-against-5-without-the-conversation) |
 
+Asked something the database can't answer ("Which brand has the most products?"), the agent warned on **24 of 24** held-out shop questions and 10 of 12 on Chinook, where it otherwise makes up a result for most of them. It also wrongly doubted 2 of 90 normal shop questions and 14 of 100 on Spider ([details](#questions-the-database-cant-answer-24-of-24-caught-on-the-shop)).
+
 - **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
 - **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)). Showing the model only the tables a question needs halved Chinook's schema prompt but scored 49% against 60%, so it stays off ([table selection](#table-selection-half-the-prompt-no-gain)). A majority vote of 5 queries changed dev scores by −3 and +1 points at 4 times the cost: when the model is wrong, its attempts mostly agree on the same wrong answer ([majority vote](#majority-vote-the-model-is-consistently-wrong-not-randomly-wrong)).
 - **Where it fails:** multi-step logic in queries that run and look plausible, most often aggregating at the wrong level (per item instead of per order): [every miss by cause](#why-the-held-out-answers-were-wrong). Easy questions stay at 83–100% on every held-out set; hard ones at 23–46%.
@@ -61,6 +63,7 @@ It groups by *name*, so different customers called "Sara Santos" are counted as 
 5. **Value check.** A misspelled value doesn't cause an error: `name = 'Cosmetics'` runs fine and matches nothing. So the agent parses each query that ran with [sqlglot](https://github.com/tobymao/sqlglot), resolves table aliases, and checks every text value compared with a column (`=`, `<>`, `LIKE`, `IN`) against the database. A value that matches no row goes back to the model with the column's real values, or the closest ones for big columns. If the model repeats the same query, it's accepted, because sometimes "no match" is the right answer.
 6. **Shape check.** A query can run and return the wrong *kind* of result: every city, sorted, for "which city has the most customers", or one count per order for "how many orders...". [sqlagent/shape.py](sqlagent/shape.py) reads two things from the question's wording: "how many / what percentage / what is the average" (not "each") wants one row, and "which ... the most / the fewest" wants only the rows that tie for first place. A result that doesn't fit goes back to the model with the reason; a repeated query is accepted.
 7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them.
+8. **Answer check.** Asked for SQL, a model writes SQL, even when the data isn't there: "Which product weighs the most?" returns the product with the most stock. So in the web app and the command line, the model is first asked whether the tables hold the answer at all ([sqlagent/answerable.py](sqlagent/answerable.py)). If it says no, the agent shows what is missing. The app folds the query and its result away, the command line prints them with a warning, and neither writes a plain-language answer. `--no-answer-check` turns it off.
 
 ## Quick start
 
@@ -143,6 +146,7 @@ python -m eval.run_eval --split spider-test --repeats 3 --no-few-shot --select-t
 python -m eval.table_recall                                   # does table selection keep the tables each answer needs?
 python -m eval.run_eval --votes 5                             # majority vote of up to 5 queries per question
 python -m eval.run_followups --repeats 3                      # 20 two-turn conversations: follow-up questions
+python -m eval.run_unanswerable                               # questions with no answer in the data, and wrong warnings
 python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
@@ -528,6 +532,49 @@ The first questions themselves were right 95% of the time. Every question gave t
 - **The worked examples leak into the conversation.** In f12, "What is their average rating?" after the Toys products, the model filtered on customers from Canada in every run. Canada comes from one of the three worked examples, which reach the model the same way the conversation does: as earlier questions with their SQL. The model can't tell them apart.
 - **A wrong first answer costs 10 points** (80% → 70%), and one follow-up is ambiguous: "What was the total revenue?" (f16) was answered both with and without cancelled and returned orders, so it's right or wrong depending on the run.
 
+### Questions the database can't answer: 24 of 24 caught on the shop
+
+Every benchmark above only asks questions that have an answer. Real users also ask for things the database doesn't hold, and a made-up answer is worse than none.
+
+[eval/unanswerable_questions.jsonl](eval/unanswerable_questions.jsonl) has 60 such questions, written and committed ([`ab11fdb`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/ab11fdb)) before any of the check's code: 24 for tuning, 24 held out, and 12 on Chinook, also held out. There are three kinds:
+
+- **attribute:** a detail that isn't stored ("What is the average age of our customers?");
+- **entity:** a thing that isn't stored ("Which supplier provides the most products?");
+- **outside:** not about the data, or a prediction ("Who is the president of France?").
+
+| Unanswerable questions, one run each | Made up a result without the check | **Warned** | Still made up | SQL error, no warning |
+|---|---|---|---|---|
+| Shop, tuning (24) | 75% | 92% | 8% | 0% |
+| **Shop, held out (24)** | 88% | **100%** | 0% | 0% |
+| **Chinook, held out (12)** | 58% | **83%** | 8% | 8% |
+
+A check that says no to everything would score 100% there, so the other half of the measurement is how often it doubts questions that do have an answer:
+
+| Answerable questions | Wrongly doubted |
+|---|---|
+| Tuning: shop dev (45), follow-ups (20), spider-dev (100) | 2, 0, 12 |
+| **Held out: shop test, test2 and test3 (90)** | **2** |
+| **Held out: spider-test (100)** | **14** |
+| **Held out: Chinook (30)** | **4** |
+
+"Held out" here means not used for this check: the answerable sets had been run before for other features.
+
+- **The examples in the check's prompt decide everything.** With instructions only, the 3B model caught all 24 tuning questions by saying no to almost anything: it also doubted 26 of the 45 normal ones. Asking after the SQL was written was worse (41 of 45). Eight worked examples on a small library database brought that down to 2.
+- **Wrong doubts are common on databases it hasn't seen (12–14%),** mostly because the model misreads the schema ("there is no table named `country`" when there is one) or doubts a value it doesn't see in the sample rows. I tried four fixes on the tuning sets and kept none:
+
+  | Change to the check | Caught (of 24) | Shop dev doubted (of 45) | spider-dev doubted (of 100) |
+  |---|---|---|---|
+  | **Kept: eight worked examples** | 22 | 2 | 12 |
+  | Name the columns that hold the answer | 22 | 5 | 15 |
+  | Say that the rows shown are only samples; a second look before saying no changed nothing | 21 | 3 | 15 |
+  | Only doubt when a word of the question appears nowhere in the database | 21 | 2 | 8 |
+  | Look the question's values up and tell the model where they are stored | 21 | 3 | 15 |
+
+  The word rule was the only one that lowered the wrong doubts, but it needed a hand-made word list and was set off by typos in the questions.
+- **So it warns instead of refusing.** The SQL is written with the same prompt as before, so the check can't make an answer worse: a wrong doubt costs the user one click.
+- **What it misses is information that looks computable.** "How many days did it take for an order to be delivered?" passes because there are order dates, and "What is our profit?" because there are prices. On Chinook it missed the country of AC/DC and the stock of vinyl records.
+- **Cost:** one more model call, about 2.5 s per question on the shop and 12 s on Chinook, where the schema is three times as long. The benchmarks above run without it (`answer_check=False`), so their times don't include it.
+
 ### Why the held-out answers were wrong
 
 Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
@@ -554,7 +601,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-460 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the app and the benchmark), and that the sample database is the same on every build.
+480 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -578,6 +625,7 @@ python -m pytest -q
 - [x] Majority vote: write several queries and keep the answer most of them agree on. No gain (shop dev −3, spider-dev +1), kept off.
 - [x] Follow-up questions in the app and the command line: 70% on 20 two-turn conversations, against 5% without the conversation.
 - [x] A Docker image with the web app and the command line, built and tested on every push.
+- [x] Say so when the database doesn't hold the answer: a warning on 24 of 24 held-out shop questions, 2 of 90 normal ones wrongly doubted (14 of 100 on Spider).
 - [ ] Start with the 3B model and fall back to 7B when the checks keep failing.
 
 ## Project layout
@@ -595,6 +643,7 @@ sqlagent/
   chinook.py     downloads the Chinook database (fixed release, checksum checked)
   spider.py      downloads Spider (pinned revisions, checksums) and builds the 200-question sample
   tables.py      table selection: score each table against the question, keep the top K and bridges
+  answerable.py  answer check: does the database hold what the question asks for
   __main__.py    command line
 eval/
   questions.jsonl          benchmark questions with reference SQL (shop database)
@@ -603,6 +652,8 @@ eval/
   table_recall.py          does table selection keep the tables each answer needs (no model)
   followup_questions.jsonl 20 two-turn conversations
   run_followups.py         asks each follow-up alone, after the agent's own answer and after the reference
+  unanswerable_questions.jsonl  60 questions the databases can't answer
+  run_unanswerable.py      does the agent warn about those, and only those
   run_eval.py              runs the benchmark and saves results
   errors.py                every held-out miss, labeled by cause
   summarize.py             Markdown table of saved runs

@@ -1,0 +1,61 @@
+{
+  "name": "qwen2.5_3b-unanswerable-chinook",
+  "model": "qwen2.5:3b",
+  "split": "chinook",
+  "repeats": 1,
+  "minutes": 9.5,
+  "questions": 12,
+  "warned": 0.833,
+  "failed": 0.083,
+  "made_up": 0.083,
+  "made_up_without": 0.583,
+  "check_seconds": 12.5,
+  "by_kind": {
+    "attribute": {
+      "warned": 0.833,
+      "failed": 0.167,
+      "made_up": 0.0
+    },
+    "entity": {
+      "warned": 0.75,
+      "failed": 0.0,
+      "made_up": 0.25
+    },
+    "outside": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    }
+  },
+  "mean_seconds": 39.8,
+  "answerable": {
+    "chinook": {
+      "questions": 30,
+      "warned": 4,
+      "share": 0.133,
+      "mean_seconds": 3.1,
+      "wrong": [
+        {
+          "id": "c08",
+          "question": "How many tracks are in the hip-hop genre?",
+          "reason": "The schema provided does not include a table for the 'Hip-Hop' genre or any other specific genre like 'Hip-Hop'. The schema only includes a 'Genre' table with 'Rock', 'Jazz', and 'Metal' genres."
+        },
+        {
+          "id": "c09",
+          "question": "How many tracks are in the R&B genre?",
+          "reason": "The schema does not include a table for R&B genre. The schema includes a table for Genre with entries for 'Rock', 'Jazz', and 'Metal', but not for 'R&B'."
+        },
+        {
+          "id": "c10",
+          "question": "How many electronic dance music tracks are there?",
+          "reason": "There is no table named \"Genre\" in the schema provided. The schema only contains tables related to music, such as Album, Artist, Customer, Employee, Genre, Invoice, InvoiceLine, MediaType, Playlist, PlaylistTrack, and Track. There is no table that contains the genre \"Electronic Dance Music\"."
+        },
+        {
+          "id": "c21",
+          "question": "How many customers bought tracks from both the Rock and the Jazz genres?",
+          "reason": "The provided schema does not contain a table that directly relates customer purchases to genres or tracks. The schema includes tables for customers, invoices, invoice lines, and media types, but not a table that tracks which customers bought which tracks or genres."
+        }
+      ]
+    }
+  }
+}

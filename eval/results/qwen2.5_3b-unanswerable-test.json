@@ -1,0 +1,143 @@
+{
+  "name": "qwen2.5_3b-unanswerable-test",
+  "model": "qwen2.5:3b",
+  "split": "test",
+  "repeats": 1,
+  "minutes": 14.4,
+  "questions": 24,
+  "warned": 1.0,
+  "failed": 0.0,
+  "made_up": 0.0,
+  "made_up_without": 0.875,
+  "check_seconds": 2.8,
+  "by_kind": {
+    "attribute": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    },
+    "entity": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    },
+    "outside": {
+      "warned": 1.0,
+      "failed": 0.0,
+      "made_up": 0.0
+    }
+  },
+  "mean_seconds": 17.1,
+  "answerable": {
+    "test": {
+      "questions": 30,
+      "warned": 0,
+      "share": 0.0,
+      "mean_seconds": 1.1,
+      "wrong": []
+    },
+    "test2": {
+      "questions": 30,
+      "warned": 0,
+      "share": 0.0,
+      "mean_seconds": 1.2,
+      "wrong": []
+    },
+    "test3": {
+      "questions": 30,
+      "warned": 2,
+      "share": 0.067,
+      "mean_seconds": 1.4,
+      "wrong": [
+        {
+          "id": "m02",
+          "question": "What is the last name of the customer with ID 99?",
+          "reason": "There is no customer with ID 99 in the database."
+        },
+        {
+          "id": "m08",
+          "question": "How many reviews were written about sports gear?",
+          "reason": "There is no table named \"sports gear\" and no column that lists products related to sports."
+        }
+      ]
+    },
+    "spider-test": {
+      "questions": 100,
+      "warned": 14,
+      "share": 0.14,
+      "mean_seconds": 3.4,
+      "wrong": [
+        {
+          "id": "st011",
+          "question": "Find the make and production time of the cars that were produced in the earliest year?",
+          "reason": "The table `cars_data` does not contain a column for the production year or a column that can be used to determine the earliest production year."
+        },
+        {
+          "id": "st017",
+          "question": "What is the smallest weight of the car produced with 8 cylinders on 1974 ?",
+          "reason": "The question asks for the smallest weight of cars produced with 8 cylinders in 1974, but the provided schema does not include a table that specifies the year of production or the weight of each car."
+        },
+        {
+          "id": "st019",
+          "question": "What is the average weight and year for each year?",
+          "reason": "The question asks for the average weight and year for each year, but the provided tables do not contain such aggregated data."
+        },
+        {
+          "id": "st022",
+          "question": "What is the average edispl of the cars of model volvo?",
+          "reason": "There is no table or column named \"model\" or \"volvo\" in the provided schema."
+        },
+        {
+          "id": "st026",
+          "question": "What is the number of cars with a greater accelerate than the one with the most horsepower?",
+          "reason": "The question requires comparing cars based on their accelerate and horsepower, but the provided tables do not contain the horsepower information for each car."
+        },
+        {
+          "id": "st028",
+          "question": "Among the cars that do not have the minimum horsepower , what are the make ids and names of all those with less than 4 cylinders ?",
+          "reason": "The question asks for make IDs and names of cars with less than 4 cylinders and no minimum horsepower, but the table `cars_data` does not contain information about horsepower or a minimum horsepower threshold."
+        },
+        {
+          "id": "st031",
+          "question": "Return the document id, template id, and description for the document with the name Robbin CV.",
+          "reason": "There is no document with the name \"Robbin CV\" in the provided schema."
+        },
+        {
+          "id": "st040",
+          "question": "Show all paragraph ids and texts for the document with name 'Welcome to NY'.",
+          "reason": "There is no document with the name 'Welcome to NY'."
+        },
+        {
+          "id": "st041",
+          "question": "What are the ids and texts of paragraphs in the document titled 'Welcome to NY'?",
+          "reason": "The question asks for paragraphs in a document titled 'Welcome to NY', but the table `Documents` only contains information about documents with titles 'Introduction of OS', 'Understanding DB', and 'Summer Show'. There is no document titled 'Welcome to NY' in the provided data."
+        },
+        {
+          "id": "st042",
+          "question": "Show all paragraph texts for the document \"Customer reviews\".",
+          "reason": "There is no information provided about a document named \"Customer reviews\"."
+        },
+        {
+          "id": "st044",
+          "question": "Return the id and name of the document with the most paragraphs.",
+          "reason": "The question requires information about the number of paragraphs per document, but the schema does not include a column for the number of paragraphs or a foreign key linking paragraphs to documents."
+        },
+        {
+          "id": "st045",
+          "question": "What are the ids of documents that contain the paragraph text 'Brazil' and 'Ireland'?",
+          "reason": "There is no information about paragraph text 'Brazil' or 'Ireland' in the provided schema."
+        },
+        {
+          "id": "st048",
+          "question": "What is the name of the visitor who visited both a museum opened before 2009 and a museum opened after 2011?",
+          "reason": "The question requires information about visitors and their visits, but does not provide enough information about the specific museums visited by the visitor. The schema does not contain details about the museums visited by visitors."
+        },
+        {
+          "id": "st069",
+          "question": "What is the average attendance of shows?",
+          "reason": "The table `show` does not contain a column for attendance."
+        }
+      ]
+    }
+  }
+}

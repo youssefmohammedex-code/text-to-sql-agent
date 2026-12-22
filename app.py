@@ -51,6 +51,9 @@ def show_entry(entry: dict) -> None:
             with st.expander("Show the query and its result anyway"):
                 show_result(entry)
         else:
+            if entry["fallback"] and not entry["error"]:
+                st.warning(f"Every query from {entry['model']} failed, so {entry['fallback']} answered. It is often "
+                           "wrong on such questions too, so check the query.")
             show_result(entry)
         models = entry["model"] + (f", then {entry['fallback']}" if entry["fallback"] else "")
         st.caption(f"{models} · {len(entry['attempts'])} attempt(s) · {entry['seconds']:.1f} s")

@@ -1,0 +1,36 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-test2-x3",
+  "minutes": 0.3,
+  "split": "test2",
+  "runs": 90,
+  "failed_runs": 3,
+  "fixed_runs": 0,
+  "questions_asked": 1,
+  "questions_fixed": 0,
+  "accuracy_before": 0.544,
+  "accuracy_after": 0.544,
+  "mean_seconds": 18.6,
+  "answers": [
+    {
+      "id": "n27",
+      "split": "test2",
+      "question": "On average, how many days passed between a customer's signup and their first order, for customers who placed at least one order? Round to 1 decimal.",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT ROUND(AVG(julianday(o.order_date) - julianday(c.signup_date)))\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (SELECT customer_id FROM orders);",
+      "attempts": [
+        {
+          "sql": "SELECT ROUND(AVG(julianday(o.order_date) - julianday(c.signup_date)))\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.customer_id IN (SELECT customer_id FROM orders);",
+          "error": null,
+          "seconds": 18.59221450000041,
+          "model": null
+        }
+      ],
+      "seconds": 18.59,
+      "rows": 1
+    }
+  ]
+}

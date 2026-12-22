@@ -1,0 +1,296 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-spider-test-x3-nofewshot",
+  "minutes": 7.8,
+  "split": "spider-test",
+  "runs": 300,
+  "failed_runs": 33,
+  "fixed_runs": 6,
+  "questions_asked": 11,
+  "questions_fixed": 2,
+  "accuracy_before": 0.637,
+  "accuracy_after": 0.657,
+  "mean_seconds": 42.3,
+  "answers": [
+    {
+      "id": "st010",
+      "split": "spider-test",
+      "question": "Which model of the car has the minimum horsepower?",
+      "failed_runs": 3,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT Model FROM model_list WHERE Model = (SELECT Model FROM cars_data JOIN car_names ON cars_data.Id = car_names.MakeId ORDER BY Horsepower ASC LIMIT 1)",
+      "attempts": [
+        {
+          "sql": "SELECT Model FROM model_list WHERE Model = (SELECT Model FROM cars_data JOIN car_names ON cars_data.Id = car_names.MakeId ORDER BY Horsepower ASC LIMIT 1)",
+          "error": null,
+          "seconds": 27.50565809999989,
+          "model": null
+        }
+      ],
+      "seconds": 27.51,
+      "rows": 1
+    },
+    {
+      "id": "st011",
+      "split": "spider-test",
+      "question": "Find the make and production time of the cars that were produced in the earliest year?",
+      "failed_runs": 3,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT Make, Year AS ProductionTime\nFROM car_names JOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = (\n    SELECT MIN(Year)\n    FROM cars_data\n);",
+      "attempts": [
+        {
+          "sql": "SELECT Make, Year AS ProductionTime\nFROM cars_data\nWHERE Year = (\n    SELECT MIN(Year)\n    FROM cars_data\n);",
+          "error": "no such column: Make",
+          "seconds": 8.97293979999995,
+          "model": null
+        },
+        {
+          "sql": "SELECT Make, Year AS ProductionTime\nFROM car_names JOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = (\n    SELECT MIN(Year)\n    FROM cars_data\n);",
+          "error": null,
+          "seconds": 13.777526100000614,
+          "model": null
+        }
+      ],
+      "seconds": 22.75,
+      "rows": 35
+    },
+    {
+      "id": "st012",
+      "split": "spider-test",
+      "question": "What are the different models for the cards produced after 1980?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": false,
+      "error": "no such column: T1.MakeId",
+      "sql": "SELECT DISTINCT T3.Model \nFROM cars_data AS T1 \nJOIN car_names AS T2 ON T1.MakeId = T2.MakeId \nJOIN model_list AS T3 ON T2.Model = T3.Model \nWHERE T1.Year > 1980;",
+      "attempts": [
+        {
+          "sql": "SELECT DISTINCT T2.Model \nFROM cars_data AS T1 \nJOIN model_list AS T2 ON T1.MakeId = T2.ModelId \nWHERE T1.Year > 1980;",
+          "error": "no such column: T1.MakeId",
+          "seconds": 12.216201000000183,
+          "model": null
+        },
+        {
+          "sql": "SELECT DISTINCT T2.Model \nFROM cars_data AS T1 \nJOIN car_names AS T3 ON T1.MakeId = T3.MakeId \nJOIN model_list AS T2 ON T3.Model = T2.Model \nWHERE T1.Year > 1980;",
+          "error": "no such column: T1.MakeId",
+          "seconds": 16.070118900000125,
+          "model": null
+        },
+        {
+          "sql": "SELECT DISTINCT T3.Model \nFROM cars_data AS T1 \nJOIN car_names AS T2 ON T1.MakeId = T2.MakeId \nJOIN model_list AS T3 ON T2.Model = T3.Model \nWHERE T1.Year > 1980;",
+          "error": "no such column: T1.MakeId",
+          "seconds": 16.265710599999693,
+          "model": null
+        }
+      ],
+      "seconds": 44.55,
+      "rows": null
+    },
+    {
+      "id": "st015",
+      "split": "spider-test",
+      "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT T2.Accelerate \nFROM car_names AS T1 \nJOIN cars_data AS T2 ON T1.MakeId = T2.Id \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T4.Maker = '1' AND T3.Model = 'amc';",
+      "attempts": [
+        {
+          "sql": "SELECT T2.Accelerate \nFROM car_names AS T1 \nJOIN cars_data AS T2 ON T1.MakeId = T2.Id \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T4.Maker = 'amc' AND T3.Model = 'hornet sportabout (sw)';",
+          "error": "Value check: model_list.Model = 'hornet sportabout (sw)' matches no rows.",
+          "seconds": 22.95840919999955,
+          "model": null
+        },
+        {
+          "sql": "SELECT T2.Accelerate \nFROM car_names AS T1 \nJOIN cars_data AS T2 ON T1.MakeId = T2.Id \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T4.Maker = '1' AND T3.Model = 'amc hornet';",
+          "error": "Value check: car_makers.Maker = '1' matches no rows. Its values are: 'amc', 'bmw', 'chrysler', 'citroen', 'daimler benz', 'fiat', 'ford', 'gm', 'honda', 'hyundai', 'kia', 'mazda', 'nissan', 'opel', 'peugeaut', 'renault', 'saab', 'subaru', 'toyota', 'triumph', 'volkswagen', 'volvo'. model_list.Model = 'amc hornet' matches no rows.",
+          "seconds": 23.734545999999682,
+          "model": null
+        },
+        {
+          "sql": "SELECT T2.Accelerate \nFROM car_names AS T1 \nJOIN cars_data AS T2 ON T1.MakeId = T2.Id \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T4.Maker = '1' AND T3.Model = 'amc';",
+          "error": null,
+          "seconds": 25.91427500000009,
+          "model": null
+        }
+      ],
+      "seconds": 72.61,
+      "rows": 0
+    },
+    {
+      "id": "st020",
+      "split": "spider-test",
+      "question": "What is the largest amount of horsepower for the models with 3 cylinders and what make is it?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": false,
+      "error": "no such column: T4.Make",
+      "sql": "SELECT T4.Make, T1.Horsepower \nFROM cars_data AS T1 \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T1.Cylinders = 3 \nORDER BY T1.Horsepower DESC \nLIMIT 1;",
+      "attempts": [
+        {
+          "sql": "SELECT T2.Make, T1.Horsepower \nFROM cars_data AS T1 \nJOIN car_names AS T2 ON T1.MakeId = T2.MakeId \nWHERE T1.Cylinders = 3 \nORDER BY T1.Horsepower DESC \nLIMIT 1;",
+          "error": "no such column: T1.MakeId",
+          "seconds": 16.50293160000001,
+          "model": null
+        },
+        {
+          "sql": "SELECT T2.Make, T1.Horsepower \nFROM cars_data AS T1 \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nJOIN car_names AS T2 ON T4.Country = T2.Country \nWHERE T1.Cylinders = 3 \nORDER BY T1.Horsepower DESC \nLIMIT 1;",
+          "error": "no such column: T1.Model",
+          "seconds": 24.369501499999387,
+          "model": null
+        },
+        {
+          "sql": "SELECT T4.Make, T1.Horsepower \nFROM cars_data AS T1 \nJOIN model_list AS T3 ON T1.Model = T3.Model \nJOIN car_makers AS T4 ON T3.Maker = T4.Id \nWHERE T1.Cylinders = 3 \nORDER BY T1.Horsepower DESC \nLIMIT 1;",
+          "error": "no such column: T4.Make",
+          "seconds": 20.38873120000062,
+          "model": null
+        }
+      ],
+      "seconds": 61.26,
+      "rows": null
+    },
+    {
+      "id": "st022",
+      "split": "spider-test",
+      "question": "What is the average edispl of the cars of model volvo?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT AVG(T2.Edispl) AS AverageEdispl\nFROM car_names AS T1\nJOIN cars_data AS T2 ON T1.MakeId = T2.Id\nJOIN model_list AS T3 ON T1.Model = T3.Model\nWHERE T1.Make = 'volvo 245';",
+      "attempts": [
+        {
+          "sql": "SELECT AVG(T2.Edispl) AS AverageEdispl\nFROM car_names AS T1\nJOIN cars_data AS T2 ON T1.MakeId = T2.Id\nJOIN model_list AS T3 ON T1.Model = T3.Model\nWHERE T1.Make = 'volvo';",
+          "error": "Value check: car_names.Make = 'volvo' matches no rows. Similar values: 'volvo 245', 'volvo 264gl', 'volvo 244dl', 'volvo 144ea'.",
+          "seconds": 16.919721500000378,
+          "model": null
+        },
+        {
+          "sql": "SELECT AVG(T2.Edispl) AS AverageEdispl\nFROM car_names AS T1\nJOIN cars_data AS T2 ON T1.MakeId = T2.Id\nJOIN model_list AS T3 ON T1.Model = T3.Model\nWHERE T1.Make = 'volvo 245';",
+          "error": null,
+          "seconds": 20.12794069999927,
+          "model": null
+        }
+      ],
+      "seconds": 37.05,
+      "rows": 1
+    },
+    {
+      "id": "st027",
+      "split": "spider-test",
+      "question": "How many countries has more than 2 car makers ?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT COUNT(DISTINCT Country) \nFROM car_makers \nGROUP BY Country \nHAVING COUNT(Maker) > 2;",
+      "attempts": [
+        {
+          "sql": "SELECT COUNT(DISTINCT Country) \nFROM car_makers \nGROUP BY Country \nHAVING COUNT(Maker) > 2;",
+          "error": "Shape check: The question asks for one answer, but the query returned 4 rows. If it asks for a single number, compute it over all the rows, for example with COUNT(*), AVG() or MAX() over a subquery that has one row per group.",
+          "seconds": 8.622882800000298,
+          "model": null
+        },
+        {
+          "sql": "SELECT COUNT(DISTINCT Country) \nFROM car_makers \nGROUP BY Country \nHAVING COUNT(Maker) > 2;",
+          "error": null,
+          "seconds": 10.633418399999755,
+          "model": null
+        }
+      ],
+      "seconds": 19.26,
+      "rows": 4
+    },
+    {
+      "id": "st028",
+      "split": "spider-test",
+      "question": "Among the cars that do not have the minimum horsepower , what are the make ids and names of all those with less than 4 cylinders ?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT MakeId, Make \nFROM cars_data \nJOIN car_names ON cars_data.Id = car_names.MakeId \nWHERE Horsepower IS NOT 'n/a' AND Cylinders < 4 AND Horsepower < (\n    SELECT MIN(Horsepower) \n    FROM cars_data \n    WHERE Horsepower IS NOT 'n/a'\n)",
+      "attempts": [
+        {
+          "sql": "SELECT MakeId, Make \nFROM cars_data \nJOIN car_names ON cars_data.Id = car_names.MakeId \nWHERE Horsepower IS NOT 'n/a' AND Cylinders < 4 AND Horsepower < (\n    SELECT MIN(Horsepower) \n    FROM cars_data \n    WHERE Horsepower IS NOT 'n/a'\n)",
+          "error": null,
+          "seconds": 19.46149449999939,
+          "model": null
+        }
+      ],
+      "seconds": 19.46,
+      "rows": 0
+    },
+    {
+      "id": "st029",
+      "split": "spider-test",
+      "question": "What are the ids and makers of all car makers that produce at least 2 models and make more than 3 cars?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT cm.Id, cm.Maker \nFROM car_makers cm \nJOIN model_list ml ON cm.Id = ml.Maker \nGROUP BY cm.Id, cm.Maker \nHAVING COUNT(ml.Model) >= 2 AND COUNT(DISTINCT cm.Country) > 3;",
+      "attempts": [
+        {
+          "sql": "SELECT cm.Id, cm.Maker \nFROM car_makers cm \nJOIN model_list ml ON cm.Id = ml.Maker \nGROUP BY cm.Id, cm.Maker \nHAVING COUNT(ml.Model) >= 2 AND COUNT(DISTINCT cm.Country) > 3;",
+          "error": null,
+          "seconds": 16.166541800000232,
+          "model": null
+        }
+      ],
+      "seconds": 16.17,
+      "rows": 0
+    },
+    {
+      "id": "st057",
+      "split": "spider-test",
+      "question": "What are the package options and the name of the series for the TV Channel that supports high definition TV?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT T1.Package_Option, T1.series_name \nFROM TV_Channel AS T1 \nJOIN TV_series AS T2 ON T1.id = T2.Channel \nWHERE T1.Hight_definition_TV = 'yes'",
+      "attempts": [
+        {
+          "sql": "SELECT T2.Package_Option, T1.series_name \nFROM TV_Channel AS T1 \nJOIN TV_series AS T2 ON T1.id = T2.Channel \nWHERE T1.Hight_definition_TV = 'yes'",
+          "error": "no such column: T2.Package_Option",
+          "seconds": 53.85457999999926,
+          "model": null
+        },
+        {
+          "sql": "SELECT T1.Package_Option, T1.series_name \nFROM TV_Channel AS T1 \nJOIN TV_series AS T2 ON T1.id = T2.Channel \nWHERE T1.Hight_definition_TV = 'yes'",
+          "error": null,
+          "seconds": 13.935948899999858,
+          "model": null
+        }
+      ],
+      "seconds": 67.79,
+      "rows": 0
+    },
+    {
+      "id": "st084",
+      "split": "spider-test",
+      "question": "Tell me the owner id and last name of the owner who spent the most on treatments of his or her dogs.",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT o.owner_id, o.last_name\nFROM Owners o\nJOIN (\n    SELECT t.dog_id, SUM(t.cost_of_treatment) AS total_spent\n    FROM Treatments t\n    GROUP BY t.dog_id\n    ORDER BY total_spent DESC\n    LIMIT 1\n) t ON o.owner_id = t.dog_id;",
+      "attempts": [
+        {
+          "sql": "SELECT o.owner_id, o.last_name\nFROM Owners o\nJOIN (\n    SELECT t.dog_id, SUM(t.cost_of_treatment) AS total_spent\n    FROM Treatments t\n    GROUP BY t.dog_id\n    ORDER BY total_spent DESC\n    LIMIT 1\n) t ON o.owner_id = t.dog_id;",
+          "error": null,
+          "seconds": 76.63024849999965,
+          "model": null
+        }
+      ],
+      "seconds": 76.63,
+      "rows": 1
+    }
+  ]
+}

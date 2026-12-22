@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
                 if result.ok:
                     print("The query below ran, but check that it really answers the question.")
             if result.fallback:
-                print(f"\nEvery query from {args.model} failed, so {result.fallback} was asked.")
+                print(f"\nEvery query from {args.model} failed, so {result.fallback} was asked."
+                      + (" It is often wrong on such questions too, so check the query." if result.ok else ""))
             print(f"\nSQL ({len(result.attempts)} attempt(s), {result.seconds:.1f} s):\n{result.sql}\n")
             if not result.ok:
                 print(f"Failed: {result.error}")

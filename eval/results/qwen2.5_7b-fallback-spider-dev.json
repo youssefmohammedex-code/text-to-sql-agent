@@ -1,0 +1,56 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-spider-dev-x3-nofewshot",
+  "minutes": 3.4,
+  "split": "spider-dev",
+  "runs": 300,
+  "failed_runs": 5,
+  "fixed_runs": 5,
+  "questions_asked": 2,
+  "questions_fixed": 2,
+  "accuracy_before": 0.77,
+  "accuracy_after": 0.787,
+  "mean_seconds": 101.7,
+  "answers": [
+    {
+      "id": "sd026",
+      "split": "spider-dev",
+      "question": "Which shop has the most employees? Give me the shop name.",
+      "failed_runs": 3,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT T2.Name FROM hiring AS T1 JOIN shop AS T2 ON T1.Shop_ID = T2.Shop_ID GROUP BY T1.Shop_ID ORDER BY COUNT(T1.Employee_ID) DESC LIMIT 1",
+      "attempts": [
+        {
+          "sql": "SELECT T2.Name FROM hiring AS T1 JOIN shop AS T2 ON T1.Shop_ID = T2.Shop_ID GROUP BY T1.Shop_ID ORDER BY COUNT(T1.Employee_ID) DESC LIMIT 1",
+          "error": null,
+          "seconds": 97.06192609999971,
+          "model": null
+        }
+      ],
+      "seconds": 97.06,
+      "rows": 1
+    },
+    {
+      "id": "sd090",
+      "split": "spider-dev",
+      "question": "Find the average life expectancy and total population for each continent where the average life expectancy is shorter than 72?",
+      "failed_runs": 2,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT \n    c.Continent, \n    AVG(c.LifeExpectancy) AS AverageLifeExpectancy, \n    SUM(c.Population) AS TotalPopulation\nFROM \n    country c\nGROUP BY \n    c.Continent\nHAVING \n    AVG(c.LifeExpectancy) < 72;",
+      "attempts": [
+        {
+          "sql": "SELECT \n    c.Continent, \n    AVG(c.LifeExpectancy) AS AverageLifeExpectancy, \n    SUM(c.Population) AS TotalPopulation\nFROM \n    country c\nGROUP BY \n    c.Continent\nHAVING \n    AVG(c.LifeExpectancy) < 72;",
+          "error": null,
+          "seconds": 106.33020429999988,
+          "model": null
+        }
+      ],
+      "seconds": 106.33,
+      "rows": 4
+    }
+  ]
+}

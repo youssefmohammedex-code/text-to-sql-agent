@@ -26,7 +26,7 @@ Asked something the database can't answer ("Which brand has the most products?")
 - **What helps:** retries that feed the SQLite error back (+15 points) and worked examples (+15), measured by switching each off ([ablations](#which-features-matter-ablations)). Two checks catch queries that run but are wrong: a **value check** for values that match nothing ('Cosmetics' when the category is 'Beauty') and a **shape check** for results of the wrong shape (59 rows for "how many"). In the runs where they were measured, both fired only on wrong answers.
 - **What didn't:** three prompting experiments for the hard questions (more worked examples, examples picked per question by embeddings, suggestions ranked by meaning) each moved the dev score by under 2 points: every change fixed some questions and broke as many others ([details](#worked-examples-for-the-hard-patterns-no-net-gain)). Showing the model only the tables a question needs halved Chinook's schema prompt but scored 49% against 60%, so it stays off ([table selection](#table-selection-half-the-prompt-no-gain)). A majority vote of 5 queries changed dev scores by −3 and +1 points at 4 times the cost: when the model is wrong, its attempts mostly agree on the same wrong answer ([majority vote](#majority-vote-the-model-is-consistently-wrong-not-randomly-wrong)).
 - **Where it fails:** multi-step logic in queries that run and look plausible, most often aggregating at the wrong level (per item instead of per order): [every miss by cause](#why-the-held-out-answers-were-wrong). Easy questions stay at 83–100% on every held-out set; hard ones at 23–46%.
-- **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)).
+- **Bigger model:** qwen2.5:7b scores 87% on the first held-out set (64% on its hard questions, against 38%) at about twice the time per question ([model comparison](#which-model-accuracy-against-speed)). Asked only when every query from the 3B failed, it fixed 14 of 53 held-out failures and gave a wrong answer in 30, so its answers carry a warning ([fallback](#falling-back-to-a-bigger-model-14-of-53-failed-runs-fixed)).
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
 
@@ -64,6 +64,7 @@ It groups by *name*, so different customers called "Sara Santos" are counted as 
 6. **Shape check.** A query can run and return the wrong *kind* of result: every city, sorted, for "which city has the most customers", or one count per order for "how many orders...". [sqlagent/shape.py](sqlagent/shape.py) reads two things from the question's wording: "how many / what percentage / what is the average" (not "each") wants one row, and "which ... the most / the fewest" wants only the rows that tie for first place. A result that doesn't fit goes back to the model with the reason; a repeated query is accepted.
 7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them.
 8. **Answer check.** Asked for SQL, a model writes SQL, even when the data isn't there: "Which product weighs the most?" returns the product with the most stock. So in the web app and the command line, the model is first asked whether the tables hold the answer at all ([sqlagent/answerable.py](sqlagent/answerable.py)). If it says no, the agent shows what is missing. The app folds the query and its result away, the command line prints them with a warning, and neither writes a plain-language answer. `--no-answer-check` turns it off.
+9. **Fallback.** If every query failed, a bigger model (qwen2.5:7b, when it's installed) gets the question from scratch, and its answer is shown with a warning. `--no-fallback` turns it off.
 
 ## Quick start
 
@@ -78,7 +79,7 @@ python -m sqlagent                    # interactive mode
 streamlit run app.py                  # the web app
 ```
 
-`--model qwen2.5:7b` switches models; `--db path\to\other.db` points it at any SQLite file.
+`ollama pull qwen2.5:7b` (optional, 4.7 GB) adds the fallback model. `--model qwen2.5:7b` switches models; `--db path\to\other.db` points it at any SQLite file.
 
 ### With Docker
 
@@ -147,6 +148,7 @@ python -m eval.table_recall                                   # does table selec
 python -m eval.run_eval --votes 5                             # majority vote of up to 5 queries per question
 python -m eval.run_followups --repeats 3                      # 20 two-turn conversations: follow-up questions
 python -m eval.run_unanswerable                               # questions with no answer in the data, and wrong warnings
+python -m eval.run_fallback                                   # the 7B on the questions where every 3B query failed
 python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
@@ -575,6 +577,32 @@ A check that says no to everything would score 100% there, so the other half of 
 - **What it misses is information that looks computable.** "How many days did it take for an order to be delivered?" passes because there are order dates, and "What is our profit?" because there are prices. On Chinook it missed the country of AC/DC and the stock of vinyl records.
 - **Cost:** one more model call, about 2.5 s per question on the shop and 12 s on Chinook, where the schema is three times as long. The benchmarks above run without it (`answer_check=False`), so their times don't include it.
 
+### Falling back to a bigger model: 14 of 53 failed runs fixed
+
+qwen2.5:7b is more accurate than the 3B but about twice as slow, so the idea was to use it only when the 3B struggles. The question is how the agent knows. In the 1,035 saved 3B runs behind the tables above, 330 answers were wrong, and I counted what the agent itself could see:
+
+- **Some check or error fired in 113 of the 330 wrong runs (34%).** The rest ran cleanly and looked fine, so nothing would have called the bigger model.
+- **Every query failed in 64 runs (6%), and all 64 were wrong.** There the user gets an error and no answer.
+
+So the fallback is narrow: the 7B is asked only when every query from the 3B failed. It starts from scratch, without seeing the failed queries, and gets its own retries. [eval/run_fallback.py](eval/run_fallback.py) asks it just those questions, once each, and works out the new score from the saved runs.
+
+| | Failed runs | Fixed by the 7B | Ran, but wrong | Failed again | Accuracy |
+|---|---|---|---|---|---|
+| Shop dev (tuning) | 6 | 0 | 6 | 0 | 76% → 76% |
+| spider-dev (tuning) | 5 | 5 | 0 | 0 | 77% → 79% |
+| **test2 (held out)** | 3 | 0 | 3 | 0 | 54% → 54% |
+| **test3 (held out)** | 11 | 6 | 2 | 3 | 60% → 67% |
+| **Chinook (held out)** | 6 | 2 | 4 | 0 | 60% → 62% |
+| **spider-test (held out)** | 33 | 6 | 21 | 6 | 64% → 66% |
+| **All held out** | **53** | **14 (26%)** | **30 (57%)** | **9 (17%)** | |
+
+"Held out" means not used for this feature: these sets had been run before for others. The 53 runs are only 21 different questions, 7 of them fixed, so the percentages are rough.
+
+- **The score can only go up, but that hides a cost.** A failed run already counts as wrong. For a user, though, an error is honest, and in 30 of 53 runs the 7B replaced it with a wrong answer that looks fine.
+- **So its answers come with a warning.** The app and the command line say that every query from the 3B failed, that the 7B answered, and that the query needs checking. Of the held-out runs where the 7B gave an answer, 14 of 44 were right.
+- **It's on by default when qwen2.5:7b is installed.** `--no-fallback` turns it off, and so does "None" in the app. The other results in this README are for the 3B alone.
+- **Cost:** nothing on the 94% of runs where a 3B query ran. When it's needed, about 39 s more per question on average, and the 7B has to fit in memory (4.7 GB).
+
 ### Why the held-out answers were wrong
 
 Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
@@ -601,7 +629,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-480 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), and that the sample database is the same on every build.
+499 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -626,7 +654,7 @@ python -m pytest -q
 - [x] Follow-up questions in the app and the command line: 70% on 20 two-turn conversations, against 5% without the conversation.
 - [x] A Docker image with the web app and the command line, built and tested on every push.
 - [x] Say so when the database doesn't hold the answer: a warning on 24 of 24 held-out shop questions, 2 of 90 normal ones wrongly doubted (14 of 100 on Spider).
-- [ ] Start with the 3B model and fall back to 7B when the checks keep failing.
+- [x] Fall back to the 7B model when every query from the 3B failed: 14 of 53 held-out failures fixed, 30 turned into wrong answers, so it shows a warning.
 
 ## Project layout
 
@@ -654,6 +682,7 @@ eval/
   run_followups.py         asks each follow-up alone, after the agent's own answer and after the reference
   unanswerable_questions.jsonl  60 questions the databases can't answer
   run_unanswerable.py      does the agent warn about those, and only those
+  run_fallback.py          asks the bigger model the questions where every query failed
   run_eval.py              runs the benchmark and saves results
   errors.py                every held-out miss, labeled by cause
   summarize.py             Markdown table of saved runs

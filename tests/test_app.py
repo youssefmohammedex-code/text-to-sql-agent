@@ -106,6 +106,7 @@ def test_explanation_can_be_switched_off_and_failures_are_reported(app):
     app.chat_input[0].set_value("Q").run()
     assert not app.exception
     assert "No answer after 6 attempt(s): no such column: nope" in app.error[0].value
+    assert not app.warning  # nothing to double-check when the fallback failed too
     assert not REPLIES
 
 
@@ -141,6 +142,7 @@ def test_the_fallback_model_steps_in_and_is_named(app):
     assert app.dataframe[0].value.values.tolist() == [[220]]
     assert any(m.value == "**Attempt 4** (qwen2.5:7b) accepted" for m in app.markdown)
     assert app.caption[-1].value.startswith("qwen2.5:3b, then qwen2.5:7b · 4 attempt(s)")
+    assert "qwen2.5:7b answered. It is often wrong on such questions too" in app.warning[0].value
 
 
 def test_the_fallback_model_can_be_switched_off(app):

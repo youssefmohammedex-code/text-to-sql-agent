@@ -1,0 +1,76 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-dev-x3-shapecheck",
+  "minutes": 2.5,
+  "split": "dev",
+  "runs": 135,
+  "failed_runs": 6,
+  "fixed_runs": 0,
+  "questions_asked": 3,
+  "questions_fixed": 0,
+  "accuracy_before": 0.756,
+  "accuracy_after": 0.756,
+  "mean_seconds": 51.0,
+  "answers": [
+    {
+      "id": "d31",
+      "split": "dev",
+      "question": "Which products sold the second-highest total quantity in delivered orders? If several products tie, return all of them. Return the product name and the total quantity.",
+      "failed_runs": 2,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 1, 1;",
+      "attempts": [
+        {
+          "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 1, 1;",
+          "error": null,
+          "seconds": 58.20506869999963,
+          "model": null
+        }
+      ],
+      "seconds": 58.21,
+      "rows": 1
+    },
+    {
+      "id": "d39",
+      "split": "dev",
+      "question": "On average, how much has a customer spent on delivered orders (quantity times unit price), counting only customers with at least one delivered order? Round to 2 decimals.",
+      "failed_runs": 1,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT ROUND(AVG(total_spent), 2) AS average_spent\nFROM (\n    SELECT customer_id, SUM(quantity * unit_price) AS total_spent\n    FROM order_items\n    JOIN orders ON orders.order_id = order_items.order_id\n    GROUP BY customer_id\n    HAVING status = 'delivered'\n) AS delivered_orders;",
+      "attempts": [
+        {
+          "sql": "SELECT ROUND(AVG(total_spent), 2) AS average_spent\nFROM (\n    SELECT customer_id, SUM(quantity * unit_price) AS total_spent\n    FROM order_items\n    JOIN orders ON orders.order_id = order_items.order_id\n    GROUP BY customer_id\n    HAVING status = 'delivered'\n) AS delivered_orders;",
+          "error": null,
+          "seconds": 39.12108590000025,
+          "model": null
+        }
+      ],
+      "seconds": 39.12,
+      "rows": 1
+    },
+    {
+      "id": "d45",
+      "split": "dev",
+      "question": "What percentage of the orders placed in 2024 were cancelled? Round to 1 decimal.",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT ROUND(SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' AND o.status = 'cancelled' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS percentage_cancelled\nFROM orders o;",
+      "attempts": [
+        {
+          "sql": "SELECT ROUND(SUM(CASE WHEN strftime('%Y', o.order_date) = '2024' AND o.status = 'cancelled' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS percentage_cancelled\nFROM orders o;",
+          "error": null,
+          "seconds": 55.596731999999975,
+          "model": null
+        }
+      ],
+      "seconds": 55.6,
+      "rows": 1
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-chinook-x3-nofewshot-ctx8192",
+  "minutes": 3.0,
+  "split": "chinook",
+  "runs": 90,
+  "failed_runs": 6,
+  "fixed_runs": 2,
+  "questions_asked": 4,
+  "questions_fixed": 2,
+  "accuracy_before": 0.6,
+  "accuracy_after": 0.622,
+  "mean_seconds": 45.7,
+  "answers": [
+    {
+      "id": "c18",
+      "split": "chinook",
+      "question": "Which genre has the most tracks? If several genres tie, return all of them. Return the genre name and the number of tracks.",
+      "failed_runs": 1,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT G.Name, COUNT(T.TrackId) AS TrackCount\nFROM Genre G\nJOIN Track T ON G.GenreId = T.GenreId\nGROUP BY G.Name\nHAVING COUNT(T.TrackId) = (\n    SELECT MAX(TrackCount) \n    FROM (\n        SELECT COUNT(T.TrackId) AS TrackCount\n        FROM Genre G\n        JOIN Track T ON G.GenreId = T.GenreId\n        GROUP BY G.Name\n    ) AS Subquery\n)\nORDER BY G.Name;",
+      "attempts": [
+        {
+          "sql": "SELECT G.Name, COUNT(T.TrackId) AS TrackCount\nFROM Genre G\nJOIN Track T ON G.GenreId = T.GenreId\nGROUP BY G.Name\nHAVING COUNT(T.TrackId) = (\n    SELECT MAX(TrackCount) \n    FROM (\n        SELECT COUNT(T.TrackId) AS TrackCount\n        FROM Genre G\n        JOIN Track T ON G.GenreId = T.GenreId\n        GROUP BY G.Name\n    ) AS Subquery\n)\nORDER BY G.Name;",
+          "error": null,
+          "seconds": 135.02643849999913,
+          "model": null
+        }
+      ],
+      "seconds": 135.03,
+      "rows": 1
+    },
+    {
+      "id": "c19",
+      "split": "chinook",
+      "question": "Which customers spent the second-highest total amount? If several customers tie, return all of them. Return their first name, last name and total spent.",
+      "failed_runs": 1,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT \n    c.FirstName, \n    c.LastName, \n    SUM(i.Total) AS TotalSpent\nFROM \n    Customer c\nJOIN \n    Invoice i ON c.CustomerId = i.CustomerId\nGROUP BY \n    c.CustomerId\nORDER BY \n    TotalSpent DESC\nLIMIT 1 OFFSET 1;",
+      "attempts": [
+        {
+          "sql": "SELECT \n    c.FirstName, \n    c.LastName, \n    SUM(i.Total) AS TotalSpent\nFROM \n    Customer c\nJOIN \n    Invoice i ON c.CustomerId = i.CustomerId\nGROUP BY \n    c.CustomerId\nORDER BY \n    TotalSpent DESC\nLIMIT 1 OFFSET 1;",
+          "error": null,
+          "seconds": 22.294730999999956,
+          "model": null
+        }
+      ],
+      "seconds": 22.29,
+      "rows": 1
+    },
+    {
+      "id": "c25",
+      "split": "chinook",
+      "question": "How many albums have a total running time of more than 60 minutes?",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) \nFROM (\n    SELECT AlbumId, SUM(Milliseconds) / 1000 AS TotalTime \n    FROM Track \n    GROUP BY AlbumId \n    HAVING SUM(Milliseconds) / 1000 > 60\n) AS AlbumDuration",
+      "attempts": [
+        {
+          "sql": "SELECT COUNT(*) \nFROM (\n    SELECT AlbumId, SUM(Milliseconds) / 1000 AS TotalTime \n    FROM Track \n    GROUP BY AlbumId \n    HAVING SUM(Milliseconds) / 1000 > 60\n) AS AlbumDuration",
+          "error": null,
+          "seconds": 18.93893549999939,
+          "model": null
+        }
+      ],
+      "seconds": 18.94,
+      "rows": 1
+    },
+    {
+      "id": "c26",
+      "split": "chinook",
+      "question": "How many customers have spent more than 45 in total?",
+      "failed_runs": 1,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) \nFROM Invoice \nWHERE Total > 45;",
+      "attempts": [
+        {
+          "sql": "SELECT COUNT(*) \nFROM Invoice \nWHERE Total > 45;",
+          "error": null,
+          "seconds": 6.579297199999928,
+          "model": null
+        }
+      ],
+      "seconds": 6.58,
+      "rows": 1
+    }
+  ]
+}

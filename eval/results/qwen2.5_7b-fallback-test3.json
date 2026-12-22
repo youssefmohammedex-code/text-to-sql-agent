@@ -1,0 +1,134 @@
+{
+  "model": "qwen2.5:7b",
+  "saved_run": "qwen2.5_3b-test3-x3",
+  "minutes": 2.5,
+  "split": "test3",
+  "runs": 90,
+  "failed_runs": 11,
+  "fixed_runs": 6,
+  "questions_asked": 5,
+  "questions_fixed": 3,
+  "accuracy_before": 0.6,
+  "accuracy_after": 0.667,
+  "mean_seconds": 30.5,
+  "answers": [
+    {
+      "id": "m13",
+      "split": "test3",
+      "question": "What is the largest number of different products in a single order? Return just the number.",
+      "failed_runs": 3,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT MAX(num_products)\nFROM (\n    SELECT COUNT(DISTINCT product_id) AS num_products\n    FROM order_items\n    GROUP BY order_id\n) subquery;",
+      "attempts": [
+        {
+          "sql": "SELECT MAX(COUNT(DISTINCT product_id))\nFROM order_items\nGROUP BY order_id;",
+          "error": "misuse of aggregate function COUNT()",
+          "seconds": 8.117260900000474,
+          "model": null
+        },
+        {
+          "sql": "SELECT MAX(num_products)\nFROM (\n    SELECT COUNT(DISTINCT product_id) AS num_products\n    FROM order_items\n    GROUP BY order_id\n) subquery;",
+          "error": null,
+          "seconds": 13.08525869999994,
+          "model": null
+        }
+      ],
+      "seconds": 21.2,
+      "rows": 1
+    },
+    {
+      "id": "m25",
+      "split": "test3",
+      "question": "What is the highest number of reviews a single customer wrote in one calendar year? Return just the number.",
+      "failed_runs": 2,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT MAX(count)\nFROM (\n    SELECT COUNT(*) AS count\n    FROM reviews r\n    GROUP BY r.customer_id, strftime('%Y', r.review_date)\n) subquery;",
+      "attempts": [
+        {
+          "sql": "SELECT MAX(count)\nFROM (\n    SELECT COUNT(*) AS count\n    FROM reviews r\n    GROUP BY r.customer_id, strftime('%Y', r.review_date)\n) subquery;",
+          "error": null,
+          "seconds": 13.087447400000201,
+          "model": null
+        }
+      ],
+      "seconds": 13.09,
+      "rows": 1
+    },
+    {
+      "id": "m27",
+      "split": "test3",
+      "question": "How many orders have a total value (quantity times unit price over their items) above 500?",
+      "failed_runs": 1,
+      "correct": true,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT COUNT(*)\nFROM (\n    SELECT order_id, SUM(quantity * unit_price) AS total_value\n    FROM order_items\n    GROUP BY order_id\n) oi_summary\nWHERE total_value > 500;",
+      "attempts": [
+        {
+          "sql": "SELECT COUNT(*)\nFROM (\n    SELECT order_id, SUM(quantity * unit_price) AS total_value\n    FROM order_items\n    GROUP BY order_id\n) oi_summary\nWHERE total_value > 500;",
+          "error": null,
+          "seconds": 15.584131200000229,
+          "model": null
+        }
+      ],
+      "seconds": 15.58,
+      "rows": 1
+    },
+    {
+      "id": "m29",
+      "split": "test3",
+      "question": "On average, how many days passed between a customer's first and most recent order, counting only customers with at least two orders? Round to 1 decimal.",
+      "failed_runs": 3,
+      "correct": false,
+      "executed": false,
+      "error": "no such column: o1.order_date",
+      "sql": "SELECT ROUND(AVG(julianday(o2.order_date) - julianday(o1.order_date)), 1) AS avg_days\nFROM (\n    SELECT customer_id, MIN(order_date) AS first_order_date, MAX(order_date) AS last_order_date\n    FROM orders\n    GROUP BY customer_id\n    HAVING COUNT(order_id) > 1\n) o1\nJOIN orders o2 ON o1.customer_id = o2.customer_id;",
+      "attempts": [
+        {
+          "sql": "SELECT ROUND(AVG(julianday(o2.order_date) - julianday(o1.order_date)))\nFROM (\n    SELECT customer_id, MIN(order_date) AS first_order_date, MAX(order_date) AS last_order_date\n    FROM orders\n    GROUP BY customer_id\n    HAVING COUNT(order_id) > 1\n) o1\nJOIN orders o2 ON o1.customer_id = o2.customer_id;",
+          "error": "no such column: o1.order_date",
+          "seconds": 27.680915699999787,
+          "model": null
+        },
+        {
+          "sql": "SELECT ROUND(AVG(julianday(o2.order_date) - julianday(o1.order_date)))\nFROM (\n    SELECT customer_id, MIN(order_date) AS first_order_date, MAX(order_date) AS last_order_date\n    FROM orders\n    GROUP BY customer_id\n    HAVING COUNT(order_id) > 1\n) o1\nJOIN orders o2 ON o1.customer_id = o2.customer_id;",
+          "error": "no such column: o1.order_date",
+          "seconds": 28.28999279999971,
+          "model": null
+        },
+        {
+          "sql": "SELECT ROUND(AVG(julianday(o2.order_date) - julianday(o1.order_date)), 1) AS avg_days\nFROM (\n    SELECT customer_id, MIN(order_date) AS first_order_date, MAX(order_date) AS last_order_date\n    FROM orders\n    GROUP BY customer_id\n    HAVING COUNT(order_id) > 1\n) o1\nJOIN orders o2 ON o1.customer_id = o2.customer_id;",
+          "error": "no such column: o1.order_date",
+          "seconds": 30.408161800000016,
+          "model": null
+        }
+      ],
+      "seconds": 86.38,
+      "rows": null
+    },
+    {
+      "id": "m30",
+      "split": "test3",
+      "question": "What percentage of products have at least one 5-star review? Round to 1 decimal.",
+      "failed_runs": 2,
+      "correct": false,
+      "executed": true,
+      "error": null,
+      "sql": "SELECT CAST(SUM(CASE WHEN r.rating = 5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*)\nFROM products p\nLEFT JOIN reviews r ON r.product_id = p.product_id;",
+      "attempts": [
+        {
+          "sql": "SELECT CAST(SUM(CASE WHEN r.rating = 5 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*)\nFROM products p\nLEFT JOIN reviews r ON r.product_id = p.product_id;",
+          "error": null,
+          "seconds": 16.367655200000627,
+          "model": null
+        }
+      ],
+      "seconds": 16.37,
+      "rows": 1
+    }
+  ]
+}

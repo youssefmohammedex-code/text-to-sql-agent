@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MAX_ROWS = 10_000
+MAX_CELL = 200  # characters of a value shown in the schema prompt; a column of articles would fill the context
 _LEADING_COMMENTS = re.compile(r"^\s*(?:--[^\n]*\n|/\*.*?\*/)*\s*", re.DOTALL)
 
 
@@ -60,6 +61,12 @@ def _quote(name: str) -> str:
     return '"' + name.replace('"', '""') + '"'
 
 
+def _shorten(value):
+    if isinstance(value, bytes):
+        return f"<{len(value)} bytes>"
+    return value[:MAX_CELL] + "..." if isinstance(value, str) and len(value) > MAX_CELL else value
+
+
 def describe_schema(
     conn: sqlite3.Connection,
     sample_rows: int = 0,
@@ -88,12 +95,12 @@ def describe_schema(
                     f"SELECT DISTINCT {_quote(column)} FROM {_quote(table)} WHERE {_quote(column)} IS NOT NULL "
                     f"ORDER BY 1 LIMIT {max_hint_values + 1}"
                 )]
-                if 0 < len(values) <= max_hint_values:
+                if 0 < len(values) <= max_hint_values and all(len(str(v)) <= MAX_CELL for v in values):
                     lines.append(f"-- {table}.{column} values: " + ", ".join(repr(v) for v in values))
         if sample_rows > 0:
             rows = conn.execute(f"SELECT * FROM {_quote(table)} LIMIT {int(sample_rows)}").fetchall()
             if rows:
                 lines.append(f"-- first {len(rows)} rows of {table}:")
-                lines.extend(f"--   {row!r}" for row in rows)
+                lines.extend(f"--   {tuple(_shorten(v) for v in row)!r}" for row in rows)
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)

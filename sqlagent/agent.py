@@ -153,6 +153,7 @@ class AgentConfig:
     rank_values: bool = False    # order the value check's suggestions by meaning (needs an embedding model)
     pick_examples: int = 0        # if > 0: show only this many examples, the ones closest in meaning to the
                                   # question, from FEW_SHOT + PATTERN_SHOT (overrides the two settings above)
+    only_tables: tuple[str, ...] | None = None  # show the model only these tables (a big database of the user's)
     select_tables: int = 0        # if > 0: show only the tables most relevant to the question, this many plus
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
@@ -222,7 +223,9 @@ class Agent:
         self.fallback = fallback  # a bigger model, asked only when no query of `llm` ran
         self.conn = conn
         self.config = config or AgentConfig()
-        self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints)
+        only = None if self.config.only_tables is None else {t.lower() for t in self.config.only_tables}
+        self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints,
+                                      only=only)
         self._columns: dict[str, dict[str, str]] | None = None
         self._tables: list[Table] | None = read_tables(conn) if self.config.select_tables else None
         if embedder is None and (self.config.rank_values or self.config.pick_examples or self.config.select_tables):

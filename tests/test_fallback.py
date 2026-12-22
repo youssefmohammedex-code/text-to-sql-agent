@@ -65,7 +65,7 @@ def test_the_failure_stands_when_the_bigger_model_is_unavailable(conn, fake_llm)
     (["qwen2.5:7b"], ["--model", "qwen2.5:7b"], None),  # nothing bigger to fall back to
 ])
 def test_the_command_line_uses_it_only_when_installed(db_path, monkeypatch, fake_llm, capsys, installed, args, used):
-    def make(model):
+    def make(model, **_):
         llm = fake_llm(GOOD) if model == used else fake_llm(BAD, BAD, BAD)
         llm.name = model
         return llm

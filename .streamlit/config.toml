@@ -3,6 +3,12 @@ primaryColor = "#0f766e"
 font = "sans serif"
 baseRadius = "medium"
 
+[server]
+# Only this computer can open the app. (The Docker image sets its own address.)
+address = "localhost"
+# MB. Uploaded data is held in memory.
+maxUploadSize = 100
+
 [client]
 toolbarMode = "minimal"
 

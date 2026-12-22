@@ -8,6 +8,7 @@ A small local language model answers questions about a SQLite database. It write
 
 *Asked about "cosmetics", the model first looks for a category that doesn't exist. The agent notices, shows it the real category names, and the second query is right. This question was picked because the fix works every time on it; [on others it doesn't](docs/experiments.md#is-the-fix-repeatable).*
 
+- **Works on your own data:** open a SQLite file or some CSV files in the web app. They stay on your computer.
 - **Checks its own work:** SQL errors, values that match nothing and results of the wrong shape go back to the model to fix.
 - **Holds a conversation:** "How many of them are from Brazil?" builds on the question before it.
 - **Says when it can't answer:** if the data isn't in the database, it warns instead of passing off a made-up result.
@@ -72,7 +73,9 @@ python -m sqlagent.sample_db          # builds the sample shop database
 streamlit run app.py                  # the web app
 ```
 
-Or use the command line, on the sample shop or on any SQLite file:
+To ask about your own data, choose **Your own data** in the sidebar and add a SQLite file or some CSV files (each becomes a table). The data is copied into memory, and the file is never changed. Expect accuracy nearer the 60–64% of the unseen databases above than the shop's 80%, so check the query before relying on an answer. [How files are read](docs/experiments.md#your-own-data)
+
+Or use the command line, on the sample shop or on any SQLite or CSV file:
 
 ```powershell
 python -m sqlagent "Which customers placed at least 20 orders?"
@@ -116,7 +119,7 @@ flowchart TD
     X -- "every query failed" --> B[Ask the 7B model]
 ```
 
-1. **Prompt:** the model sees the tables, some real values and rows, and three worked examples.
+1. **Prompt:** the model sees the tables, some real values and rows, and (on the sample shop) three worked examples.
 2. **Run and check:** a query that fails goes back with the error. A query that runs is checked for text values that match nothing in the database, and for a result that doesn't fit the question, such as 59 rows for "how many".
 3. **Follow-ups:** a question that refers back is first rewritten as a full question.
 4. **Answer check:** the model is also asked whether the database holds the answer at all, and the app warns if not.
@@ -127,7 +130,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 615 tests, no Ollama needed
+python -m pytest -q                   # 671 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 

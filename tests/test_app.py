@@ -153,3 +153,82 @@ def test_the_fallback_model_can_be_switched_off(app):
     REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 3)
     app.chat_input[0].set_value("Q").run()
     assert "No answer after 3 attempt(s)" in app.error[0].value and not REPLIES
+
+# ---- the user's own data --------------------------------------------------------------------------------
+
+class Upload:
+    def __init__(self, name, content):
+        self.name, self.content = name, content
+
+    def getvalue(self):
+        return self.content
+
+
+SALES = Upload("sales.csv", b"region,amount\nNorth,5\nSouth,7\n")
+
+
+@pytest.fixture
+def uploads(monkeypatch):
+    files = []
+    monkeypatch.setattr(st, "file_uploader", lambda *_, **__: list(files))
+    return files
+
+
+def own_data(app):
+    app.radio[0].set_value("Your own data").run()
+    assert not app.exception
+    return app
+
+
+def test_own_data_asks_for_a_file_first(app, uploads):
+    own_data(app)
+    assert "Add a SQLite file or some CSV files" in app.info[0].value
+    assert not app.chat_input
+
+
+def test_a_question_about_an_uploaded_csv(app, uploads):
+    uploads.append(SALES)
+    own_data(app)
+    assert "sales (2 rows)" in " ".join(c.value for c in app.caption)
+    assert next(c for c in app.checkbox if c.label == "Few-shot examples").disabled
+    REPLIES.extend(["YES", "SELECT SUM(amount) FROM sales", "The total is 12."])
+    app.chat_input[0].set_value("What is the total amount?").run()
+    assert not app.exception and not REPLIES
+    assert app.dataframe[0].value.values.tolist() == [[12]]
+    system, *turns = SENT[1]
+    assert "CREATE TABLE sales" in system["content"] and "customers" not in system["content"]
+    assert len(turns) == 1, "no worked examples about the shop"
+
+
+def test_changing_the_data_starts_a_new_conversation(app, uploads):
+    uploads.append(SALES)
+    ask_twice(app, "How many orders were placed in 2023?")
+    own_data(app)
+    assert not app.chat_message
+    REPLIES.extend(["YES", "SELECT 1"])
+    app.chat_input[0].set_value("Q").run()
+    assert len(app.chat_message) == 2
+    uploads[0] = Upload("sales.csv", b"region,amount\nWest,9\n")  # the same name, other content
+    app.run()
+    assert not app.exception and not app.chat_message
+    REPLIES.extend(["YES", "SELECT amount FROM sales"])
+    app.chat_input[0].set_value("Q").run()
+    assert app.dataframe[0].value.values.tolist() == [[9]]
+
+
+def test_a_file_that_cannot_be_used_is_explained(app, uploads):
+    uploads.append(Upload("broken.db", b"not a database"))
+    own_data(app)
+    assert "broken.db isn't a SQLite database." in app.error[0].value and not app.chat_input
+
+
+def test_a_database_that_is_too_big_asks_which_tables(app, uploads):
+    for name in ("alpha", "beta", "gamma"):
+        head = ",".join(f"{name}_measurement_{i}" for i in range(150))
+        uploads.append(Upload(f"{name}.csv", f"{head}\n{','.join(['12345.678'] * 150)}\n".encode()))
+    own_data(app)
+    assert "too big for the model" in app.warning[0].value
+    chosen = app.multiselect[0].value
+    assert 0 < len(chosen) < 3 and app.chat_input
+    app.multiselect[0].set_value(["alpha", "beta", "gamma"]).run()
+    assert "Choose fewer" in app.error[0].value and not app.chat_input and not app.exception

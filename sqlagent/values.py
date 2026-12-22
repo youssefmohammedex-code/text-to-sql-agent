@@ -19,6 +19,8 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 from sqlglot.optimizer.qualify import qualify
 
+from .db import _quote
+
 LIST_ALL_UP_TO = 30       # list every value of columns with at most this many distinct values
 MAX_SCAN = 5_000          # distinct values read when looking for close matches in bigger columns
 SUGGEST = 5               # suggestions for bigger columns
@@ -53,7 +55,7 @@ def text_columns(conn: sqlite3.Connection) -> dict[str, dict[str, str]]:
     """{table: {column: declared type}} for every table, as sqlglot's qualifier wants it."""
     schema = {}
     for (table,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"):
-        schema[table] = {col: (ctype or "TEXT") for _, col, ctype, *_ in conn.execute(f'PRAGMA table_info("{table}")')}
+        schema[table] = {col: (ctype or "TEXT") for _, col, ctype, *_ in conn.execute(f"PRAGMA table_info({_quote(table)})")}
     return schema
 
 
@@ -122,13 +124,14 @@ def find_value_problems(conn: sqlite3.Connection, sql: str, schema: dict[str, di
 
 def _matches(conn, table: str, column: str, operator: str, literal: str) -> bool:
     test = "LIKE" if operator == "LIKE" else "="  # for <>, the question is still whether the value exists
-    row = conn.execute(f'SELECT 1 FROM "{table}" WHERE "{column}" {test} ? LIMIT 1', (literal,)).fetchone()
+    row = conn.execute(f"SELECT 1 FROM {_quote(table)} WHERE {_quote(column)} {test} ? LIMIT 1", (literal,)).fetchone()
     return row is not None
 
 
 def _suggest(conn, table: str, column: str, literal: str, rank: Ranker | None = None) -> tuple[list[str], bool]:
     values = [v for (v,) in conn.execute(
-        f'SELECT DISTINCT "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL ORDER BY 1 LIMIT {MAX_SCAN}'
+        f"SELECT DISTINCT {_quote(column)} FROM {_quote(table)} WHERE {_quote(column)} IS NOT NULL "
+        f"ORDER BY 1 LIMIT {MAX_SCAN}"
     ) if isinstance(v, str)]
     target = literal.strip("%_")
     if rank is not None and values:

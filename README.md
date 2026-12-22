@@ -106,15 +106,14 @@ docker run --rm --network host -e OLLAMA_HOST=http://127.0.0.1:11434 sql-agent
 ## How it works
 
 ```mermaid
-flowchart LR
-    Q[Question] --> R{Refers back?}
-    R -- yes --> W[Rewrite as a<br/>full question] --> S
-    R -- no --> S[Model writes SQL]
-    S --> X[Run it read-only]
-    X --> C{Error, unknown value<br/>or wrong shape?}
-    C -- "yes, up to 2 retries" --> S
-    C -- no --> A[Table and<br/>plain-language answer]
-    C -- every query failed --> B[Ask the 7B model]
+%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 40}}}%%
+flowchart TD
+    Q[Question] --> S[Model writes a query]
+    Q -- "refers back" --> W[Rewrite as a full question] --> S
+    S --> X[Run it read-only, check the result]
+    X -- "problem: up to 2 retries" --> S
+    X -- "fine" --> A[Table and answer]
+    X -- "every query failed" --> B[Ask the 7B model]
 ```
 
 1. **Prompt:** the model sees the tables, some real values and rows, and three worked examples.

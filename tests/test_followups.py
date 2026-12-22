@@ -5,8 +5,9 @@ import json
 import pytest
 
 from eval import run_followups
-from sqlagent.agent import MAX_HISTORY, Agent, AgentConfig
+from sqlagent.agent import FEW_SHOT, FOLLOWUPS, MAX_HISTORY, PATTERN_SHOT, Agent, AgentConfig
 from sqlagent.db import run_query
+from sqlagent.followup import EXAMPLES, stand_alone
 from sqlagent.matching import results_match
 
 CONVERSATIONS = run_followups.load()
@@ -18,9 +19,60 @@ def sql_reply(sql):
     return f"```sql\n{sql}\n```"
 
 
+TURNS = AgentConfig(followups="turns")
+EARLIER = [("How many orders in 2024?", "SELECT COUNT(*) FROM orders")]
+
+
+def test_by_default_the_follow_up_is_rewritten_and_only_the_real_conversation_is_shown(conn, fake_llm):
+    llm = fake_llm("How many orders in 2023?", sql_reply("SELECT 1"))
+    result = Agent(llm, conn).ask("What about 2023?", history=EARLIER)
+    rewrite, sent = llm.calls
+    assert rewrite[-1]["content"] == "Earlier questions:\n- How many orders in 2024?\n\nLast question: What about 2023?"
+    assert [m["role"] for m in sent] == ["system", "user", "assistant", "user"], "no worked examples among the turns"
+    assert all(q in sent[0]["content"] for q, _ in FEW_SHOT)
+    assert sent[-1]["content"] == "What about 2023?\nIn other words: How many orders in 2023?"
+    assert (result.question, result.stand_alone) == ("What about 2023?", "How many orders in 2023?")
+    assert result.seconds >= result.rewrite_seconds > 0
+
+
+def test_a_question_that_already_stands_alone_is_not_repeated(conn, fake_llm):
+    llm = fake_llm("Which product is the cheapest?", sql_reply("SELECT 1"))
+    Agent(llm, conn).ask("Which product is the cheapest?", history=EARLIER)
+    assert llm.calls[1][-1]["content"] == "Which product is the cheapest?"
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ("Full question?", "Full question?"), ('"Full question?"\nmore', "Full question?"), ("", "Q?"),
+    ("```sql\nSELECT 1\n```", "Q?"), ("SELECT 1", "Q?"), ("With which card?", "With which card?"),
+    ("Select the 5 cheapest products.", "Select the 5 cheapest products."),
+])
+def test_a_reply_that_is_no_question_is_ignored(fake_llm, reply, expected):
+    assert stand_alone(fake_llm(reply), "Q?", ["Before?"]) == expected
+
+
+@pytest.mark.parametrize("handling", FOLLOWUPS)
+def test_every_handling_answers_and_leaves_first_questions_alone(conn, fake_llm, handling):
+    config = AgentConfig(followups=handling)
+    plain, first = fake_llm(sql_reply("SELECT 1")), fake_llm(sql_reply("SELECT 1"))
+    Agent(plain, conn, TURNS).ask("How many?")
+    Agent(first, conn, config).ask("How many?", history=[("failed", None)])
+    assert first.calls == plain.calls, "without earlier turns the prompt never changes"
+    rewritten = ["How many in 2023?"] if handling in ("rewrite", "both") else []
+    llm = fake_llm(*rewritten, sql_reply("SELECT 7"))
+    assert Agent(llm, conn, config).ask("And 2023?", history=EARLIER).result.rows == [(7,)]
+    assert ("SELECT COUNT(*) FROM orders" in str(llm.calls[-1][1:])) == (handling != "rewrite")
+
+
+def test_the_rewriting_examples_are_not_benchmark_questions():
+    asked = {t["question"].lower() for c in EVERY for t in (c["first"], c["followup"])}
+    ours = {q.lower() for example in EXAMPLES for q in example}
+    assert not asked & ours
+    assert not ours & {q.lower() for q, _ in FEW_SHOT + PATTERN_SHOT}
+
+
 def test_history_goes_between_the_examples_and_the_question(conn, fake_llm):
     llm = fake_llm(sql_reply("SELECT 1"))
-    agent = Agent(llm, conn, AgentConfig())
+    agent = Agent(llm, conn, TURNS)
     agent.ask("What about 2023?", history=[("How many orders in 2024?", "SELECT COUNT(*) FROM orders")])
     sent = llm.calls[0]
     assert sent[-3:] == [
@@ -34,7 +86,7 @@ def test_history_goes_between_the_examples_and_the_question(conn, fake_llm):
 def test_only_the_last_turns_are_kept_and_failed_ones_are_skipped(conn, fake_llm):
     llm = fake_llm(sql_reply("SELECT 1"))
     history = [(f"q{i}", f"SELECT {i}") for i in range(5)] + [("failed", None)]
-    Agent(llm, conn, AgentConfig(few_shot=False)).ask("next", history=history)
+    Agent(llm, conn, AgentConfig(few_shot=False, followups="turns")).ask("next", history=history)
     users = [m["content"] for m in llm.calls[0] if m["role"] == "user"]
     assert users == [f"q{i}" for i in range(5 - MAX_HISTORY + 1, 5)] + ["next"]
 
@@ -49,7 +101,7 @@ def test_no_history_is_the_old_prompt(conn, fake_llm):
 def test_table_selection_uses_the_whole_conversation(conn, fake_llm, fake_embedder):
     """'What about 2023?' names no table; the earlier question does."""
     llm = fake_llm(sql_reply("SELECT 1"))
-    agent = Agent(llm, conn, AgentConfig(few_shot=False, select_tables=1), embedder=fake_embedder("reviews"))
+    agent = Agent(llm, conn, AgentConfig(few_shot=False, select_tables=1, followups="turns"), embedder=fake_embedder("reviews"))
     agent.ask("What about 2023?", history=[("How many reviews were written in 2024?", "SELECT 1")])
     assert "CREATE TABLE reviews" in llm.calls[0][0]["content"]
 
@@ -92,7 +144,7 @@ def test_a_perfect_model_scores_100_and_the_files_are_written(tmp_path, monkeypa
     replies = [sql_reply(s) for c in CONVERSATIONS for s in
                (c["first"]["sql"], c["followup"]["sql"], c["followup"]["sql"], c["followup"]["sql"])]
     monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
-    assert run_followups.main(["--name", "perfect"], llm=fake_llm(*replies)) == 0
+    assert run_followups.main(["--name", "perfect", "--handling", "turns"], llm=fake_llm(*replies)) == 0
     report = json.loads((tmp_path / "perfect.json").read_text(encoding="utf-8"))
     assert report["first"] == report["alone"] == report["own"] == report["reference"] == 1.0
     assert len((tmp_path / "perfect.jsonl").read_text(encoding="utf-8").splitlines()) == 20
@@ -102,6 +154,27 @@ def test_a_perfect_model_scores_100_and_the_files_are_written(tmp_path, monkeypa
 def test_a_follow_up_that_repeats_the_first_query_scores_0(tmp_path, monkeypatch, fake_llm):
     replies = [sql_reply(c["first"]["sql"]) for c in CONVERSATIONS for _ in range(4)]
     monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
-    assert run_followups.main(["--name", "echo"], llm=fake_llm(*replies)) == 0
+    assert run_followups.main(["--name", "echo", "--handling", "turns"], llm=fake_llm(*replies)) == 0
     report = json.loads((tmp_path / "echo.json").read_text(encoding="utf-8"))
     assert report["first"] == 1.0 and report["alone"] == report["own"] == report["reference"] == 0.0
+
+
+def test_the_benchmark_can_skip_the_question_alone(tmp_path, monkeypatch, fake_llm, capsys):
+    c = CONVERSATIONS[0]
+    follow = sql_reply(c["followup"]["sql"])
+    llm = fake_llm(sql_reply(c["first"]["sql"]), "Full?", follow, "Full?", follow)
+    monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
+    assert run_followups.main(["--ids", c["id"], "--skip-alone"], llm=llm) == 0 and not llm.replies
+    report = json.loads((tmp_path / "fake-followups-both.json").read_text(encoding="utf-8"))
+    assert (report["own"], report["reference"], report["alone"]) == (1.0, 1.0, None)
+    assert "asked alone" not in capsys.readouterr().out
+
+
+def test_topic_change_asks_each_question_after_the_one_before(tmp_path, monkeypatch, fake_llm):
+    questions = {q["id"]: q for q in run_followups.load_questions(split="dev")}
+    d1, d2 = questions["d01"], questions["d02"]
+    llm = fake_llm(d1["question"], sql_reply(d1["sql"]), d2["question"], sql_reply("SELECT -1"))
+    monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
+    assert run_followups.main(["--topic-change", "--ids", "d01", "d02"], llm=llm) == 0 and not llm.replies
+    report = json.loads((tmp_path / "fake-topic-change-both.json").read_text(encoding="utf-8"))
+    assert [(a["id"], a["after"], a["correct"]) for a in report["answers"]] == [("d01", "d02", True), ("d02", "d01", False)]

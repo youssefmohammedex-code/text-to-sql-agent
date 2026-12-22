@@ -45,7 +45,7 @@ def test_the_check_never_changes_the_sql_prompt(conn, fake_llm, reply):
 
 
 def test_a_follow_up_is_checked_with_the_questions_before_it(conn, fake_llm):
-    llm = fake_llm("YES", "SELECT 1")
+    llm = fake_llm("YES", "How many orders in 2023?", "SELECT 1")
     Agent(llm, conn, ON).ask("What about 2023?", history=[("How many orders in 2024?", "SELECT 2"), ("failed", None)])
     asked = llm.calls[0][-1]["content"]
     assert asked.endswith("Earlier questions: How many orders in 2024?\nFollow-up question: What about 2023?")

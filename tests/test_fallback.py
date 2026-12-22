@@ -41,8 +41,10 @@ def test_it_gets_its_own_retries_and_can_fail_too(conn, fake_llm):
 
 def test_the_conversation_reaches_it(conn, fake_llm):
     bigger = big(fake_llm(GOOD))
-    Agent(fake_llm(BAD, BAD, BAD), conn, AgentConfig(), fallback=bigger).ask("And 2023?", history=[("2024?", "SELECT 7")])
+    small = fake_llm("Orders in 2023?", BAD, BAD, BAD)
+    Agent(small, conn, AgentConfig(), fallback=bigger).ask("And 2023?", history=[("2024?", "SELECT 7")])
     assert any("SELECT 7" in m["content"] for m in bigger.calls[0])
+    assert "Orders in 2023?" in bigger.calls[0][-1]["content"], "it isn't rewritten a second time"
 
 
 def test_the_failure_stands_when_the_bigger_model_is_unavailable(conn, fake_llm):

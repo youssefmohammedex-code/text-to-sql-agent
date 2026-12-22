@@ -74,19 +74,22 @@ def test_value_check_retry_is_shown(app):
 FIRST_SQL = "SELECT COUNT(*) FROM orders WHERE order_date LIKE '2024%'"
 
 
-def ask_twice(app):
+def ask_twice(app, *rewritten):
     explain = next(c for c in app.checkbox if c.label == "Plain-language answer")
     explain.uncheck().run()
-    REPLIES.extend(["YES", f"```sql\n{FIRST_SQL}\n```", "YES", "```sql\nSELECT COUNT(*) FROM orders WHERE order_date LIKE '2023%'\n```"])
+    REPLIES.extend(["YES", f"```sql\n{FIRST_SQL}\n```", "YES", *rewritten,
+                    "```sql\nSELECT COUNT(*) FROM orders WHERE order_date LIKE '2023%'\n```"])
     app.chat_input[0].set_value("How many orders were placed in 2024?").run()
     app.chat_input[0].set_value("What about 2023?").run()
     assert not app.exception and not REPLIES
 
 
 def test_a_follow_up_sees_the_earlier_question_and_its_sql(app):
-    ask_twice(app)
+    full = "How many orders were placed in 2023?"
+    ask_twice(app, full)
     follow_up = SENT[-1]
-    assert follow_up[-1] == {"role": "user", "content": "What about 2023?"}
+    assert follow_up[-1] == {"role": "user", "content": f"What about 2023?\nIn other words: {full}"}
+    assert [c.value for c in app.caption if "Understood as" in c.value] == [f"Understood as: {full}"]
     assert {"role": "user", "content": "How many orders were placed in 2024?"} in follow_up
     assert any(m["role"] == "assistant" and FIRST_SQL in m["content"] for m in follow_up)
     assert app.dataframe[1].value.values.tolist() == [[411]]

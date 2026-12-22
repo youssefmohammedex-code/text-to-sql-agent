@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
+from .followup import stand_alone
 from .llm import LLM, LLMError
 from .matching import normalize
 from .shape import find_shape_problems
@@ -113,6 +114,24 @@ Result ({n} rows{shown}):
 
 Answer the question in one or two sentences using only this result."""
 
+EXAMPLES_PROMPT = "Example questions about this database, with the queries that answer them:\n\n{examples}"
+NOTE_PROMPT = """The previous question was: {question}
+It was answered by this query:
+```sql
+{sql}
+```
+
+The next question may refer to that result ("it", "they", "of them"). If it does, keep the WHERE conditions of the previous query and add to them.
+
+Next question: {follow_up}"""
+
+FOLLOWUPS = {  # ways to ask a follow-up question; the benchmark compares them (eval/run_followups.py)
+    "turns": "the worked examples, then the conversation, both as earlier questions with their SQL",
+    "apart": "the worked examples in the system prompt, so only the real conversation comes before the question",
+    "note": "apart, and the previous question and query repeated next to the follow-up",
+    "rewrite": "only the follow-up rewritten as a question of its own (sqlagent/followup.py), no conversation",
+    "both": "apart, and the rewritten question next to the follow-up",
+}
 MAX_HISTORY = 3  # earlier turns of a conversation shown with a follow-up question
 
 _CODE_BLOCK = re.compile(r"```[ \t]*(?:sqlite|sql)?[ \t]*\n?(.*?)```", re.DOTALL | re.IGNORECASE)
@@ -136,6 +155,7 @@ class AgentConfig:
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
+    followups: str = "both"       # how a question with earlier turns is asked, one of FOLLOWUPS
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 
@@ -159,6 +179,8 @@ class AgentResult:
     missing: str | None = None  # with the answer check: what the database seems to lack; don't trust the result
     check_seconds: float = 0.0  # time the answer check took
     fallback: str | None = None  # the bigger model's name, when it was asked because every query failed
+    stand_alone: str | None = None  # a follow-up rewritten as a question of its own, as the model understood it
+    rewrite_seconds: float = 0.0  # time that rewriting took
 
     @property
     def ok(self) -> bool:
@@ -166,7 +188,7 @@ class AgentResult:
 
     @property
     def seconds(self) -> float:
-        return self.check_seconds + sum(a.seconds for a in self.attempts)
+        return self.check_seconds + self.rewrite_seconds + sum(a.seconds for a in self.attempts)
 
 
 def extract_sql(reply: str) -> str | None:
@@ -223,15 +245,25 @@ class Agent:
 
     def messages_for(self, question: str, history: list[tuple[str, str]] | None = None) -> list[dict]:
         """System prompt with the schema, the worked examples, the conversation so far (each earlier question
-        with the SQL that answered it), then the question."""
+        with the SQL that answered it), then the question.
+
+        The worked examples of a follow-up go in the system prompt, unless followups="turns": there they look just
+        like the conversation, and the model mixes the two up."""
         earlier = [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql]
         # with table selection on, pick tables for the whole conversation: "what about 2023?" names none
         topic = " ".join([q for q, _ in earlier] + [question])
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(topic))}]
-        turns = self.examples_for(question) + earlier
+        examples = self.examples_for(question)
+        if earlier and examples and self.config.followups in ("apart", "note", "both"):
+            shown = "\n\n".join(f"Question: {q}\n```sql\n{sql}\n```" for q, sql in examples)
+            messages[0]["content"] += "\n\n" + EXAMPLES_PROMPT.format(examples=shown)
+            examples = []
+        turns = examples + earlier
         for earlier_question, earlier_sql in turns:
             messages.append({"role": "user", "content": earlier_question})
             messages.append({"role": "assistant", "content": f"```sql\n{earlier_sql}\n```"})
+        if earlier and self.config.followups == "note":
+            question = NOTE_PROMPT.format(question=earlier[-1][0], sql=earlier[-1][1], follow_up=question)
         messages.append({"role": "user", "content": question})
         return messages
 
@@ -245,6 +277,16 @@ class Agent:
             schema = self.schema_for(" ".join([*earlier, question]))
             missing = find_missing(self.llm, schema, question, earlier)
             check_seconds = time.perf_counter() - started
+        asked, rewritten, rewrite_seconds = question, None, 0.0
+        earlier = [q for q, sql in (history or [])[-MAX_HISTORY:] if sql]
+        if self.config.followups in ("rewrite", "both") and earlier:
+            started = time.perf_counter()
+            rewritten = stand_alone(self.llm, question, earlier)
+            rewrite_seconds = time.perf_counter() - started
+            if self.config.followups == "rewrite":
+                question, history = rewritten, None  # the question holds all it needs from the conversation
+            elif rewritten != question:
+                question = f"{question}\nIn other words: {rewritten}"
         messages = self.messages_for(question, history)
         if self.config.votes <= 1:
             result = self._ask_once(question, messages, self.llm)
@@ -253,6 +295,7 @@ class Agent:
         if not result.ok and self.fallback is not None:
             result = self._fall_back(question, history, result)
         result.missing, result.check_seconds = missing, check_seconds
+        result.question, result.stand_alone, result.rewrite_seconds = asked, rewritten, rewrite_seconds
         return result
 
     def _fall_back(self, question: str, history: list[tuple[str, str]] | None, failed: AgentResult) -> AgentResult:

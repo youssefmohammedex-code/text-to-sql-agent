@@ -279,6 +279,15 @@ All 60 questions with the same default settings, on the same laptop CPU. No sett
 - **llama3.2:3b is both slower and less accurate than qwen2.5:3b.** Its typical mistake is using the wrong column: `products.name = 'Clothing'` for a *category*, or `category_id = 1` with a comment saying Beauty. It ignored the value check's suggestions in those cases too.
 - **Some questions no model gets right.** All three miss the same 4: ties (d20, t11), averaging per order rather than per item (t17), and "first order by date" (t18). qwen2.5:7b also misses "ordered in both years" (t14). A bigger model alone doesn't fix multi-step logic, so that's where the agent's design has to improve next.
 
+**A coding model of the same size?** Tried later, on the tuning sets with the default settings: qwen2.5-coder:3b, one run, against the average of 3 runs for qwen2.5:3b.
+
+| | qwen2.5:3b | qwen2.5-coder:3b | Hard questions |
+|---|---|---|---|
+| Shop dev (45) | **76%** | 69% | 64% → 29% |
+| spider-dev (100) | 77% | **83%** | 64% → 57% |
+
+Over both sets it got 16 questions right that qwen2.5:3b gets wrong, and 13 wrong that it gets right, so there is no clear winner. It's better on Spider's easy and medium questions and worse on hard ones, mostly at the known weak spot: it averaged over order *items* instead of orders (d17) and took the largest item for the largest order (d38). The checks and examples were tuned with qwen2.5:3b, which may favor it on the shop. A switch needed a clear lead on both sets, so qwen2.5:3b stays the default, and no held-out set was used.
+
 ### Starting point for the next round: 45 dev questions, 3 runs each
 
 Before trying fixes for the hard patterns, I measured where they start, on all 45 dev questions including the new practice questions d31–d45. Each question was asked 3 times (`--repeats 3`), so a change can later be told apart from luck. Settings unchanged, qwen2.5:3b.
@@ -685,6 +694,7 @@ python -m pytest -q
 - [x] Few-shot examples for ties, first-last, ratio and per-group aggregation, checked on dev: no net gain, kept off.
 - [x] Pick the worked examples per question by embedding similarity: no net gain, kept off.
 - [x] qwen2.5:3b against qwen2.5:7b and llama3.2:3b: accuracy against seconds per question.
+- [x] qwen2.5-coder:3b, a coding model of the same size: shop dev −7, spider-dev +6, not adopted.
 - [x] Shape check: send back results that don't fit the question (dev +5, held-out test3 +2).
 - [x] Shape check: also flag an empty result for a one-answer question: fired once on Chinook, correctly, but the retry didn't fix the query.
 - [x] A second, unseen database (Chinook) to check the agent wasn't tuned to this one: 60%, the same as the shop's held-out test3.

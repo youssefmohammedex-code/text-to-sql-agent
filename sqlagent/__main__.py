@@ -12,7 +12,7 @@ import sys
 
 from .agent import Agent, AgentConfig, format_table
 from .db import connect
-from .llm import DEFAULT_MODEL, LLMError, OllamaLLM
+from .llm import DEFAULT_MODEL, FALLBACK_MODEL, LLMError, OllamaLLM, installed_models
 from .sample_db import DEFAULT_DB, build
 
 
@@ -24,11 +24,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-explain", action="store_true", help="show only the SQL and the result")
     parser.add_argument("--no-answer-check", action="store_true",
                         help="don't first ask the model whether the database holds the answer")
+    parser.add_argument("--fallback", default=FALLBACK_MODEL, metavar="MODEL",
+                        help="bigger model to ask when every query failed; skipped if it isn't installed "
+                             f"(default: {FALLBACK_MODEL})")
+    parser.add_argument("--no-fallback", action="store_true", help="never ask a bigger model")
     args = parser.parse_args(argv)
 
     if args.db == str(DEFAULT_DB) and not DEFAULT_DB.exists():
         print(f"Building the sample database at {build()}")
-    agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig(answer_check=not args.no_answer_check))
+    fallback = None
+    if not args.no_fallback and args.fallback != args.model and args.fallback in installed_models():
+        fallback = OllamaLLM(args.fallback)
+    agent = Agent(OllamaLLM(args.model), connect(args.db), AgentConfig(answer_check=not args.no_answer_check),
+                  fallback=fallback)
 
     questions = [" ".join(args.question)] if args.question else _read_questions()
     history: list[tuple[str, str]] = []  # interactive mode: earlier questions and their SQL, for follow-ups
@@ -41,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\nThe database doesn't seem to hold the answer: {result.missing}")
                 if result.ok:
                     print("The query below ran, but check that it really answers the question.")
+            if result.fallback:
+                print(f"\nEvery query from {args.model} failed, so {result.fallback} was asked.")
             print(f"\nSQL ({len(result.attempts)} attempt(s), {result.seconds:.1f} s):\n{result.sql}\n")
             if not result.ok:
                 print(f"Failed: {result.error}")

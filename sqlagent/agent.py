@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
-from .llm import LLM
+from .llm import LLM, LLMError
 from .matching import normalize
 from .shape import find_shape_problems
 from .tables import Table, read_tables, select
@@ -144,6 +144,7 @@ class Attempt:
     sql: str | None
     error: str | None
     seconds: float
+    model: str | None = None  # set when the fallback model wrote it
 
 
 @dataclass
@@ -157,6 +158,7 @@ class AgentResult:
     candidates: list[AgentResult] = field(default_factory=list)  # with voting: every query written, in order
     missing: str | None = None  # with the answer check: what the database seems to lack; don't trust the result
     check_seconds: float = 0.0  # time the answer check took
+    fallback: str | None = None  # the bigger model's name, when it was asked because every query failed
 
     @property
     def ok(self) -> bool:
@@ -191,8 +193,9 @@ def format_table(result: QueryResult, max_rows: int = 20) -> str:
 
 class Agent:
     def __init__(self, llm: LLM, conn: sqlite3.Connection, config: AgentConfig | None = None,
-                 embedder: Embedder | None = None):
+                 embedder: Embedder | None = None, fallback: LLM | None = None):
         self.llm = llm
+        self.fallback = fallback  # a bigger model, asked only when no query of `llm` ran
         self.conn = conn
         self.config = config or AgentConfig()
         self.schema = describe_schema(conn, sample_rows=self.config.sample_rows, value_hints=self.config.value_hints)
@@ -247,7 +250,22 @@ class Agent:
             result = self._ask_once(question, messages, self.llm)
         else:
             result = self._vote(question, messages)
+        if not result.ok and self.fallback is not None:
+            result = self._fall_back(question, history, result)
         result.missing, result.check_seconds = missing, check_seconds
+        return result
+
+    def _fall_back(self, question: str, history: list[tuple[str, str]] | None, failed: AgentResult) -> AgentResult:
+        """Ask the bigger model from scratch: the failed queries aren't shown, so it can't inherit their mistakes.
+        If it can't be reached (not installed, out of memory), the small model's failure stands."""
+        try:
+            result = self._ask_once(question, self.messages_for(question, history), self.fallback)
+        except LLMError:
+            return failed
+        for attempt in result.attempts:
+            attempt.model = self.fallback.name
+        result.attempts = failed.attempts + result.attempts
+        result.fallback = self.fallback.name
         return result
 
     def _vote(self, question: str, messages: list[dict]) -> AgentResult:

@@ -27,6 +27,7 @@ class ScriptedOllama:
 @pytest.fixture
 def app(monkeypatch):
     monkeypatch.setattr(llm_module, "OllamaLLM", ScriptedOllama)
+    monkeypatch.setattr(llm_module, "installed_models", lambda: ["qwen2.5:3b", "qwen2.5:7b"])
     st.cache_resource.clear()
     st.cache_data.clear()
     REPLIES.clear()
@@ -101,10 +102,10 @@ def test_follow_ups_can_be_switched_off(app):
 def test_explanation_can_be_switched_off_and_failures_are_reported(app):
     explain = next(c for c in app.checkbox if c.label == "Plain-language answer")
     explain.uncheck().run()
-    REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 3)
+    REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 6)  # 3 tries, then 3 by the fallback model
     app.chat_input[0].set_value("Q").run()
     assert not app.exception
-    assert "No answer after 3 attempt(s): no such column: nope" in app.error[0].value
+    assert "No answer after 6 attempt(s): no such column: nope" in app.error[0].value
     assert not REPLIES
 
 
@@ -130,3 +131,20 @@ def test_the_answer_check_can_be_switched_off(app):
     REPLIES.extend(["SELECT 1", "One."])
     app.chat_input[0].set_value("Q").run()
     assert not app.exception and not app.warning and not REPLIES
+
+
+def test_the_fallback_model_steps_in_and_is_named(app):
+    assert app.selectbox[1].value == "qwen2.5:7b"
+    REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 3 + ["SELECT COUNT(*) FROM customers", "There are 220."])
+    app.chat_input[0].set_value("How many customers are there?").run()
+    assert not app.exception and not REPLIES
+    assert app.dataframe[0].value.values.tolist() == [[220]]
+    assert any(m.value == "**Attempt 4** (qwen2.5:7b) accepted" for m in app.markdown)
+    assert app.caption[-1].value.startswith("qwen2.5:3b, then qwen2.5:7b · 4 attempt(s)")
+
+
+def test_the_fallback_model_can_be_switched_off(app):
+    app.selectbox[1].set_value("None").run()
+    REPLIES.extend(["YES"] + ["SELECT nope FROM customers"] * 3)
+    app.chat_input[0].set_value("Q").run()
+    assert "No answer after 3 attempt(s)" in app.error[0].value and not REPLIES

@@ -13,7 +13,7 @@ import streamlit as st
 from sqlagent import llm as llm_module
 from sqlagent.agent import Agent, AgentConfig
 from sqlagent.db import connect, describe_schema
-from sqlagent.llm import DEFAULT_MODEL, LLMError
+from sqlagent.llm import DEFAULT_MODEL, FALLBACK_MODEL, LLMError
 from sqlagent.sample_db import DEFAULT_DB, build
 
 EXAMPLES = [
@@ -23,26 +23,23 @@ EXAMPLES = [
     "Which customers from Germany have never placed an order?",
 ]
 
+NO_FALLBACK = "None"
+
 st.set_page_config(page_title="SQL Agent", page_icon=":material/database:", layout="wide")
 
 
 @st.cache_data(ttl=60, show_spinner=False)
 def available_models() -> list[str]:
     """Chat models installed in Ollama, default first. Falls back to the default if Ollama isn't reachable."""
-    try:
-        import ollama
-
-        names = [m.model for m in ollama.list().models if "embed" not in m.model]
-    except Exception:
-        names = []
-    return [DEFAULT_MODEL] + sorted(n for n in names if n != DEFAULT_MODEL)
+    return [DEFAULT_MODEL] + [n for n in llm_module.installed_models() if n != DEFAULT_MODEL]
 
 
 @st.cache_resource(show_spinner=False)
-def get_agent(model: str, settings: tuple) -> Agent:
+def get_agent(model: str, fallback: str | None, settings: tuple) -> Agent:
     if not DEFAULT_DB.exists():
         build()
-    return Agent(llm_module.OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(**dict(settings)))
+    return Agent(llm_module.OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(**dict(settings)),
+                 fallback=llm_module.OllamaLLM(fallback) if fallback else None)
 
 
 def show_entry(entry: dict) -> None:
@@ -55,7 +52,8 @@ def show_entry(entry: dict) -> None:
                 show_result(entry)
         else:
             show_result(entry)
-        st.caption(f"{entry['model']} · {len(entry['attempts'])} attempt(s) · {entry['seconds']:.1f} s")
+        models = entry["model"] + (f", then {entry['fallback']}" if entry["fallback"] else "")
+        st.caption(f"{models} · {len(entry['attempts'])} attempt(s) · {entry['seconds']:.1f} s")
 
 
 def show_result(entry: dict) -> None:
@@ -73,10 +71,8 @@ def show_result(entry: dict) -> None:
     if len(attempts) > 1:
         with st.expander(f"How it got there: {len(attempts)} attempts", expanded=True):
             for n, attempt in enumerate(attempts, start=1):
-                if attempt["error"]:
-                    st.markdown(f"**Attempt {n}** sent back: {attempt['error']}")
-                else:
-                    st.markdown(f"**Attempt {n}** accepted")
+                label = f"**Attempt {n}**" + (f" ({attempt['model']})" if attempt["model"] else "")
+                st.markdown(f"{label} sent back: {attempt['error']}" if attempt["error"] else f"{label} accepted")
                 st.code(attempt["sql"] or "-- no query", language="sql", wrap_lines=True)
 
 
@@ -84,7 +80,7 @@ def ask(agent: Agent, question: str, model: str, explain: bool, history: list[tu
     result = agent.ask(question, history=history)
     entry = {
         "question": question, "model": model, "sql": result.sql, "error": result.error,
-        "missing": result.missing,
+        "missing": result.missing, "fallback": result.fallback,
         "attempts": [asdict(a) for a in result.attempts], "seconds": result.seconds,
         "columns": result.result.columns if result.ok else [], "rows": result.result.rows if result.ok else [],
         "truncated": result.result.truncated if result.ok else False, "answer": None,
@@ -98,6 +94,9 @@ def ask(agent: Agent, question: str, model: str, explain: bool, history: list[tu
 with st.sidebar:
     st.header("Settings")
     model = st.selectbox("Model (Ollama)", available_models())
+    others = [NO_FALLBACK] + [m for m in available_models() if m != model]
+    fallback = st.selectbox("Fallback model", others, help="Asked only when every query from the model above failed.",
+                            index=others.index(FALLBACK_MODEL) if FALLBACK_MODEL in others else 0)
     st.subheader("Agent features")
     value_hints = st.checkbox("Value hints in the schema", value=True,
                               help="List the values of short text columns, such as order statuses.")
@@ -126,7 +125,7 @@ with st.sidebar:
 settings = (("value_hints", value_hints), ("sample_rows", sample_rows), ("few_shot", few_shot),
             ("max_retries", retries), ("value_check", value_check), ("shape_check", shape_check),
             ("answer_check", answer_check))
-agent = get_agent(model, settings)
+agent = get_agent(model, None if fallback == NO_FALLBACK else fallback, settings)
 
 # ---- Main area ---------------------------------------------------------------------------------------
 st.title("SQL Agent")

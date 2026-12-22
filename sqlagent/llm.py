@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Protocol
 
 DEFAULT_MODEL = "qwen2.5:3b"
+FALLBACK_MODEL = "qwen2.5:7b"  # steps in when every query of the default model failed
 
 
 class LLMError(Exception):
@@ -16,6 +17,16 @@ class LLM(Protocol):
     name: str
 
     def chat(self, messages: list[dict]) -> str: ...
+
+
+def installed_models() -> list[str]:
+    """Chat models installed in Ollama; empty if Ollama can't be reached."""
+    try:
+        import ollama
+
+        return sorted(m.model for m in ollama.list().models if "embed" not in m.model)
+    except Exception:
+        return []
 
 
 class OllamaLLM:

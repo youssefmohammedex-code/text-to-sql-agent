@@ -1,6 +1,8 @@
-"""Benchmark follow-up questions: eval/followup_questions.jsonl, 20 two-turn conversations on the shop database.
+"""Benchmark follow-up questions: eval/followup_questions.jsonl, two-turn conversations on the shop database.
 
-    python -m eval.run_followups --repeats 3
+    python -m eval.run_followups --repeats 3        # the original 20 conversations
+    python -m eval.run_followups --split dev        # those and 14 more, for tuning
+    python -m eval.run_followups --split test       # 30 held out
 
 Each follow-up ("What about 2023?") is asked three ways:
 - alone: no history, as the agent worked before follow-ups were supported (most can't be answered);
@@ -31,8 +33,12 @@ QUESTIONS = Path(__file__).parent / "followup_questions.jsonl"
 MODES = ("alone", "own", "reference")
 
 
-def load(path: Path = QUESTIONS) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+SPLITS = {"original": ("original",), "dev": ("original", "dev"), "test": ("test",)}
+
+
+def load(split: str = "original", path: Path = QUESTIONS) -> list[dict]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [c for c in (json.loads(line) for line in lines if line.strip()) if c["split"] in SPLITS[split]]
 
 
 def _right(agent: Agent, result, turn: dict) -> bool:
@@ -85,6 +91,7 @@ def summarize(records: list[dict]) -> dict:
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_followups", description=__doc__.splitlines()[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--split", choices=list(SPLITS), default="original")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--ids", nargs="+")
     parser.add_argument("--name")
@@ -94,8 +101,9 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         build()
     llm = llm or OllamaLLM(args.model)
     agent = Agent(llm, connect(DEFAULT_DB), AgentConfig())
-    conversations = [c for c in load() if not args.ids or c["id"] in args.ids]
-    name = args.name or f"{llm.name}-followups" + (f"-x{args.repeats}" if args.repeats > 1 else "")
+    conversations = [c for c in load(args.split) if not args.ids or c["id"] in args.ids]
+    name = args.name or f"{llm.name}-followups" + ("" if args.split == "original" else f"-{args.split}") + (
+        f"-x{args.repeats}" if args.repeats > 1 else "")
     name = name.replace(":", "_")
     print(f"{len(conversations)} conversations, {args.repeats} run(s) each, model {llm.name}, "
           f"settings {asdict(agent.config)}\n")
@@ -110,7 +118,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     with open(RESULTS / f"{name}.jsonl", "w", encoding="utf-8") as f:
         for record in records:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
-    report = {"name": name, "model": llm.name, "repeats": args.repeats,
+    report = {"name": name, "model": llm.name, "split": args.split, "repeats": args.repeats,
               "minutes": round((time.perf_counter() - started) / 60, 1), **summary}
     (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"\nFirst questions: {summary['first']:.0%}. Follow-ups asked alone {summary['alone']:.0%}, "

@@ -10,6 +10,8 @@ from sqlagent.db import run_query
 from sqlagent.matching import results_match
 
 CONVERSATIONS = run_followups.load()
+DEV, HELD_OUT = run_followups.load("dev"), run_followups.load("test")
+EVERY = DEV + HELD_OUT
 
 
 def sql_reply(sql):
@@ -54,13 +56,27 @@ def test_table_selection_uses_the_whole_conversation(conn, fake_llm, fake_embedd
 
 # ---- the benchmark --------------------------------------------------------------------------------------
 
-def test_twenty_conversations_with_unique_ids_and_known_kinds():
-    assert len(CONVERSATIONS) == 20
-    assert len({c["id"] for c in CONVERSATIONS}) == 20
-    assert {c["kind"] for c in CONVERSATIONS} == {"change-filter", "narrow", "refer-back", "change-measure", "reorder"}
+def test_the_splits_have_unique_ids_and_known_kinds():
+    assert (len(CONVERSATIONS), len(DEV), len(HELD_OUT)) == (20, 34, 30)
+    assert len({c["id"] for c in EVERY}) == 64
+    assert {c["kind"] for c in CONVERSATIONS} == {c["kind"] for c in HELD_OUT} == {"change-filter", "narrow", "refer-back", "change-measure", "reorder"}
 
 
-@pytest.mark.parametrize("conv", CONVERSATIONS, ids=[c["id"] for c in CONVERSATIONS])
+def test_the_held_out_conversations_repeat_no_question():
+    def opening(c):
+        return c["first"]["question"].lower()
+
+    assert not {opening(c) for c in DEV} & {opening(c) for c in HELD_OUT}
+
+
+@pytest.mark.parametrize("conv", [c for c in EVERY if "context_forgotten" in c["followup"]], ids=lambda c: c["id"])
+def test_forgetting_what_it_refers_to_gives_a_wrong_answer(conn, conv):
+    """'How many of them...' answered as if there were no 'of them' must not pass."""
+    follow = conv["followup"]
+    assert not results_match(run_query(conn, follow["sql"]), run_query(conn, follow["context_forgotten"]))
+
+
+@pytest.mark.parametrize("conv", EVERY, ids=[c["id"] for c in EVERY])
 def test_every_follow_up_has_its_own_answer(conn, conv):
     """Both reference queries run and return rows, and the follow-up's answer differs from the first's, so
     repeating the first query can't pass as a right follow-up (for "sort them", by its order)."""

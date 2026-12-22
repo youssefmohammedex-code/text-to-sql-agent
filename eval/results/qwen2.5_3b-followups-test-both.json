@@ -1,0 +1,40 @@
+{
+  "name": "qwen2.5_3b-followups-test-both",
+  "model": "qwen2.5:3b",
+  "split": "test",
+  "handling": "both",
+  "repeats": 1,
+  "minutes": 25.8,
+  "conversations": 30,
+  "first": 0.9,
+  "alone": null,
+  "own": 0.7,
+  "reference": 0.8,
+  "by_kind": {
+    "change-filter": {
+      "alone": null,
+      "own": 0.75,
+      "reference": 0.75
+    },
+    "change-measure": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 1.0
+    },
+    "narrow": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 1.0
+    },
+    "refer-back": {
+      "alone": null,
+      "own": 0.3,
+      "reference": 0.5
+    },
+    "reorder": {
+      "alone": null,
+      "own": 0.667,
+      "reference": 1.0
+    }
+  }
+}

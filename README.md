@@ -19,7 +19,7 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | Chinook: a different database, never tuned on | 30 | 13 | **60%** | [details](#a-second-database-the-agent-was-never-tuned-on-chinook-60) |
 | Spider dev sample: public benchmark, 10 databases | 100 | 14 | 77% | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
 | Spider test sample: 10 other databases, held out | 100 | 26 | **64%** | [details](#spider-a-public-benchmark-64-on-held-out-databases) |
-| Follow-up questions ("what about 2023?"), after the agent's own first answer | 20 | | **70%** | [details](#follow-up-questions-70-against-5-without-the-conversation) |
+| Follow-up questions, held out, mostly "how many of them...?" and "does it...?", after the agent's own first answer | 30 | | **70%** | [details](#of-them-and-it-80-instead-of-67-on-held-out-follow-ups) |
 
 Asked something the database can't answer ("Which brand has the most products?"), the agent warned on **24 of 24** held-out shop questions and 10 of 12 on Chinook, where it otherwise makes up a result for most of them. It also wrongly doubted 2 of 90 normal shop questions and 14 of 100 on Spider ([details](#questions-the-database-cant-answer-24-of-24-caught-on-the-shop)).
 
@@ -62,7 +62,7 @@ It groups by *name*, so different customers called "Sara Santos" are counted as 
 4. **Self-correction.** When a query fails, the SQLite error goes back to the model and it tries again (2 retries by default). Optionally it also retries when a query returns no rows.
 5. **Value check.** A misspelled value doesn't cause an error: `name = 'Cosmetics'` runs fine and matches nothing. So the agent parses each query that ran with [sqlglot](https://github.com/tobymao/sqlglot), resolves table aliases, and checks every text value compared with a column (`=`, `<>`, `LIKE`, `IN`) against the database. A value that matches no row goes back to the model with the column's real values, or the closest ones for big columns. If the model repeats the same query, it's accepted, because sometimes "no match" is the right answer.
 6. **Shape check.** A query can run and return the wrong *kind* of result: every city, sorted, for "which city has the most customers", or one count per order for "how many orders...". [sqlagent/shape.py](sqlagent/shape.py) reads two things from the question's wording: "how many / what percentage / what is the average" (not "each") wants one row, and "which ... the most / the fewest" wants only the rows that tie for first place. A result that doesn't fit goes back to the model with the reason; a repeated query is accepted.
-7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them.
+7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them. If the wording refers back like that, the model first rewrites the question as one that stands on its own ([sqlagent/followup.py](sqlagent/followup.py)), and gets both.
 8. **Answer check.** Asked for SQL, a model writes SQL, even when the data isn't there: "Which product weighs the most?" returns the product with the most stock. So in the web app and the command line, the model is first asked whether the tables hold the answer at all ([sqlagent/answerable.py](sqlagent/answerable.py)). If it says no, the agent shows what is missing. The app folds the query and its result away, the command line prints them with a warning, and neither writes a plain-language answer. `--no-answer-check` turns it off.
 9. **Fallback.** If every query failed, a bigger model (qwen2.5:7b, when it's installed) gets the question from scratch, and its answer is shown with a warning. `--no-fallback` turns it off.
 
@@ -146,7 +146,9 @@ python -m eval.run_eval --split spider-dev --repeats 3 --no-few-shot            
 python -m eval.run_eval --split spider-test --repeats 3 --no-few-shot --select-tables 5   # held-out half, 5 tables shown
 python -m eval.table_recall                                   # does table selection keep the tables each answer needs?
 python -m eval.run_eval --votes 5                             # majority vote of up to 5 queries per question
-python -m eval.run_followups --repeats 3                      # 20 two-turn conversations: follow-up questions
+python -m eval.run_followups --repeats 3 --handling turns     # the first 20 follow-up conversations, as first measured
+python -m eval.run_followups --split test --skip-alone        # 30 held-out follow-ups (already used)
+python -m eval.run_followups --topic-change                   # ordinary questions asked after an unrelated one
 python -m eval.run_unanswerable                               # questions with no answer in the data, and wrong warnings
 python -m eval.run_fallback                                   # the 7B on the questions where every 3B query failed
 python -m eval.errors                                         # every held-out miss, by cause
@@ -498,7 +500,7 @@ Each run also records what the first query alone would have scored (the agent wi
 
 ### Follow-up questions: 70%, against 5% without the conversation
 
-In a conversation people don't repeat themselves: after "How many orders were placed in 2024?" they ask "What about 2023?". The agent now takes the earlier turns, each question with the SQL that answered it, and puts them in the prompt before the new question.
+In a conversation people don't repeat themselves: after "How many orders were placed in 2024?" they ask "What about 2023?". The agent now takes the earlier turns, each question with the SQL that answered it, and puts them in the prompt before the new question. (This section is the first version, `--handling turns`; the next one improves on it.)
 
 [eval/followup_questions.jsonl](eval/followup_questions.jsonl) has 20 two-turn conversations on the shop database, written and committed ([`96bb3bd`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/96bb3bd)) before any of the follow-up code. They cover five kinds of follow-up:
 
@@ -533,6 +535,48 @@ The first questions themselves were right 95% of the time. Every question gave t
   - Referring back works half the time at best: "How many times has it been ordered?" after the product with the most stock grouped all products by name instead.
 - **The worked examples leak into the conversation.** In f12, "What is their average rating?" after the Toys products, the model filtered on customers from Canada in every run. Canada comes from one of the three worked examples, which reach the model the same way the conversation does: as earlier questions with their SQL. The model can't tell them apart.
 - **A wrong first answer costs 10 points** (80% → 70%), and one follow-up is ambiguous: "What was the total revenue?" (f16) was answered both with and without cancelled and returned orders, so it's right or wrong depending on the run.
+
+### "Of them" and "it": 80% instead of 67% on held-out follow-ups
+
+The weak spots above got their own round. First I wrote 44 more conversations and committed them ([`e8d965f`](https://github.com/youssefmohammedex-code/text-to-sql-agent/commit/e8d965f)) before any fix: 14 for tuning, which with the first 20 makes 34, and 30 held out. 20 of the held-out ones are "of them" (narrow) or "it" (refer-back) questions. For those, a test checks that a query that ignores the earlier question gets a wrong answer.
+
+Five ways to ask a follow-up, on the 34 tuning conversations, after the agent's own first answer:
+
+| | All (34) | "of them" (12) | "it" (11) |
+|---|---|---|---|
+| As before: worked examples, then the conversation, as earlier questions | 22 | 7 | 5 |
+| Worked examples moved to the system prompt, so only the real conversation comes before the question | 26 | 10 | 6 |
+| The same, with the previous question and query repeated and a rule to keep its filters | 26 | 12 | 5 |
+| Only the follow-up rewritten as a full question, without the conversation | 28 | 10 | 7 |
+| **Rewritten question and real conversation, examples in the system prompt** | **29** | **12** | **7** |
+
+In the last two, the model first turns "How many of them are from Brazil?" into "How many customers who signed up in 2023 are from Brazil?" ([sqlagent/followup.py](sqlagent/followup.py)), in a call of its own with examples from a small library database. When the rewrite loses a condition, the original question and the earlier SQL are still there to correct it.
+
+**The version that won here did real harm elsewhere.** People also change the topic in the middle of a conversation. I asked each of the 45 dev questions right after an unrelated one (`--topic-change`):
+
+| | Right after an unrelated question |
+|---|---|
+| As before | 76% |
+| Rewriting every question | **51%** |
+
+The model worked the old question into the new one, or repeated the old one: "How many customers live in the US?" became the previous question about cancelled orders. So a wording rule now decides: a question is rewritten only if it has words such as "of them", "it", "that city" or "what about". Every other question is asked exactly as before, which brings back the 76%. The rule flags none of the 225 shop, Chinook and unanswerable questions and 2 of the 200 from Spider. It misses 2 of the 34 tuning follow-ups, which were right without a rewrite.
+
+The held-out conversations, run once per version, with the code committed first:
+
+| Held out (30) | Before | Now |
+|---|---|---|
+| **After the reference first answer** | 67% | **80%** |
+| **After the agent's own first answer** | 63% | **70%** |
+| "of them" (10), own first answer | 80% | **100%** |
+| "it" (10), own first answer | 20% | 30% |
+| The other 10, own first answer | 90% | 80% |
+
+- **"Of them" is fixed:** 10 of 10 after either first answer.
+- **"It" is still weak.** The rewriting usually works; the full question is what's too hard for the model. "How many reviews does the most expensive product in the Books category have?" is the right question, and the query for it is wrong.
+- **After its own first answer, the gain is small, and part of it is luck.** It went from 19 to 21 right: 4 follow-ups gained, 2 lost. One of the 4 (h12) was gained because the agent got the *first* question right this time, which this change doesn't touch. The reference row doesn't have that problem: 7 gained, 3 lost.
+- **What it broke:** "And the year after?" was rewritten as both questions in one, and the query returned both years.
+- **Cost:** a follow-up takes 17 s instead of 7 s (median), because of the extra call and because Ollama has to read both prompts again each time.
+- The app and the command line show the rewritten question ("Understood as: ..."), so a misreading is visible.
 
 ### Questions the database can't answer: 24 of 24 caught on the shop
 
@@ -629,7 +673,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-499 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), and that the sample database is the same on every build.
+615 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the rewriting, the wording rule, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), and that the sample database is the same on every build.
 
 ## Roadmap
 
@@ -652,6 +696,7 @@ python -m pytest -q
 - [x] Table selection: show only the tables a question needs. 100% recall on Spider, 93% on Chinook, but no accuracy gain (Chinook 60% → 49%), kept off.
 - [x] Majority vote: write several queries and keep the answer most of them agree on. No gain (shop dev −3, spider-dev +1), kept off.
 - [x] Follow-up questions in the app and the command line: 70% on 20 two-turn conversations, against 5% without the conversation.
+- [x] Follow-ups with "of them" and "it": rewrite the question first, 67% → 80% on 30 held-out conversations after a correct first answer (63% → 70% after the agent's own).
 - [x] A Docker image with the web app and the command line, built and tested on every push.
 - [x] Say so when the database doesn't hold the answer: a warning on 24 of 24 held-out shop questions, 2 of 90 normal ones wrongly doubted (14 of 100 on Spider).
 - [x] Fall back to the 7B model when every query from the 3B failed: 14 of 53 held-out failures fixed, 30 turned into wrong answers, so it shows a warning.
@@ -671,6 +716,7 @@ sqlagent/
   chinook.py     downloads the Chinook database (fixed release, checksum checked)
   spider.py      downloads Spider (pinned revisions, checksums) and builds the 200-question sample
   tables.py      table selection: score each table against the question, keep the top K and bridges
+  followup.py    follow-up questions: spot them and rewrite them as full questions
   answerable.py  answer check: does the database hold what the question asks for
   __main__.py    command line
 eval/
@@ -678,7 +724,7 @@ eval/
   chinook_questions.jsonl  30 questions on Chinook
   spider_questions.jsonl   200 Spider questions, split by database
   table_recall.py          does table selection keep the tables each answer needs (no model)
-  followup_questions.jsonl 20 two-turn conversations
+  followup_questions.jsonl 64 two-turn conversations: 34 for tuning, 30 held out
   run_followups.py         asks each follow-up alone, after the agent's own answer and after the reference
   unanswerable_questions.jsonl  60 questions the databases can't answer
   run_unanswerable.py      does the agent warn about those, and only those

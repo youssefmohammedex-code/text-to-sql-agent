@@ -2,7 +2,7 @@
 
 A small model asked to write SQL for "of them" or "it" often forgets what they refer to. Rewriting the question is
 an easier task than writing the query, so it's done first, in a call of its own. Only for questions whose wording
-points back at the conversation: rewriting the others does more harm than good (see README).
+points back at the conversation: rewriting the others does more harm than good (see docs/experiments.md).
 
 The worked examples use a small library, as in sqlagent/answerable.py, so they fit any database and can't put
 one of its real values into the question.

@@ -4,7 +4,7 @@ Every question that wasn't right in all runs of a held-out set is labeled by han
 after reading the SQL the model wrote (eval/results/<run>.jsonl). A test checks that every such
 question has a label, so the table can't silently go stale.
 
-    python -m eval.errors       # Markdown table for the README
+    python -m eval.errors       # Markdown table for docs/experiments.md
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Print a Markdown table of every saved run, for the README.
+"""Print a Markdown table of every saved run, for docs/experiments.md.
 
     python -m eval.summarize
 """

@@ -3,7 +3,7 @@
 A model asked to write SQL writes SQL, whatever the question: "Which product weighs the most?" gets the product
 with the most stock. So the model is first asked one thing only: can this be answered from these tables? If not,
 the agent reports what is missing. The SQL is still written, with the same prompt as always, because the check
-also doubts some questions that do have an answer (see README): the app and the command line show the warning
+also doubts some questions that do have an answer (see docs/experiments.md): the app and the command line show the warning
 first and the result only on request.
 
 The worked examples bring their own small schema (a library), so they fit any database. Without examples,

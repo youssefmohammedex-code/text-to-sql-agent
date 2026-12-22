@@ -56,7 +56,7 @@ FEW_SHOT = [
     ),
 ]
 
-# Worked examples for the patterns the 3B model gets wrong on dev (see README, "Starting point for the
+# Worked examples for the patterns the 3B model gets wrong on dev (see docs/experiments.md, "Starting point for the
 # next round"): ties and "Nth highest", first/latest by date, percentages, and aggregating per group first.
 # Each teaches the pattern on a subject no benchmark question asks about. AgentConfig.pattern_examples.
 PATTERN_SHOT = [

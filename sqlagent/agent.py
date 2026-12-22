@@ -98,6 +98,11 @@ VALUE_RETRY_PROMPT = (
     "If the question means one of the existing values, write a corrected query that uses it. "
     "If matching nothing is the right answer, repeat the same query."
 )
+ELSEWHERE_RETRY_PROMPT = (  # when another column holds the value
+    "That query ran, but some of its text values match nothing in the database:\n{problems}\n\n"
+    "If the question means the value in that other column, write a corrected query that filters on that column "
+    "(join its table if needed). If the query already looks in the column the question asks about, repeat the same query."
+)
 SHAPE_RETRY_PROMPT = (
     "That query ran, but its result doesn't fit the question:\n{problems}\n\n"
     "Write a corrected query. If the result is right as it is, repeat the same query."
@@ -148,6 +153,7 @@ class AgentConfig:
     max_retries: int = 2          # how many times to feed an error back to the model
     retry_on_empty: bool = False  # also ask again when the query returns no rows
     value_check: bool = True      # ask again when a text value in the query matches nothing in its column
+    value_elsewhere: bool = True  # with the value check: name the other columns that hold the value
     pattern_examples: bool = False  # also show PATTERN_SHOT (ties, first/latest, percentages, per group)
     shape_check: bool = True      # ask again when the result's shape doesn't fit the question (sqlagent/shape.py)
     rank_values: bool = False    # order the value check's suggestions by meaning (needs an embedding model)
@@ -363,10 +369,11 @@ class Agent:
             can_question = sql not in questioned and attempt < self.config.max_retries
             if error:
                 follow_up = RETRY_PROMPT.format(error=error)
-            elif self.config.value_check and can_question and (problems := self._value_problems(sql)):
+            elif self.config.value_check and can_question and (problems := self._value_problems(sql, question)):
                 questioned.add(sql)
                 error = "Value check: " + " ".join(p.describe() for p in problems)
-                follow_up = VALUE_RETRY_PROMPT.format(problems="\n".join(f"- {p.describe()}" for p in problems))
+                prompt = ELSEWHERE_RETRY_PROMPT if any(p.elsewhere for p in problems) else VALUE_RETRY_PROMPT
+                follow_up = prompt.format(problems="\n".join(f"- {p.describe()}" for p in problems))
             elif self.config.shape_check and can_question and (shape := find_shape_problems(question, result)):
                 questioned.add(sql)
                 error = "Shape check: " + " ".join(shape)
@@ -381,11 +388,14 @@ class Agent:
             messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": follow_up}]
         return AgentResult(question, sql, None, error, attempts)
 
-    def _value_problems(self, sql: str) -> list[ValueProblem]:
+    def _value_problems(self, sql: str, question: str) -> list[ValueProblem]:
         if self._columns is None:
-            self._columns = text_columns(self.conn)
+            shown = self.config.only_tables
+            self._columns = {t: columns for t, columns in text_columns(self.conn).items()
+                             if shown is None or t.lower() in {s.lower() for s in shown}}
         ranker = (lambda literal, values: rank(self.embedder, literal, values)) if self.config.rank_values else None
-        return find_value_problems(self.conn, sql, self._columns, rank=ranker)
+        return find_value_problems(self.conn, sql, self._columns, rank=ranker,
+                                   elsewhere=self.config.value_elsewhere, question=question)
 
     def explain(self, result: AgentResult, max_rows: int = 20) -> str:
         """A short plain-language answer from the query result (used by the CLI, not the benchmark)."""

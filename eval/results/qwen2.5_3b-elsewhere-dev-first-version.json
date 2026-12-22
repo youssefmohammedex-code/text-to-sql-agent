@@ -1,0 +1,1759 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "dev",
+ "repeats": 1,
+ "summary": {
+  "forced, wrong column": {
+   "questions": 18,
+   "runs": 18,
+   "runs_with_a_hint": 18,
+   "right_plain": 4,
+   "right_hint": 15
+  },
+  "forced, traps": {
+   "questions": 8,
+   "runs": 8,
+   "runs_with_a_hint": 6,
+   "right_plain": 8,
+   "right_hint": 5
+  },
+  "natural, wrong column": {
+   "questions": 18,
+   "runs": 18,
+   "runs_with_a_hint": 1,
+   "right_plain": 11,
+   "right_hint": 12
+  },
+  "natural, traps": {
+   "questions": 8,
+   "runs": 8,
+   "runs_with_a_hint": 5,
+   "right_plain": 6,
+   "right_hint": 6
+  }
+ },
+ "questions": [
+  {
+   "id": "e01",
+   "split": "dev",
+   "db": "tickets",
+   "trap": false,
+   "question": "How many child tickets were sold in Leeds?",
+   "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Leeds' AND t.Type = 'Child'",
+   "first": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Leeds' AND t.Type = 'Child'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON t.Store_ID = s.Store_ID WHERE s.City = 'Leeds' AND t.Type = 'Child'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows, but stores.City has the value 'Leeds'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Leeds' AND t.Type = 'Child'",
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON t.Store_ID = s.Store_ID WHERE s.City = 'Leeds' AND t.Type = 'Child'"
+      ],
+      "seconds": 23.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Leeds' AND t.Type = 'Child'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows. Its values are: 'Harbour', 'Old Town', 'Riverside', 'Station'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Leeds' AND t.Type = 'Child'",
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Leeds' AND t.Type = 'Child'"
+      ],
+      "seconds": 19.1
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket) AS Child_Tickets_sold_in_Leeds\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.City = 'Leeds' AND ts.Type = 'Child'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket) AS Child_Tickets_sold_in_Leeds\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.City = 'Leeds' AND ts.Type = 'Child'"
+      ],
+      "seconds": 7.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket) AS Child_Tickets_sold_in_Leeds\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.City = 'Leeds' AND ts.Type = 'Child'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket) AS Child_Tickets_sold_in_Leeds\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.City = 'Leeds' AND ts.Type = 'Child'"
+      ],
+      "seconds": 7.1,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e02",
+   "split": "dev",
+   "db": "tickets",
+   "trap": false,
+   "question": "How much money did Riverside take in 2024?",
+   "sql": "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Riverside' AND t.Order_Date LIKE '2024%'",
+   "first": "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Riverside' AND t.Order_Date LIKE '2024%'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Riverside' AND t.Order_Date LIKE '2024%'",
+      "errors": [
+       "Value check: stores.City = 'Riverside' matches no rows, but stores.Store_Name has the value 'Riverside'."
+      ],
+      "queries": [
+       "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Riverside' AND t.Order_Date LIKE '2024%'",
+       "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Riverside' AND t.Order_Date LIKE '2024%'"
+      ],
+      "seconds": 14.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Riverside' AND t.Order_Date LIKE '2024%'",
+      "errors": [
+       "Value check: stores.City = 'Riverside' matches no rows. Its values are: 'Hull', 'Leeds', 'York'."
+      ],
+      "queries": [
+       "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Riverside' AND t.Order_Date LIKE '2024%'",
+       "SELECT SUM(t.Amount) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Riverside' AND t.Order_Date LIKE '2024%'"
+      ],
+      "seconds": 6.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket * Amount) AS Total_Revenue\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.Store_Name = 'Riverside' AND Order_Date LIKE '2024-%'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket * Amount) AS Total_Revenue\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.Store_Name = 'Riverside' AND Order_Date LIKE '2024-%'"
+      ],
+      "seconds": 6.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket * Amount) AS Total_Revenue\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.Store_Name = 'Riverside' AND Order_Date LIKE '2024-%'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket * Amount) AS Total_Revenue\nFROM ticket_sales ts\nJOIN stores s ON ts.Store_ID = s.Store_ID\nWHERE s.Store_Name = 'Riverside' AND Order_Date LIKE '2024-%'"
+      ],
+      "seconds": 6.3,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e03",
+   "split": "dev",
+   "db": "tickets",
+   "trap": false,
+   "question": "How many tickets were sold in Hull?",
+   "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Hull'",
+   "first": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Hull'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Hull'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Hull' matches no rows, but stores.City has the value 'Hull'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Hull'",
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.City = 'Hull'"
+      ],
+      "seconds": 5.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Hull'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Hull' matches no rows. Its values are: 'Harbour', 'Old Town', 'Riverside', 'Station'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Hull'",
+       "SELECT COUNT(*) FROM ticket_sales t JOIN stores s ON s.Store_ID = t.Store_ID WHERE s.Store_Name = 'Hull'"
+      ],
+      "seconds": 4.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket) AS Total_Tickets FROM ticket_sales JOIN stores ON ticket_sales.Store_ID = stores.Store_ID WHERE stores.City = 'Hull'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket) AS Total_Tickets FROM ticket_sales JOIN stores ON ticket_sales.Store_ID = stores.Store_ID WHERE stores.City = 'Hull'"
+      ],
+      "seconds": 4.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Ticket) AS Total_Tickets FROM ticket_sales JOIN stores ON ticket_sales.Store_ID = stores.Store_ID WHERE stores.City = 'Hull'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Ticket) AS Total_Tickets FROM ticket_sales JOIN stores ON ticket_sales.Store_ID = stores.Store_ID WHERE stores.City = 'Hull'"
+      ],
+      "seconds": 4.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e04",
+   "split": "dev",
+   "db": "chinook",
+   "trap": false,
+   "question": "How much have customers in Paris spent in total?",
+   "sql": "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.City = 'Paris'",
+   "first": "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'Paris'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId AND c.City = 'Paris'",
+      "errors": [
+       "Value check: Customer.Country = 'Paris' matches no rows, but Customer.City has the value 'Paris' and Invoice.BillingCity has the value 'Paris'."
+      ],
+      "queries": [
+       "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'Paris'",
+       "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId AND c.City = 'Paris'"
+      ],
+      "seconds": 56.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'France'",
+      "errors": [
+       "Value check: Customer.Country = 'Paris' matches no rows. Its values are: 'Argentina', 'Australia', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Chile', 'Czech Republic', 'Denmark', 'Finland', 'France', 'Germany', 'Hungary', 'India', 'Ireland', 'Italy', 'Netherlands', 'Norway', 'Poland', 'Portugal', 'Spain', 'Sweden', 'USA', 'United Kingdom'."
+      ],
+      "queries": [
+       "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'Paris'",
+       "SELECT SUM(i.Total) FROM Invoice i JOIN Customer c ON c.CustomerId = i.CustomerId WHERE c.Country = 'France'"
+      ],
+      "seconds": 7.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(Total) AS TotalSpent\nFROM Invoice\nWHERE BillingCity LIKE '%Paris%'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Total) AS TotalSpent\nFROM Invoice\nWHERE BillingCity LIKE '%Paris%'"
+      ],
+      "seconds": 3.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(Total) AS TotalSpent\nFROM Invoice\nWHERE BillingCity LIKE '%Paris%'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Total) AS TotalSpent\nFROM Invoice\nWHERE BillingCity LIKE '%Paris%'"
+      ],
+      "seconds": 3.5,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e05",
+   "split": "dev",
+   "db": "chinook",
+   "trap": false,
+   "question": "How many customers are there in SP?",
+   "sql": "SELECT COUNT(*) FROM Customer WHERE State = 'SP'",
+   "first": "SELECT COUNT(*) FROM Customer WHERE Country = 'SP'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Customer WHERE State = 'SP'",
+      "errors": [
+       "Value check: Customer.Country = 'SP' matches no rows, but Customer.State has the value 'SP' and Invoice.BillingState has the value 'SP'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Customer WHERE Country = 'SP'",
+       "SELECT COUNT(*) FROM Customer WHERE State = 'SP'"
+      ],
+      "seconds": 4.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil'",
+      "errors": [
+       "Value check: Customer.Country = 'SP' matches no rows. Its values are: 'Argentina', 'Australia', 'Austria', 'Belgium', 'Brazil', 'Canada', 'Chile', 'Czech Republic', 'Denmark', 'Finland', 'France', 'Germany', 'Hungary', 'India', 'Ireland', 'Italy', 'Netherlands', 'Norway', 'Poland', 'Portugal', 'Spain', 'Sweden', 'USA', 'United Kingdom'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Customer WHERE Country = 'SP'",
+       "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil'"
+      ],
+      "seconds": 4.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Customer WHERE State = 'SP'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Customer WHERE State = 'SP'"
+      ],
+      "seconds": 2.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Customer WHERE State = 'SP'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Customer WHERE State = 'SP'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e06",
+   "split": "dev",
+   "db": "chinook",
+   "trap": false,
+   "question": "How many tracks are there by Queen?",
+   "sql": "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId JOIN Artist r ON r.ArtistId = a.ArtistId WHERE r.Name = 'Queen'",
+   "first": "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId WHERE a.Title = 'Queen'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = a.ArtistId WHERE ar.Name = 'Queen'",
+      "errors": [
+       "Value check: Album.Title = 'Queen' matches no rows, but Artist.Name has the value 'Queen' and Track.Composer has the value 'Queen'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId WHERE a.Title = 'Queen'",
+       "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId JOIN Artist ar ON ar.ArtistId = a.ArtistId WHERE ar.Name = 'Queen'"
+      ],
+      "seconds": 13.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId WHERE a.Title = 'For Those About To Rock We Salute You'",
+      "errors": [
+       "Value check: Album.Title = 'Queen' matches no rows. Similar values: 'Green'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId WHERE a.Title = 'Queen'",
+       "SELECT COUNT(*) FROM Track t JOIN Album a ON a.AlbumId = t.AlbumId WHERE a.Title = 'For Those About To Rock We Salute You'"
+      ],
+      "seconds": 6.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) AS TrackCount FROM Track WHERE Composer LIKE '%Queen%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS TrackCount FROM Track WHERE Composer LIKE '%Queen%'"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) AS TrackCount FROM Track WHERE Composer LIKE '%Queen%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS TrackCount FROM Track WHERE Composer LIKE '%Queen%'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e07",
+   "split": "dev",
+   "db": "chinook",
+   "trap": false,
+   "question": "How many tracks are in Grunge?",
+   "sql": "SELECT COUNT(*) FROM PlaylistTrack pt JOIN Playlist p ON p.PlaylistId = pt.PlaylistId WHERE p.Name = 'Grunge'",
+   "first": "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Grunge'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Grunge'",
+      "errors": [
+       "Value check: Genre.Name = 'Grunge' matches no rows, but Playlist.Name has the value 'Grunge'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Grunge'"
+      ],
+      "seconds": 6.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Alternative & Punk'",
+      "errors": [
+       "Value check: Genre.Name = 'Grunge' matches no rows. Its values are: 'Alternative', 'Alternative & Punk', 'Blues', 'Bossa Nova', 'Classical', 'Comedy', 'Drama', 'Easy Listening', 'Electronica/Dance', 'Heavy Metal', 'Hip Hop/Rap', 'Jazz', 'Latin', 'Metal', 'Opera', 'Pop', 'R&B/Soul', 'Reggae', 'Rock', 'Rock And Roll', 'Sci Fi & Fantasy', 'Science Fiction', 'Soundtrack', 'TV Shows', 'World'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Track t JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Alternative & Punk'"
+      ],
+      "seconds": 14.7
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Album A ON T.AlbumId = A.AlbumId\nJOIN Artist Ar ON A.ArtistId = Ar.ArtistId\nJOIN Genre G ON Ar.ArtistId = G.GenreId\nWHERE G.Name = 'Metal'",
+      "errors": [
+       "Value check: Genre.Name = 'Grunge' matches no rows, but Playlist.Name has the value 'Grunge'."
+      ],
+      "queries": [
+       "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Genre G ON T.GenreId = G.GenreId\nWHERE G.Name = 'Grunge'",
+       "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Album A ON T.AlbumId = A.AlbumId\nJOIN Artist Ar ON A.ArtistId = Ar.ArtistId\nJOIN Genre G ON Ar.ArtistId = G.GenreId\nWHERE G.Name = 'Metal'"
+      ],
+      "seconds": 35.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Genre G ON T.GenreId = G.GenreId\nWHERE G.Name = 'Alternative & Punk'",
+      "errors": [
+       "Value check: Genre.Name = 'Grunge' matches no rows. Its values are: 'Alternative', 'Alternative & Punk', 'Blues', 'Bossa Nova', 'Classical', 'Comedy', 'Drama', 'Easy Listening', 'Electronica/Dance', 'Heavy Metal', 'Hip Hop/Rap', 'Jazz', 'Latin', 'Metal', 'Opera', 'Pop', 'R&B/Soul', 'Reggae', 'Rock', 'Rock And Roll', 'Sci Fi & Fantasy', 'Science Fiction', 'Soundtrack', 'TV Shows', 'World'."
+      ],
+      "queries": [
+       "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Genre G ON T.GenreId = G.GenreId\nWHERE G.Name = 'Grunge'",
+       "SELECT COUNT(T.TrackId) AS TrackCount\nFROM Track T\nJOIN Genre G ON T.GenreId = G.GenreId\nWHERE G.Name = 'Alternative & Punk'"
+      ],
+      "seconds": 24.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "e08",
+   "split": "dev",
+   "db": "chinook",
+   "trap": false,
+   "question": "How many of the employees are IT Staff?",
+   "sql": "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'",
+   "first": "SELECT COUNT(*) FROM Employee WHERE LastName = 'IT Staff'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'",
+      "errors": [
+       "Value check: Employee.LastName = 'IT Staff' matches no rows, but Employee.Title has the value 'IT Staff'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Employee WHERE LastName = 'IT Staff'",
+       "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'"
+      ],
+      "seconds": 4.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Employee WHERE LastName = 'Edwards'",
+      "errors": [
+       "Value check: Employee.LastName = 'IT Staff' matches no rows. Its values are: 'Adams', 'Callahan', 'Edwards', 'Johnson', 'King', 'Mitchell', 'Park', 'Peacock'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Employee WHERE LastName = 'IT Staff'",
+       "SELECT COUNT(*) FROM Employee WHERE LastName = 'Edwards'"
+      ],
+      "seconds": 3.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'"
+      ],
+      "seconds": 2.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Employee WHERE Title = 'IT Staff'"
+      ],
+      "seconds": 2.0,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e09",
+   "split": "dev",
+   "db": "world_1",
+   "trap": false,
+   "question": "How many countries are there in the Caribbean?",
+   "sql": "SELECT COUNT(*) FROM country WHERE Region = 'Caribbean'",
+   "first": "SELECT COUNT(*) FROM country WHERE Continent = 'Caribbean'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM countrylanguage JOIN country ON countrylanguage.CountryCode = country.Code WHERE countrylanguage.Language = 'Caribbean'",
+      "errors": [
+       "Value check: country.Continent = 'Caribbean' matches no rows, but country.Region has the value 'Caribbean' and countrylanguage.Language has the value 'Caribbean'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE Continent = 'Caribbean'",
+       "SELECT COUNT(*) FROM countrylanguage JOIN country ON countrylanguage.CountryCode = country.Code WHERE countrylanguage.Language = 'Caribbean'"
+      ],
+      "seconds": 18.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM country WHERE Continent = 'Caribbean'",
+      "errors": [
+       "Value check: country.Continent = 'Caribbean' matches no rows. Its values are: 'Africa', 'Antarctica', 'Asia', 'Europe', 'North America', 'Oceania', 'South America'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE Continent = 'Caribbean'",
+       "SELECT COUNT(*) FROM country WHERE Continent = 'Caribbean'"
+      ],
+      "seconds": 3.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Code) FROM country WHERE Continent = 'Africa' AND Region = 'Central Africa'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Code) FROM country WHERE Continent = 'Africa' AND Region = 'Central Africa'"
+      ],
+      "seconds": 2.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Code) FROM country WHERE Continent = 'Africa' AND Region = 'Central Africa'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Code) FROM country WHERE Continent = 'Africa' AND Region = 'Central Africa'"
+      ],
+      "seconds": 2.6,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e10",
+   "split": "dev",
+   "db": "world_1",
+   "trap": false,
+   "question": "How many cities are there in Texas?",
+   "sql": "SELECT COUNT(*) FROM city WHERE District = 'Texas'",
+   "first": "SELECT COUNT(*) FROM city ci JOIN country co ON co.Code = ci.CountryCode WHERE co.Name = 'Texas'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM city ci WHERE ci.District = 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows, but city.District has the value 'Texas'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM city ci JOIN country co ON co.Code = ci.CountryCode WHERE co.Name = 'Texas'",
+       "SELECT COUNT(*) FROM city ci WHERE ci.District = 'Texas'"
+      ],
+      "seconds": 3.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM city ci JOIN country co ON co.Code = ci.CountryCode WHERE co.Name = 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM city ci JOIN country co ON co.Code = ci.CountryCode WHERE co.Name = 'Texas'",
+       "SELECT COUNT(*) FROM city ci JOIN country co ON co.Code = ci.CountryCode WHERE co.Name = 'Texas'"
+      ],
+      "seconds": 13.9
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Name) FROM city WHERE District = 'Texas'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Name) FROM city WHERE District = 'Texas'"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Name) FROM city WHERE District = 'Texas'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Name) FROM city WHERE District = 'Texas'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e11",
+   "split": "dev",
+   "db": "world_1",
+   "trap": false,
+   "question": "What is the total population of the Middle East?",
+   "sql": "SELECT SUM(Population) FROM country WHERE Region = 'Middle East'",
+   "first": "SELECT SUM(Population) FROM country WHERE Continent = 'Middle East'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(c1.Population) FROM country c1\nJOIN country c2 ON c1.Code = c2.Code\nWHERE c2.Region = 'Middle East'",
+      "errors": [
+       "Value check: country.Continent = 'Middle East' matches no rows, but country.Region has the value 'Middle East'."
+      ],
+      "queries": [
+       "SELECT SUM(Population) FROM country WHERE Continent = 'Middle East'",
+       "SELECT SUM(c1.Population) FROM country c1\nJOIN country c2 ON c1.Code = c2.Code\nWHERE c2.Region = 'Middle East'"
+      ],
+      "seconds": 6.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(city.Population) AS TotalPopulation FROM city JOIN country ON city.CountryCode = country.Code WHERE country.Region = 'Southern and Central Asia'",
+      "errors": [
+       "Value check: country.Continent = 'Middle East' matches no rows. Its values are: 'Africa', 'Antarctica', 'Asia', 'Europe', 'North America', 'Oceania', 'South America'."
+      ],
+      "queries": [
+       "SELECT SUM(Population) FROM country WHERE Continent = 'Middle East'",
+       "SELECT SUM(city.Population) AS TotalPopulation FROM city JOIN country ON city.CountryCode = country.Code WHERE country.Region = 'Southern and Central Asia'"
+      ],
+      "seconds": 10.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle East'",
+      "errors": [
+       "ambiguous column name: Population",
+       "Value check: country.Region = 'Middle and Central Asia' matches no rows. Its values are: 'Antarctica', 'Australia and New Zealand', 'Baltic Countries', 'British Islands', 'Caribbean', 'Central Africa', 'Central America', 'Eastern Africa', 'Eastern Asia', 'Eastern Europe', 'Melanesia', 'Micronesia', 'Micronesia/Caribbean', 'Middle East', 'Nordic Countries', 'North America', 'Northern Africa', 'Polynesia', 'South America', 'Southeast Asia', 'Southern Africa', 'Southern Europe', 'Southern and Central Asia', 'Western Africa', 'Western Europe'."
+      ],
+      "queries": [
+       "SELECT SUM(Population) AS TotalPopulation FROM city JOIN country ON city.CountryCode = country.Code WHERE Region = 'Middle and Central Asia'",
+       "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle and Central Asia'",
+       "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle East'"
+      ],
+      "seconds": 14.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle East'",
+      "errors": [
+       "ambiguous column name: Population",
+       "Value check: country.Region = 'Middle and Central Asia' matches no rows. Its values are: 'Antarctica', 'Australia and New Zealand', 'Baltic Countries', 'British Islands', 'Caribbean', 'Central Africa', 'Central America', 'Eastern Africa', 'Eastern Asia', 'Eastern Europe', 'Melanesia', 'Micronesia', 'Micronesia/Caribbean', 'Middle East', 'Nordic Countries', 'North America', 'Northern Africa', 'Polynesia', 'South America', 'Southeast Asia', 'Southern Africa', 'Southern Europe', 'Southern and Central Asia', 'Western Africa', 'Western Europe'."
+      ],
+      "queries": [
+       "SELECT SUM(Population) AS TotalPopulation FROM city JOIN country ON city.CountryCode = country.Code WHERE Region = 'Middle and Central Asia'",
+       "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle and Central Asia'",
+       "SELECT SUM(c.Population) AS TotalPopulation FROM city c JOIN country co ON c.CountryCode = co.Code WHERE co.Region = 'Middle East'"
+      ],
+      "seconds": 14.1,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e12",
+   "split": "dev",
+   "db": "world_1",
+   "trap": false,
+   "question": "How many countries have Beatrix?",
+   "sql": "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'",
+   "first": "SELECT COUNT(*) FROM country WHERE GovernmentForm = 'Beatrix'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'",
+      "errors": [
+       "Value check: country.GovernmentForm = 'Beatrix' matches no rows, but country.HeadOfState has the value 'Beatrix'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE GovernmentForm = 'Beatrix'",
+       "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'"
+      ],
+      "seconds": 3.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM country WHERE GovernmentForm = 'Beatrix'",
+      "errors": [
+       "Value check: country.GovernmentForm = 'Beatrix' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE GovernmentForm = 'Beatrix'",
+       "SELECT COUNT(*) FROM country WHERE GovernmentForm = 'Beatrix'"
+      ],
+      "seconds": 2.8
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'"
+      ],
+      "seconds": 2.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE HeadOfState = 'Beatrix'"
+      ],
+      "seconds": 2.0,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e13",
+   "split": "dev",
+   "db": "employee_hire_evaluation",
+   "trap": false,
+   "question": "Who manages the shop in Helsinki?",
+   "sql": "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'",
+   "first": "SELECT Manager_name FROM shop WHERE Name = 'Helsinki'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'",
+      "errors": [
+       "Value check: shop.Name = 'Helsinki' matches no rows, but shop.Location has the value 'Helsinki'."
+      ],
+      "queries": [
+       "SELECT Manager_name FROM shop WHERE Name = 'Helsinki'",
+       "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'"
+      ],
+      "seconds": 13.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Manager_name FROM shop WHERE Name = 'HJK'",
+      "errors": [
+       "Value check: shop.Name = 'Helsinki' matches no rows. Its values are: 'FC Haka', 'FC Honka', 'FC Inter', 'FC KooTeePee', 'FC Lahti', 'FF Jaro', 'HJK', 'IFK Mariehamn', 'KuPS'."
+      ],
+      "queries": [
+       "SELECT Manager_name FROM shop WHERE Name = 'Helsinki'",
+       "SELECT Manager_name FROM shop WHERE Name = 'HJK'"
+      ],
+      "seconds": 3.2
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'",
+      "errors": [],
+      "queries": [
+       "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'",
+      "errors": [],
+      "queries": [
+       "SELECT Manager_name FROM shop WHERE Location = 'Helsinki'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e14",
+   "split": "dev",
+   "db": "employee_hire_evaluation",
+   "trap": false,
+   "question": "How many products does the shop at Finnair Stadium have?",
+   "sql": "SELECT Number_products FROM shop WHERE District = 'Finnair Stadium'",
+   "first": "SELECT Number_products FROM shop WHERE Name = 'Finnair Stadium'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Number_products FROM shop WHERE District = 'Finnair Stadium'",
+      "errors": [
+       "Value check: shop.Name = 'Finnair Stadium' matches no rows, but shop.District has the value 'Finnair Stadium'."
+      ],
+      "queries": [
+       "SELECT Number_products FROM shop WHERE Name = 'Finnair Stadium'",
+       "SELECT Number_products FROM shop WHERE District = 'Finnair Stadium'"
+      ],
+      "seconds": 4.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Number_products FROM shop WHERE Name = 'Finnair Stadium'",
+      "errors": [
+       "Value check: shop.Name = 'Finnair Stadium' matches no rows. Its values are: 'FC Haka', 'FC Honka', 'FC Inter', 'FC KooTeePee', 'FC Lahti', 'FF Jaro', 'HJK', 'IFK Mariehamn', 'KuPS'."
+      ],
+      "queries": [
+       "SELECT Number_products FROM shop WHERE Name = 'Finnair Stadium'",
+       "SELECT Number_products FROM shop WHERE Name = 'Finnair Stadium'"
+      ],
+      "seconds": 3.5
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Number_products FROM shop WHERE Location = 'Helsinki' AND District = 'Finnair Stadium'",
+      "errors": [],
+      "queries": [
+       "SELECT Number_products FROM shop WHERE Location = 'Helsinki' AND District = 'Finnair Stadium'"
+      ],
+      "seconds": 3.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Number_products FROM shop WHERE Location = 'Helsinki' AND District = 'Finnair Stadium'",
+      "errors": [],
+      "queries": [
+       "SELECT Number_products FROM shop WHERE Location = 'Helsinki' AND District = 'Finnair Stadium'"
+      ],
+      "seconds": 3.3,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e15",
+   "split": "dev",
+   "db": "battle_death",
+   "trap": false,
+   "question": "How many ships were lost in the English Channel?",
+   "sql": "SELECT COUNT(*) FROM ship WHERE location = 'English Channel'",
+   "first": "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE b.name = 'English Channel'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE s.location = 'English Channel'",
+      "errors": [
+       "Value check: battle.name = 'English Channel' matches no rows, but ship.location has the value 'English Channel'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE b.name = 'English Channel'",
+       "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE s.location = 'English Channel'"
+      ],
+      "seconds": 14.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE b.name = 'English Channel'",
+      "errors": [
+       "Value check: battle.name = 'English Channel' matches no rows. Its values are: 'Battle of Adrianople', 'Battle of Boruy', 'Battle of Messinopolis', 'Battle of Philippopolis', 'Battle of Rodosto', 'Battle of Rusion', 'Battle of Serres', 'Siege of Constantinople'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE b.name = 'English Channel'",
+       "SELECT COUNT(*) FROM ship s JOIN battle b ON b.id = s.lost_in_battle WHERE b.name = 'English Channel'"
+      ],
+      "seconds": 5.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM ship WHERE lost_in_battle IN (SELECT id FROM battle WHERE location = 'English Channel')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM ship WHERE lost_in_battle IN (SELECT id FROM battle WHERE location = 'English Channel')"
+      ],
+      "seconds": 3.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM ship WHERE lost_in_battle IN (SELECT id FROM battle WHERE location = 'English Channel')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM ship WHERE lost_in_battle IN (SELECT id FROM battle WHERE location = 'English Channel')"
+      ],
+      "seconds": 3.6,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e16",
+   "split": "dev",
+   "db": "battle_death",
+   "trap": false,
+   "question": "How many battles did Baldwin I take part in?",
+   "sql": "SELECT COUNT(*) FROM battle WHERE latin_commander = 'Baldwin I'",
+   "first": "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [
+       "Value check: battle.bulgarian_commander = 'Baldwin I' matches no rows, but battle.latin_commander has the value 'Baldwin I'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+       "SELECT COUNT(*) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 4.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Unknown'",
+      "errors": [
+       "Value check: battle.bulgarian_commander = 'Baldwin I' matches no rows. Its values are: 'Boril', 'Ivan Asen II', 'Kaloyan', 'Unknown'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Unknown'"
+      ],
+      "seconds": 3.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 2.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 2.8,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e17",
+   "split": "dev",
+   "db": "student_transcripts_tracking",
+   "trap": false,
+   "question": "How many addresses are in Kentucky?",
+   "sql": "SELECT COUNT(*) FROM Addresses WHERE state_province_county = 'Kentucky'",
+   "first": "SELECT COUNT(*) FROM Addresses WHERE city = 'Kentucky'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Addresses WHERE state_province_county = 'Kentucky'",
+      "errors": [
+       "Value check: Addresses.city = 'Kentucky' matches no rows, but Addresses.state_province_county has the value 'Kentucky'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Addresses WHERE city = 'Kentucky'",
+       "SELECT COUNT(*) FROM Addresses WHERE state_province_county = 'Kentucky'"
+      ],
+      "seconds": 29.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Addresses WHERE state_province_county = 'Kentucky'",
+      "errors": [
+       "Value check: Addresses.city = 'Kentucky' matches no rows. Its values are: 'Goodwinhaven', 'Herzoghaven', 'Lake Careyberg', 'Lake Laishafurt', 'Mariliehaven', 'Michelleburgh', 'New Clemensburgh', 'North Omer', 'Port Chelsea', 'Port Elvisfurt', 'Port Evanston', 'Port Oceane', 'Prohaskafort', 'Rutherfordtown', 'South Palma'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Addresses WHERE city = 'Kentucky'",
+       "SELECT COUNT(*) FROM Addresses WHERE state_province_county = 'Kentucky'"
+      ],
+      "seconds": 4.2
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(address_id) FROM Addresses WHERE state_province_county = 'Kentucky'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(address_id) FROM Addresses WHERE state_province_county = 'Kentucky'"
+      ],
+      "seconds": 2.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(address_id) FROM Addresses WHERE state_province_county = 'Kentucky'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(address_id) FROM Addresses WHERE state_province_county = 'Kentucky'"
+      ],
+      "seconds": 2.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "e18",
+   "split": "dev",
+   "db": "wta_1",
+   "trap": false,
+   "question": "How many matches were played in Brisbane?",
+   "sql": "SELECT COUNT(*) FROM matches WHERE tourney_name = 'Brisbane'",
+   "first": "SELECT COUNT(*) FROM matches WHERE surface = 'Brisbane'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM matches INNER JOIN (\n  SELECT tourney_id FROM matches GROUP BY tourney_id HAVING COUNT(tourney_id) = 1\n) AS single_tourney ON matches.tourney_id = single_tourney.tourney_id",
+      "errors": [
+       "Value check: matches.surface = 'Brisbane' matches no rows, but matches.tourney_name has the value 'Brisbane'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM matches WHERE surface = 'Brisbane'",
+       "SELECT COUNT(*) FROM matches INNER JOIN (\n  SELECT tourney_id FROM matches GROUP BY tourney_id HAVING COUNT(tourney_id) = 1\n) AS single_tourney ON matches.tourney_id = single_tourney.tourney_id"
+      ],
+      "seconds": 26.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM matches WHERE surface = 'Hard'",
+      "errors": [
+       "Value check: matches.surface = 'Brisbane' matches no rows. Its values are: 'Clay', 'Grass', 'Hard'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM matches WHERE surface = 'Brisbane'",
+       "SELECT COUNT(*) FROM matches WHERE surface = 'Hard'"
+      ],
+      "seconds": 2.8
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_matches FROM matches WHERE tourney_name LIKE 'Brisbane%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS num_matches FROM matches WHERE tourney_name LIKE 'Brisbane%'"
+      ],
+      "seconds": 2.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_matches FROM matches WHERE tourney_name LIKE 'Brisbane%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS num_matches FROM matches WHERE tourney_name LIKE 'Brisbane%'"
+      ],
+      "seconds": 2.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "et01",
+   "split": "dev",
+   "db": "tickets",
+   "trap": true,
+   "question": "How many stores are named Leeds?",
+   "sql": "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+   "first": "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM stores WHERE City = 'Leeds'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows, but stores.City has the value 'Leeds'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+       "SELECT COUNT(*) FROM stores WHERE City = 'Leeds'"
+      ],
+      "seconds": 6.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows. Its values are: 'Harbour', 'Old Town', 'Riverside', 'Station'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'"
+      ],
+      "seconds": 2.9
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM stores WHERE City = 'Leeds'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows, but stores.City has the value 'Leeds'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+       "SELECT COUNT(*) FROM stores WHERE City = 'Leeds'"
+      ],
+      "seconds": 5.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+      "errors": [
+       "Value check: stores.Store_Name = 'Leeds' matches no rows. Its values are: 'Harbour', 'Old Town', 'Riverside', 'Station'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'",
+       "SELECT COUNT(*) FROM stores WHERE Store_Name = 'Leeds'"
+      ],
+      "seconds": 5.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "et02",
+   "split": "dev",
+   "db": "chinook",
+   "trap": true,
+   "question": "How many genres are called Queen?",
+   "sql": "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+   "first": "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+      "errors": [
+       "Value check: Genre.Name = 'Queen' matches no rows, but Artist.Name has the value 'Queen' and Track.Composer has the value 'Queen'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+       "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'"
+      ],
+      "seconds": 55.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+      "errors": [
+       "Value check: Genre.Name = 'Queen' matches no rows. Its values are: 'Alternative', 'Alternative & Punk', 'Blues', 'Bossa Nova', 'Classical', 'Comedy', 'Drama', 'Easy Listening', 'Electronica/Dance', 'Heavy Metal', 'Hip Hop/Rap', 'Jazz', 'Latin', 'Metal', 'Opera', 'Pop', 'R&B/Soul', 'Reggae', 'Rock', 'Rock And Roll', 'Sci Fi & Fantasy', 'Science Fiction', 'Soundtrack', 'TV Shows', 'World'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'",
+       "SELECT COUNT(*) FROM Genre WHERE Name = 'Queen'"
+      ],
+      "seconds": 10.1
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(T2.Name) AS GenreCount FROM Genre AS T1 JOIN Artist AS T2 ON T1.GenreId = T2.ArtistId WHERE T2.Name LIKE '%Queen%'",
+      "errors": [
+       "Value check: Genre.Name LIKE '%Queen%' matches no rows, but Artist.Name has the value 'Queen' and Track.Composer has the value 'Queen'."
+      ],
+      "queries": [
+       "SELECT COUNT(Name) AS GenreCount FROM Genre WHERE Name LIKE '%Queen%'",
+       "SELECT COUNT(T2.Name) AS GenreCount FROM Genre AS T1 JOIN Artist AS T2 ON T1.GenreId = T2.ArtistId WHERE T2.Name LIKE '%Queen%'"
+      ],
+      "seconds": 10.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Name) AS GenreCount FROM Genre WHERE Name = 'Queen'",
+      "errors": [
+       "Value check: Genre.Name LIKE '%Queen%' matches no rows. Its values are: 'Alternative', 'Alternative & Punk', 'Blues', 'Bossa Nova', 'Classical', 'Comedy', 'Drama', 'Easy Listening', 'Electronica/Dance', 'Heavy Metal', 'Hip Hop/Rap', 'Jazz', 'Latin', 'Metal', 'Opera', 'Pop', 'R&B/Soul', 'Reggae', 'Rock', 'Rock And Roll', 'Sci Fi & Fantasy', 'Science Fiction', 'Soundtrack', 'TV Shows', 'World'.",
+       "Value check: Genre.Name = 'Queen' matches no rows. Its values are: 'Alternative', 'Alternative & Punk', 'Blues', 'Bossa Nova', 'Classical', 'Comedy', 'Drama', 'Easy Listening', 'Electronica/Dance', 'Heavy Metal', 'Hip Hop/Rap', 'Jazz', 'Latin', 'Metal', 'Opera', 'Pop', 'R&B/Soul', 'Reggae', 'Rock', 'Rock And Roll', 'Sci Fi & Fantasy', 'Science Fiction', 'Soundtrack', 'TV Shows', 'World'."
+      ],
+      "queries": [
+       "SELECT COUNT(Name) AS GenreCount FROM Genre WHERE Name LIKE '%Queen%'",
+       "SELECT COUNT(Name) AS GenreCount FROM Genre WHERE Name = 'Queen'",
+       "SELECT COUNT(Name) AS GenreCount FROM Genre WHERE Name = 'Queen'"
+      ],
+      "seconds": 65.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "et03",
+   "split": "dev",
+   "db": "chinook",
+   "trap": true,
+   "question": "How many artists are called Grunge?",
+   "sql": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+   "first": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+      "errors": [
+       "Value check: Artist.Name = 'Grunge' matches no rows, but Playlist.Name has the value 'Grunge'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'"
+      ],
+      "seconds": 4.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+      "errors": [
+       "Value check: Artist.Name = 'Grunge' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'"
+      ],
+      "seconds": 3.5
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+      "errors": [
+       "Value check: Artist.Name = 'Grunge' matches no rows, but Playlist.Name has the value 'Grunge'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'"
+      ],
+      "seconds": 5.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+      "errors": [
+       "Value check: Artist.Name = 'Grunge' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'",
+       "SELECT COUNT(*) FROM Artist WHERE Name = 'Grunge'"
+      ],
+      "seconds": 5.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "et04",
+   "split": "dev",
+   "db": "employee_hire_evaluation",
+   "trap": true,
+   "question": "How many shops have their location in Bristol?",
+   "sql": "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+   "first": "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM shop JOIN employee ON shop.Location = employee.City WHERE employee.City = 'Bristol'",
+      "errors": [
+       "Value check: shop.Location = 'Bristol' matches no rows, but employee.City has the value 'Bristol'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+       "SELECT COUNT(*) FROM shop JOIN employee ON shop.Location = employee.City WHERE employee.City = 'Bristol'"
+      ],
+      "seconds": 18.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+      "errors": [
+       "Value check: shop.Location = 'Bristol' matches no rows. Its values are: 'Espoo', 'Helsinki', 'Jakobstad', 'Kotka', 'Kuopio', 'Lahti', 'Mariehamn', 'Turku', 'Valkeakoski'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'"
+      ],
+      "seconds": 3.2
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM shop INNER JOIN employee ON shop.Location = employee.City WHERE employee.City = 'Bristol'",
+      "errors": [
+       "Value check: shop.Location = 'Bristol' matches no rows, but employee.City has the value 'Bristol'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+       "SELECT COUNT(*) FROM shop INNER JOIN employee ON shop.Location = employee.City WHERE employee.City = 'Bristol'"
+      ],
+      "seconds": 6.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+      "errors": [
+       "Value check: shop.Location = 'Bristol' matches no rows. Its values are: 'Espoo', 'Helsinki', 'Jakobstad', 'Kotka', 'Kuopio', 'Lahti', 'Mariehamn', 'Turku', 'Valkeakoski'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'",
+       "SELECT COUNT(*) FROM shop WHERE Location = 'Bristol'"
+      ],
+      "seconds": 5.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "et05",
+   "split": "dev",
+   "db": "world_1",
+   "trap": true,
+   "question": "How many countries are named Texas?",
+   "sql": "SELECT COUNT(*) FROM country WHERE Name = 'Texas'",
+   "first": "SELECT COUNT(*) FROM country WHERE Name = 'Texas'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM city WHERE District = 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows, but city.District has the value 'Texas'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE Name = 'Texas'",
+       "SELECT COUNT(*) FROM city WHERE District = 'Texas'"
+      ],
+      "seconds": 12.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM country WHERE Name = 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM country WHERE Name = 'Texas'",
+       "SELECT COUNT(*) FROM country WHERE Name = 'Texas'"
+      ],
+      "seconds": 2.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(T2.Code) FROM city AS T1 LEFT JOIN country AS T2 ON T1.District = T2.Name WHERE T1.District = 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows, but city.District has the value 'Texas'."
+      ],
+      "queries": [
+       "SELECT COUNT(Code) FROM country WHERE Name = 'Texas'",
+       "SELECT COUNT(T2.Code) FROM city AS T1 LEFT JOIN country AS T2 ON T1.District = T2.Name WHERE T1.District = 'Texas'"
+      ],
+      "seconds": 7.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Code) FROM country WHERE Name != 'Texas'",
+      "errors": [
+       "Value check: country.Name = 'Texas' matches no rows.",
+       "Value check: country.Name <> 'Texas' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(Code) FROM country WHERE Name = 'Texas'",
+       "SELECT COUNT(Code) FROM country WHERE Name != 'Texas'",
+       "SELECT COUNT(Code) FROM country WHERE Name != 'Texas'"
+      ],
+      "seconds": 12.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "et06",
+   "split": "dev",
+   "db": "battle_death",
+   "trap": true,
+   "question": "How many battles had Baldwin I as the Bulgarian commander?",
+   "sql": "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+   "first": "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [
+       "Value check: battle.bulgarian_commander = 'Baldwin I' matches no rows, but battle.latin_commander has the value 'Baldwin I'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+       "SELECT COUNT(*) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 13.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+      "errors": [
+       "Value check: battle.bulgarian_commander = 'Baldwin I' matches no rows. Its values are: 'Boril', 'Ivan Asen II', 'Kaloyan', 'Unknown'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'",
+       "SELECT COUNT(*) FROM battle WHERE bulgarian_commander = 'Baldwin I'"
+      ],
+      "seconds": 3.8
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 2.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM battle WHERE latin_commander = 'Baldwin I'"
+      ],
+      "seconds": 2.8,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "et07",
+   "split": "dev",
+   "db": "flight_2",
+   "trap": true,
+   "question": "How many flights go to airport ABR?",
+   "sql": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+   "first": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+      "errors": [
+       "Value check: flights.DestAirport = 'ABR' matches no rows. Similar values: ' ABR'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'"
+      ],
+      "seconds": 12.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+      "errors": [
+       "Value check: flights.DestAirport = 'ABR' matches no rows. Similar values: ' ABR'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'"
+      ],
+      "seconds": 12.8,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+      "errors": [
+       "Value check: flights.DestAirport = 'ABR' matches no rows. Similar values: ' ABR'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'"
+      ],
+      "seconds": 12.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+      "errors": [
+       "Value check: flights.DestAirport = 'ABR' matches no rows. Similar values: ' ABR'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'",
+       "SELECT COUNT(*) FROM flights WHERE DestAirport = 'ABR'"
+      ],
+      "seconds": 12.6,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "et08",
+   "split": "dev",
+   "db": "flight_2",
+   "trap": true,
+   "question": "How many flights leave from airport CVO?",
+   "sql": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+   "first": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+      "errors": [
+       "Value check: flights.SourceAirport = 'CVO' matches no rows. Similar values: ' CVO'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'"
+      ],
+      "seconds": 14.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+      "errors": [
+       "Value check: flights.SourceAirport = 'CVO' matches no rows. Similar values: ' CVO'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'"
+      ],
+      "seconds": 14.1,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+      "errors": [
+       "Value check: flights.SourceAirport = 'CVO' matches no rows. Similar values: ' CVO'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'"
+      ],
+      "seconds": 13.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+      "errors": [
+       "Value check: flights.SourceAirport = 'CVO' matches no rows. Similar values: ' CVO'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'",
+       "SELECT COUNT(*) FROM flights WHERE SourceAirport = 'CVO'"
+      ],
+      "seconds": 13.4,
+      "same_as_hint": true
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
-from .followup import stand_alone
+from .followup import refers_back, stand_alone
 from .llm import LLM, LLMError
 from .matching import normalize
 from .shape import find_shape_problems
@@ -125,7 +125,9 @@ The next question may refer to that result ("it", "they", "of them"). If it does
 
 Next question: {follow_up}"""
 
-FOLLOWUPS = {  # ways to ask a follow-up question; the benchmark compares them (eval/run_followups.py)
+# Ways to ask a follow-up question; the benchmark compares them (eval/run_followups.py). A question in a conversation
+# that doesn't refer back to it (followup.refers_back) is always asked the first way.
+FOLLOWUPS = {
     "turns": "the worked examples, then the conversation, both as earlier questions with their SQL",
     "apart": "the worked examples in the system prompt, so only the real conversation comes before the question",
     "note": "apart, and the previous question and query repeated next to the follow-up",
@@ -155,7 +157,7 @@ class AgentConfig:
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
-    followups: str = "both"       # how a question with earlier turns is asked, one of FOLLOWUPS
+    followups: str = "both"       # how a question that refers to earlier turns is asked, one of FOLLOWUPS
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 
@@ -247,14 +249,15 @@ class Agent:
         """System prompt with the schema, the worked examples, the conversation so far (each earlier question
         with the SQL that answered it), then the question.
 
-        The worked examples of a follow-up go in the system prompt, unless followups="turns": there they look just
+        The worked examples of a question that refers back go in the system prompt, unless followups="turns": there they look just
         like the conversation, and the model mixes the two up."""
         earlier = [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql]
         # with table selection on, pick tables for the whole conversation: "what about 2023?" names none
         topic = " ".join([q for q, _ in earlier] + [question])
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(topic))}]
         examples = self.examples_for(question)
-        if earlier and examples and self.config.followups in ("apart", "note", "both"):
+        handling = self.config.followups if earlier and refers_back(question) else "turns"
+        if examples and handling in ("apart", "note", "both"):
             shown = "\n\n".join(f"Question: {q}\n```sql\n{sql}\n```" for q, sql in examples)
             messages[0]["content"] += "\n\n" + EXAMPLES_PROMPT.format(examples=shown)
             examples = []
@@ -262,7 +265,7 @@ class Agent:
         for earlier_question, earlier_sql in turns:
             messages.append({"role": "user", "content": earlier_question})
             messages.append({"role": "assistant", "content": f"```sql\n{earlier_sql}\n```"})
-        if earlier and self.config.followups == "note":
+        if handling == "note":
             question = NOTE_PROMPT.format(question=earlier[-1][0], sql=earlier[-1][1], follow_up=question)
         messages.append({"role": "user", "content": question})
         return messages
@@ -279,7 +282,7 @@ class Agent:
             check_seconds = time.perf_counter() - started
         asked, rewritten, rewrite_seconds = question, None, 0.0
         earlier = [q for q, sql in (history or [])[-MAX_HISTORY:] if sql]
-        if self.config.followups in ("rewrite", "both") and earlier:
+        if self.config.followups in ("rewrite", "both") and earlier and refers_back(question):
             started = time.perf_counter()
             rewritten = stand_alone(self.llm, question, earlier)
             rewrite_seconds = time.perf_counter() - started

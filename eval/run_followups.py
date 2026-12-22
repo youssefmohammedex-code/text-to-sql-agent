@@ -12,7 +12,7 @@ Each follow-up ("What about 2023?") is asked three ways:
 - after the reference answer: the first question's reference SQL is the history, which measures the
   follow-up step by itself.
 
---handling picks how the agent asks a follow-up (sqlagent.agent.FOLLOWUPS).
+--handling picks how the agent asks a question that refers back to the conversation (sqlagent.agent.FOLLOWUPS).
 """
 
 from __future__ import annotations

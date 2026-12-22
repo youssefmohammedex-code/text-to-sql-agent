@@ -4,10 +4,10 @@ import json
 
 import pytest
 
-from eval import run_followups
+from eval import run_eval, run_followups, run_unanswerable
 from sqlagent.agent import FEW_SHOT, FOLLOWUPS, MAX_HISTORY, PATTERN_SHOT, Agent, AgentConfig
 from sqlagent.db import run_query
-from sqlagent.followup import EXAMPLES, stand_alone
+from sqlagent.followup import EXAMPLES, refers_back, stand_alone
 from sqlagent.matching import results_match
 
 CONVERSATIONS = run_followups.load()
@@ -35,10 +35,46 @@ def test_by_default_the_follow_up_is_rewritten_and_only_the_real_conversation_is
     assert result.seconds >= result.rewrite_seconds > 0
 
 
-def test_a_question_that_already_stands_alone_is_not_repeated(conn, fake_llm):
-    llm = fake_llm("Which product is the cheapest?", sql_reply("SELECT 1"))
-    Agent(llm, conn).ask("Which product is the cheapest?", history=EARLIER)
-    assert llm.calls[1][-1]["content"] == "Which product is the cheapest?"
+def test_a_question_that_does_not_refer_back_is_asked_as_it_is(conn, fake_llm):
+    """Rewriting these took the score after a change of topic from 76% to 51%."""
+    new, old = fake_llm(sql_reply("SELECT 1")), fake_llm(sql_reply("SELECT 1"))
+    result = Agent(new, conn).ask("Which product is the cheapest?", history=EARLIER)
+    Agent(old, conn, TURNS).ask("Which product is the cheapest?", history=EARLIER)
+    assert new.calls == old.calls and result.stand_alone is None
+
+
+def test_a_rewrite_that_changes_nothing_is_not_repeated(conn, fake_llm):
+    llm = fake_llm("And in 2023?", sql_reply("SELECT 1"))
+    Agent(llm, conn).ask("And in 2023?", history=EARLIER)
+    assert llm.calls[1][-1]["content"] == "And in 2023?"
+
+
+@pytest.mark.parametrize("question", [
+    "What about 2023?", "How many of them are open?", "Which of those are new?", "When did they join?", "Who made it?",
+    "How many came from there?", "Who lives in that city?", "What is its price?", "Sort them by name.", "The same for Oslo.",
+])
+def test_wording_that_refers_back(question):
+    assert refers_back(question)
+
+
+@pytest.mark.parametrize("question", [
+    "How many customers are there?", "Which products that cost more than 5 are new?", "Sort employee names by their age.",
+    "What is the name of each teacher and what course do they teach?", "List the customers. Return their names.",
+    "How many orders are there with each status?", "Which cars are those with 4 cylinders?",
+])
+def test_wording_that_does_not(question):
+    assert not refers_back(question)
+
+
+def test_no_benchmark_question_is_taken_for_a_follow_up():
+    questions = run_eval.load_questions(split="every") + run_eval.load_questions(run_eval.CHINOOK_QUESTIONS, split="every")
+    asked = [q["question"] for q in questions + run_unanswerable.load()] + [c["first"]["question"] for c in EVERY]
+    assert len(asked) > 280 and not [q for q in asked if refers_back(q)]
+
+
+def test_most_tuning_follow_ups_are_recognized():
+    missed = [c["id"] for c in DEV if not refers_back(c["followup"]["question"])]
+    assert missed == ["f04", "f16"]  # "How many were returned?", "What was the total revenue?"
 
 
 @pytest.mark.parametrize("reply, expected", [
@@ -172,8 +208,8 @@ def test_the_benchmark_can_skip_the_question_alone(tmp_path, monkeypatch, fake_l
 
 def test_topic_change_asks_each_question_after_the_one_before(tmp_path, monkeypatch, fake_llm):
     questions = {q["id"]: q for q in run_followups.load_questions(split="dev")}
-    d1, d2 = questions["d01"], questions["d02"]
-    llm = fake_llm(d1["question"], sql_reply(d1["sql"]), d2["question"], sql_reply("SELECT -1"))
+    d1 = questions["d01"]
+    llm = fake_llm(sql_reply(d1["sql"]), sql_reply("SELECT -1"))
     monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
     assert run_followups.main(["--topic-change", "--ids", "d01", "d02"], llm=llm) == 0 and not llm.replies
     report = json.loads((tmp_path / "fake-topic-change-both.json").read_text(encoding="utf-8"))

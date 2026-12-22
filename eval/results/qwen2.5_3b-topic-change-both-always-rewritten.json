@@ -1,0 +1,369 @@
+{
+  "name": "qwen2.5_3b-topic-change-both-always-rewritten",
+  "model": "qwen2.5:3b",
+  "handling": "both",
+  "questions": 45,
+  "accuracy": 0.511,
+  "answers": [
+    {
+      "id": "d01",
+      "after": "d45",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS customer_count FROM customers",
+      "stand_alone": "How many customers are there?",
+      "seconds": 9.6
+    },
+    {
+      "id": "d02",
+      "after": "d01",
+      "correct": true,
+      "sql": "SELECT name FROM categories",
+      "stand_alone": "List the names of all product categories.",
+      "seconds": 6.5
+    },
+    {
+      "id": "d03",
+      "after": "d02",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS cancelled_orders\nFROM orders\nWHERE status = 'cancelled';",
+      "stand_alone": "How many orders were cancelled?",
+      "seconds": 10.2
+    },
+    {
+      "id": "d04",
+      "after": "d03",
+      "correct": true,
+      "sql": "SELECT p.name, p.price\nFROM products p\nWHERE p.price = (SELECT MAX(price) FROM products)",
+      "stand_alone": "What is the most expensive product? Return its name and price.",
+      "seconds": 12.8
+    },
+    {
+      "id": "d05",
+      "after": "d04",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_customers\nFROM customers\nWHERE country = 'Egypt';",
+      "stand_alone": "How many customers are from Egypt? Return the number.",
+      "seconds": 10.2
+    },
+    {
+      "id": "d06",
+      "after": "d05",
+      "correct": true,
+      "sql": "SELECT c.name, COUNT(p.product_id) AS num_products\nFROM categories c\nJOIN products p ON c.category_id = p.category_id\nGROUP BY c.name",
+      "stand_alone": "How many products are in each category? Return the category name and the number of products.",
+      "seconds": 14.3
+    },
+    {
+      "id": "d07",
+      "after": "d06",
+      "correct": true,
+      "sql": "SELECT c.first_name, c.last_name, COUNT(o.order_id) AS num_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id\nHAVING num_orders >= 20;",
+      "stand_alone": "Which customers placed at least 20 orders? Return their first name, last name, and number of orders.",
+      "seconds": 26.1
+    },
+    {
+      "id": "d08",
+      "after": "d07",
+      "correct": false,
+      "sql": "SELECT SUM(oi.quantity * oi.unit_price) AS total_revenue\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY o.customer_id\nHAVING COUNT(o.order_id) >= 20\nORDER BY total_revenue DESC\nLIMIT 1;",
+      "stand_alone": "What is the total revenue (quantity times unit price) from delivered orders by customers who placed at least 20 orders? Return their first name, last name and number of orders.",
+      "seconds": 47.7
+    },
+    {
+      "id": "d09",
+      "after": "d08",
+      "correct": true,
+      "sql": "SELECT c.name AS category_name, AVG(r.rating) AS average_rating\nFROM categories c\nJOIN products p ON p.category_id = c.category_id\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY c.category_id\nORDER BY c.name;",
+      "stand_alone": "What is the average review rating for each product category? Return the category name and the average rating rounded to 2 decimals.",
+      "seconds": 45.4
+    },
+    {
+      "id": "d10",
+      "after": "d09",
+      "correct": false,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS num_customers_no_orders\nFROM orders;",
+      "stand_alone": "How many customers have never placed an order?",
+      "seconds": 10.2
+    },
+    {
+      "id": "d11",
+      "after": "d10",
+      "correct": true,
+      "sql": "SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(*) AS num_orders\nFROM orders o\nWHERE strftime('%Y', o.order_date) = '2024'\nGROUP BY month\nORDER BY month;",
+      "stand_alone": "How many orders were placed in each month of 2024? Return the month as 'YYYY-MM' and the number of orders, in month order.",
+      "seconds": 19.5
+    },
+    {
+      "id": "d12",
+      "after": "d11",
+      "correct": true,
+      "sql": "SELECT p.name\nFROM products p\nWHERE p.product_id NOT IN (\n    SELECT DISTINCT oi.product_id\n    FROM order_items oi\n)",
+      "stand_alone": "Which products have never been ordered? Return their names.",
+      "seconds": 12.3
+    },
+    {
+      "id": "d13",
+      "after": "d12",
+      "correct": true,
+      "sql": "SELECT country, COUNT(*) AS num_customers\nFROM customers\nGROUP BY country\nORDER BY num_customers DESC\nLIMIT 1;",
+      "stand_alone": "Which products have never been ordered? Return their names.",
+      "seconds": 11.6
+    },
+    {
+      "id": "d14",
+      "after": "d13",
+      "correct": true,
+      "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 3;",
+      "stand_alone": "What are the top 3 products by total quantity sold in delivered orders? Return the product name and the total quantity.",
+      "seconds": 20.4
+    },
+    {
+      "id": "d15",
+      "after": "d14",
+      "correct": true,
+      "sql": "SELECT c.country, SUM(oi.quantity * oi.unit_price) AS total_revenue\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY c.country\nORDER BY total_revenue DESC;",
+      "stand_alone": "What is the total revenue (quantity times unit price) from delivered orders for each customer country? Return the country and the revenue, highest first.",
+      "seconds": 24.3
+    },
+    {
+      "id": "d16",
+      "after": "d15",
+      "correct": true,
+      "sql": "SELECT c.first_name, c.last_name, SUM(oi.quantity * oi.unit_price) AS total_spent\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.customer_id\nHAVING total_spent > 4000",
+      "stand_alone": "Which customers spent more than 4000 in total on delivered orders (quantity times unit price)? Return their first name, last name, and total spent.",
+      "seconds": 27.9
+    },
+    {
+      "id": "d17",
+      "after": "d16",
+      "correct": true,
+      "sql": "SELECT ROUND(AVG(total_value), 2) AS average_value\nFROM (\n    SELECT o.order_id, SUM(oi.quantity * oi.unit_price) AS total_value\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status = 'delivered'\n    GROUP BY o.order_id\n)",
+      "stand_alone": "What is the average value of a delivered order, where an order's value is the sum of quantity times unit price over its items? Round to 2 decimals?",
+      "seconds": 41.7
+    },
+    {
+      "id": "d18",
+      "after": "d17",
+      "correct": true,
+      "sql": "SELECT c.name\nFROM categories c\nJOIN (\n    SELECT p.category_id, SUM(oi.quantity * oi.unit_price) AS total_revenue\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN products p ON p.product_id = oi.product_id\n    WHERE strftime('%Y', o.order_date) = '2023' AND o.status = 'delivered'\n    GROUP BY p.category_id\n) t ON t.category_id = c.category_id\nGROUP BY c.category_id\nORDER BY total_revenue DESC\nLIMIT 1;",
+      "stand_alone": "Which product category brought in the most revenue (quantity times unit price) from delivered orders placed in 2023? Return the category name.",
+      "seconds": 45.6
+    },
+    {
+      "id": "d19",
+      "after": "d18",
+      "correct": false,
+      "sql": "SELECT p.name, AVG(r.rating) AS avg_rating, COUNT(r.review_id) AS num_reviews\nFROM products p\nJOIN order_items oi ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN reviews r ON r.product_id = p.product_id\nWHERE o.status = 'delivered' AND o.order_date LIKE '2023-%'\nGROUP BY p.product_id\nHAVING COUNT(r.review_id) >= 5 AND AVG(r.rating) < 3\nORDER BY num_reviews DESC\nLIMIT 1;",
+      "stand_alone": "Which product category brought in the most revenue (quantity times unit price) from delivered orders placed in 2023? Return the category name.",
+      "seconds": 69.9
+    },
+    {
+      "id": "d20",
+      "after": "d19",
+      "correct": false,
+      "sql": "SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(*) AS cancelled_orders\nFROM orders o\nWHERE o.status = 'cancelled'\nGROUP BY strftime('%Y-%m', o.order_date)\nORDER BY cancelled_orders DESC\nLIMIT 1",
+      "stand_alone": "In which month of 2024 were the most orders cancelled? If several months tie, return all of them. Return the month as 'YYYY-MM' and the number of cancelled orders.",
+      "seconds": 26.5
+    },
+    {
+      "id": "d21",
+      "after": "d20",
+      "correct": false,
+      "sql": "WITH m AS (SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS n FROM orders WHERE status = 'cancelled' AND order_date LIKE '2024-%' GROUP BY month) SELECT month, n FROM m WHERE n = (SELECT MAX(n) FROM m)",
+      "stand_alone": "In which month of 2024 were the most orders cancelled? If several months tie, return all of them. Return the month as 'YYYY-MM' and the number of cancelled orders.",
+      "seconds": 62.9
+    },
+    {
+      "id": "d22",
+      "after": "d21",
+      "correct": false,
+      "sql": "SELECT COUNT(*) \nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'returned' AND c.country = 'United States'",
+      "stand_alone": "How many orders were sent back by customers who live in the US?",
+      "seconds": 18.5
+    },
+    {
+      "id": "d23",
+      "after": "d22",
+      "correct": false,
+      "sql": "SELECT COUNT(*) \nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE p.category_id = (SELECT category_id FROM categories WHERE name = 'Home & Kitchen') AND oi.unit_price > 50 AND o.status = 'returned'",
+      "stand_alone": "How many kitchen products cost more than 50 and were sent back in orders?",
+      "seconds": 28.6
+    },
+    {
+      "id": "d24",
+      "after": "d23",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orders WHERE status = 'pending'",
+      "stand_alone": "How many orders are still waiting to be shipped?",
+      "seconds": 12.1
+    },
+    {
+      "id": "d25",
+      "after": "d24",
+      "correct": false,
+      "sql": "SELECT AVG(rating) AS average_rating\nFROM reviews r\nJOIN products p ON p.product_id = r.product_id\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Beauty' AND r.review_date >= '2023-01-01' AND r.review_date < '2024-01-01';",
+      "stand_alone": "What is the average rating of cosmetics products? Round to 2 decimals.",
+      "seconds": 34.2
+    },
+    {
+      "id": "d26",
+      "after": "d25",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM customers WHERE country = 'Germany'",
+      "stand_alone": "How many customers are German?",
+      "seconds": 12.5
+    },
+    {
+      "id": "d27",
+      "after": "d26",
+      "correct": true,
+      "sql": "SELECT COUNT(*) \nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'United States' AND o.status = 'cancelled'",
+      "stand_alone": "How many orders from American customers were called off?",
+      "seconds": 22.6
+    },
+    {
+      "id": "d28",
+      "after": "d27",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM reviews r JOIN products p ON p.product_id = r.product_id WHERE p.category_id IN (SELECT category_id FROM categories WHERE name = 'Toys')",
+      "stand_alone": "How many reviews were written about toy products?",
+      "seconds": 19.5
+    },
+    {
+      "id": "d29",
+      "after": "d28",
+      "correct": false,
+      "sql": "SELECT COUNT(*) AS apparel_count\nFROM products \nWHERE category_id IN (SELECT category_id FROM categories WHERE name = 'Clothing')\nUNION\nSELECT COUNT(*) AS toy_reviews_count\nFROM reviews r \nJOIN products p ON p.product_id = r.product_id \nJOIN categories c ON c.category_id = p.category_id \nWHERE c.name = 'Toys';",
+      "stand_alone": "How many reviews were written about toy products? How many apparel products are there?",
+      "seconds": 100.1
+    },
+    {
+      "id": "d30",
+      "after": "d29",
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM customers c JOIN orders o ON o.customer_id = c.customer_id WHERE c.country = 'United Kingdom'",
+      "stand_alone": "How many British customers have placed at least one order?",
+      "seconds": 17.8
+    },
+    {
+      "id": "d31",
+      "after": "d30",
+      "correct": false,
+      "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 1\nUNION ALL\nSELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 1 OFFSET 1;",
+      "stand_alone": "Which products sold the second-highest total quantity in delivered orders? If several products tie, return all of them. Return the product name and the total quantity.",
+      "seconds": 109.8
+    },
+    {
+      "id": "d32",
+      "after": "d31",
+      "correct": false,
+      "sql": "WITH q AS (SELECT p.name, SUM(oi.quantity) AS qty FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'delivered' GROUP BY p.product_id) SELECT name, qty FROM q WHERE qty = (SELECT MAX(qty) FROM q WHERE qty < (SELECT MAX(qty) FROM q))",
+      "stand_alone": "Which product sold the second-highest total quantity in delivered orders? Return the product name and the total quantity.",
+      "seconds": 33.9
+    },
+    {
+      "id": "d33",
+      "after": "d32",
+      "correct": true,
+      "sql": "WITH monthly_signups AS (\n    SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) AS num_signups\n    FROM customers\n    GROUP BY month\n) SELECT month, num_signups\nFROM (\n    SELECT month, num_signups, RANK() OVER (ORDER BY num_signups DESC) AS rank\n    FROM monthly_signups\n) subquery\nWHERE rank = 2\nORDER BY month",
+      "stand_alone": "Which customer(s) wrote the most 5-star reviews? Return their first name, last name and number of 5-star reviews.",
+      "seconds": 33.3
+    },
+    {
+      "id": "d34",
+      "after": "d33",
+      "correct": true,
+      "sql": "SELECT COUNT(*)\nFROM customers c\nWHERE c.customer_id IN (\n    SELECT customer_id\n    FROM orders\n    WHERE order_id IN (\n        SELECT order_id\n        FROM order_items\n    )\n) AND c.customer_id NOT IN (\n    SELECT customer_id\n    FROM reviews\n)",
+      "stand_alone": "How many customers have placed at least one order but never written a review?",
+      "seconds": 23.1
+    },
+    {
+      "id": "d35",
+      "after": "d34",
+      "correct": false,
+      "sql": "SELECT p.name\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.country = 'France'\n  AND p.product_id NOT IN (SELECT product_id FROM order_items oi2 JOIN orders o2 ON o2.order_id = oi2.order_id JOIN customers c2 ON c2.customer_id = o2.customer_id WHERE c2.country = 'India')",
+      "stand_alone": "Which products were ordered by customers from France but never by customers from India? Return the product names.",
+      "seconds": 29.3
+    },
+    {
+      "id": "d36",
+      "after": "d35",
+      "correct": false,
+      "sql": "SELECT p.name\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN reviews r ON r.product_id = p.product_id AND r.customer_id = c.customer_id\nWHERE c.country = 'France'\nGROUP BY p.product_id\nHAVING COUNT(CASE WHEN r.rating = 1 THEN 1 END) > 0 AND COUNT(CASE WHEN r.rating = 5 THEN 1 END) > 0",
+      "stand_alone": "Which products were ordered by customers from France but never by customers from India? Return the product names.",
+      "seconds": 86.3
+    },
+    {
+      "id": "d37",
+      "after": "d36",
+      "correct": false,
+      "sql": "SELECT AVG(DISTINCT product_id) AS avg_products_per_order\nFROM order_items;",
+      "stand_alone": "How many products have received both at least one 1-star review and at least one 5-star review?",
+      "seconds": 62.9
+    },
+    {
+      "id": "d38",
+      "after": "d37",
+      "correct": false,
+      "sql": "SELECT MAX(TotalValue) AS highest_total_value\nFROM (\n    SELECT SUM(oi.quantity * oi.unit_price) AS TotalValue\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n)",
+      "stand_alone": "What is the highest total value (quantity times unit price) of any single order? Return just the value.",
+      "seconds": 36.0
+    },
+    {
+      "id": "d39",
+      "after": "d38",
+      "correct": false,
+      "sql": "SELECT CAST(MAX(total) AS REAL) / 100 * 100\nFROM (\n    SELECT o.customer_id, SUM(oi.quantity * oi.unit_price) AS total\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status = 'delivered'\n    GROUP BY o.customer_id\n)",
+      "stand_alone": "What is the highest total value (quantity times unit price) of any single order? Return just the value.",
+      "seconds": 42.1
+    },
+    {
+      "id": "d40",
+      "after": "d39",
+      "correct": false,
+      "sql": "SELECT ROUND(COUNT(DISTINCT customer_id) / 5, 2) FROM (SELECT customer_id FROM orders WHERE strftime('%Y', order_date) = '2024' AND status = 'delivered' GROUP BY customer_id HAVING COUNT(order_id) > 5)",
+      "stand_alone": "How many customers placed more than 5 orders in 2024, counting only customers with at least one delivered order? Round to 2 decimals.",
+      "seconds": 29.3
+    },
+    {
+      "id": "d41",
+      "after": "d40",
+      "correct": false,
+      "sql": "SELECT COUNT(*) \nFROM (SELECT customer_id \n      FROM orders \n      WHERE order_date LIKE '2024-%' \n      GROUP BY customer_id \n      HAVING COUNT(DISTINCT strftime('%Y', order_date)) = 1)",
+      "stand_alone": "How many customers placed their first ever order in 2024?",
+      "seconds": 18.3
+    },
+    {
+      "id": "d42",
+      "after": "d41",
+      "correct": false,
+      "sql": "SELECT COUNT(*) \nFROM customers c\nJOIN reviews r ON c.customer_id = r.customer_id\nWHERE r.review_date = (SELECT MIN(review_date) FROM reviews WHERE customer_id = c.customer_id)\nAND r.rating = 5;",
+      "stand_alone": "How many customers gave 5 stars in their first review? A customer's first review is their earliest by date, then by review ID.",
+      "seconds": 13.5
+    },
+    {
+      "id": "d43",
+      "after": "d42",
+      "correct": false,
+      "sql": "SELECT MAX(o.order_id) AS most_recent_order_id\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN reviews r ON r.customer_id = c.customer_id\nWHERE c.country = 'Brazil'\n  AND r.rating = 5\n  AND r.review_date = (SELECT MIN(review_date) FROM reviews WHERE customer_id = c.customer_id)\n  AND r.review_id = (SELECT MIN(review_id) FROM reviews WHERE customer_id = c.customer_id)",
+      "stand_alone": "How many customers gave 5 stars in their first review? The first review is their earliest by date, then by review ID.",
+      "seconds": 43.3
+    },
+    {
+      "id": "d44",
+      "after": "d43",
+      "correct": false,
+      "sql": "SELECT CAST(COUNT(DISTINCT CASE WHEN o.customer_id IS NOT NULL THEN c.customer_id ELSE NULL END) AS REAL) * 100 / COUNT(c.customer_id) AS pct_never_ordered\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id;",
+      "stand_alone": "What percentage of customers have never placed an order? Round to 1 decimal.",
+      "seconds": 13.1
+    },
+    {
+      "id": "d45",
+      "after": "d44",
+      "correct": true,
+      "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(o.order_id), 1)\nFROM orders o\nWHERE strftime('%Y', o.order_date) = '2024';",
+      "stand_alone": "What percentage of orders placed in 2024 were cancelled? Round to 1 decimal.",
+      "seconds": 12.6
+    }
+  ]
+}

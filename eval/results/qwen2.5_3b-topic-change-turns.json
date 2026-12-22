@@ -1,0 +1,369 @@
+{
+  "name": "qwen2.5_3b-topic-change-turns",
+  "model": "qwen2.5:3b",
+  "handling": "turns",
+  "questions": 45,
+  "accuracy": 0.756,
+  "answers": [
+    {
+      "id": "d01",
+      "after": "d45",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS customer_count FROM customers;",
+      "stand_alone": null,
+      "seconds": 7.2
+    },
+    {
+      "id": "d02",
+      "after": "d01",
+      "correct": true,
+      "sql": "SELECT name FROM categories",
+      "stand_alone": null,
+      "seconds": 2.1
+    },
+    {
+      "id": "d03",
+      "after": "d02",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS cancelled_orders\nFROM orders\nWHERE status = 'cancelled';",
+      "stand_alone": null,
+      "seconds": 3.5
+    },
+    {
+      "id": "d04",
+      "after": "d03",
+      "correct": true,
+      "sql": "SELECT name, price\nFROM products\nWHERE price = (SELECT MAX(price) FROM products);",
+      "stand_alone": null,
+      "seconds": 4.3
+    },
+    {
+      "id": "d05",
+      "after": "d04",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_customers\nFROM customers\nWHERE country = 'Egypt';",
+      "stand_alone": null,
+      "seconds": 4.3
+    },
+    {
+      "id": "d06",
+      "after": "d05",
+      "correct": true,
+      "sql": "SELECT c.name, COUNT(*) AS num_products\nFROM categories c\nJOIN products p ON c.category_id = p.category_id\nGROUP BY c.category_id\nORDER BY num_products DESC;",
+      "stand_alone": null,
+      "seconds": 7.6
+    },
+    {
+      "id": "d07",
+      "after": "d06",
+      "correct": true,
+      "sql": "SELECT c.first_name, c.last_name, COUNT(o.order_id) AS num_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.customer_id\nHAVING num_orders >= 20;",
+      "stand_alone": null,
+      "seconds": 8.7
+    },
+    {
+      "id": "d08",
+      "after": "d07",
+      "correct": true,
+      "sql": "SELECT SUM(oi.quantity * oi.unit_price) AS total_revenue\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status = 'delivered';",
+      "stand_alone": null,
+      "seconds": 7.1
+    },
+    {
+      "id": "d09",
+      "after": "d08",
+      "correct": true,
+      "sql": "SELECT c.name AS category_name, AVG(r.rating) AS average_rating\nFROM categories c\nJOIN products p ON p.category_id = c.category_id\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY c.category_id\nORDER BY c.category_id;",
+      "stand_alone": null,
+      "seconds": 10.8
+    },
+    {
+      "id": "d10",
+      "after": "d09",
+      "correct": false,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS num_customers\nFROM orders;",
+      "stand_alone": null,
+      "seconds": 5.1
+    },
+    {
+      "id": "d11",
+      "after": "d10",
+      "correct": true,
+      "sql": "SELECT strftime('%Y-%m', order_date) AS order_month, COUNT(*) AS order_count\nFROM orders\nWHERE order_date LIKE '2024-%'\nGROUP BY order_month\nORDER BY order_month;",
+      "stand_alone": null,
+      "seconds": 9.0
+    },
+    {
+      "id": "d12",
+      "after": "d11",
+      "correct": true,
+      "sql": "SELECT name\nFROM products\nWHERE product_id NOT IN (SELECT product_id FROM order_items);",
+      "stand_alone": null,
+      "seconds": 5.1
+    },
+    {
+      "id": "d13",
+      "after": "d12",
+      "correct": true,
+      "sql": "SELECT country, COUNT(*) AS num_customers\nFROM customers\nGROUP BY country\nORDER BY num_customers DESC\nLIMIT 1;",
+      "stand_alone": null,
+      "seconds": 5.9
+    },
+    {
+      "id": "d14",
+      "after": "d13",
+      "correct": true,
+      "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 3;",
+      "stand_alone": null,
+      "seconds": 10.8
+    },
+    {
+      "id": "d15",
+      "after": "d14",
+      "correct": true,
+      "sql": "SELECT c.country, SUM(oi.quantity * oi.unit_price) AS total_revenue\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY c.country\nORDER BY total_revenue DESC;",
+      "stand_alone": null,
+      "seconds": 12.0
+    },
+    {
+      "id": "d16",
+      "after": "d15",
+      "correct": true,
+      "sql": "SELECT c.first_name, c.last_name, SUM(oi.quantity * oi.unit_price) AS total_spent\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE o.status = 'delivered'\nGROUP BY c.customer_id\nHAVING total_spent > 4000\nORDER BY total_spent DESC;",
+      "stand_alone": null,
+      "seconds": 15.3
+    },
+    {
+      "id": "d17",
+      "after": "d16",
+      "correct": true,
+      "sql": "SELECT ROUND(AVG(total_value), 2) AS avg_order_value\nFROM (\n  SELECT o.order_id, SUM(oi.quantity * oi.unit_price) AS total_value\n  FROM order_items oi\n  JOIN orders o ON o.order_id = oi.order_id\n  WHERE o.status = 'delivered'\n  GROUP BY o.order_id\n);",
+      "stand_alone": null,
+      "seconds": 15.8
+    },
+    {
+      "id": "d18",
+      "after": "d17",
+      "correct": true,
+      "sql": "SELECT c.name\nFROM categories c\nJOIN (\n    SELECT p.category_id, SUM(oi.quantity * oi.unit_price) AS total_revenue\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    JOIN products p ON p.product_id = oi.product_id\n    WHERE strftime('%Y', o.order_date) = '2023' AND o.status = 'delivered'\n    GROUP BY p.category_id\n) t ON t.category_id = c.category_id\nORDER BY t.total_revenue DESC\nLIMIT 1;",
+      "stand_alone": null,
+      "seconds": 21.3
+    },
+    {
+      "id": "d19",
+      "after": "d18",
+      "correct": true,
+      "sql": "SELECT p.name, AVG(rv.rating) AS avg_rating, COUNT(rv.review_id) AS num_reviews\nFROM products p\nJOIN reviews rv ON rv.product_id = p.product_id\nGROUP BY p.product_id\nHAVING COUNT(rv.review_id) >= 5 AND AVG(rv.rating) < 3",
+      "stand_alone": null,
+      "seconds": 13.2
+    },
+    {
+      "id": "d20",
+      "after": "d19",
+      "correct": false,
+      "sql": "SELECT strftime('%Y-%m', o.order_date) AS month, COUNT(*) AS cancelled_orders\nFROM orders o\nWHERE o.status = 'cancelled'\nGROUP BY strftime('%Y-%m', o.order_date)\nORDER BY cancelled_orders DESC\nLIMIT 1;",
+      "stand_alone": null,
+      "seconds": 11.2
+    },
+    {
+      "id": "d21",
+      "after": "d20",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_customers\nFROM customers\nWHERE country = 'United States';",
+      "stand_alone": null,
+      "seconds": 5.4
+    },
+    {
+      "id": "d22",
+      "after": "d21",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orders WHERE status = 'returned'",
+      "stand_alone": null,
+      "seconds": 3.5
+    },
+    {
+      "id": "d23",
+      "after": "d22",
+      "correct": true,
+      "sql": "SELECT COUNT(*) \nFROM products \nWHERE category_id IN (SELECT category_id FROM categories WHERE name = 'Home & Kitchen') AND price > 50;",
+      "stand_alone": null,
+      "seconds": 14.4
+    },
+    {
+      "id": "d24",
+      "after": "d23",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orders WHERE status = 'pending';",
+      "stand_alone": null,
+      "seconds": 3.5
+    },
+    {
+      "id": "d25",
+      "after": "d24",
+      "correct": true,
+      "sql": "SELECT AVG(rating) AS average_rating\nFROM reviews r\nJOIN products p ON p.product_id = r.product_id\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Beauty';",
+      "stand_alone": null,
+      "seconds": 9.4
+    },
+    {
+      "id": "d26",
+      "after": "d25",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM customers WHERE country = 'Germany'",
+      "stand_alone": null,
+      "seconds": 4.6
+    },
+    {
+      "id": "d27",
+      "after": "d26",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM customers c JOIN orders o ON c.customer_id = o.customer_id WHERE c.country = 'United States' AND o.status = 'cancelled';",
+      "stand_alone": null,
+      "seconds": 6.9
+    },
+    {
+      "id": "d28",
+      "after": "d27",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM reviews r JOIN products p ON p.product_id = r.product_id WHERE p.category_id IN (SELECT category_id FROM categories WHERE name = 'Toys');",
+      "stand_alone": null,
+      "seconds": 7.2
+    },
+    {
+      "id": "d29",
+      "after": "d28",
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM products WHERE category_id IN (SELECT category_id FROM categories WHERE name LIKE 'Clothing%')",
+      "stand_alone": null,
+      "seconds": 6.0
+    },
+    {
+      "id": "d30",
+      "after": "d29",
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS num_customers\nFROM orders\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM customers\n    WHERE country = 'United Kingdom'\n)",
+      "stand_alone": null,
+      "seconds": 8.0
+    },
+    {
+      "id": "d31",
+      "after": "d30",
+      "correct": false,
+      "sql": "SELECT p.name, SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nJOIN products p ON p.product_id = oi.product_id\nWHERE o.status = 'delivered'\nGROUP BY p.product_id\nORDER BY total_quantity DESC\nLIMIT 1 OFFSET 1;",
+      "stand_alone": null,
+      "seconds": 26.3
+    },
+    {
+      "id": "d32",
+      "after": "d31",
+      "correct": true,
+      "sql": "SELECT c.first_name, c.last_name, COUNT(*) AS num_reviews\nFROM customers c\nJOIN reviews r ON r.customer_id = c.customer_id\nWHERE r.rating = 5\nGROUP BY c.customer_id\nORDER BY num_reviews DESC\nLIMIT 1;",
+      "stand_alone": null,
+      "seconds": 11.0
+    },
+    {
+      "id": "d33",
+      "after": "d32",
+      "correct": true,
+      "sql": "WITH signups AS (SELECT strftime('%Y-%m', signup_date) AS month, COUNT(*) AS num_signups FROM customers GROUP BY month) SELECT month, num_signups\nFROM signups\nWHERE num_signups = (SELECT MAX(num_signups) FROM signups WHERE month < (SELECT month FROM signups ORDER BY num_signups DESC LIMIT 1))\nORDER BY num_signups DESC, month;",
+      "stand_alone": null,
+      "seconds": 14.8
+    },
+    {
+      "id": "d34",
+      "after": "d33",
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT customer_id) AS num_customers\nFROM customers\nWHERE customer_id NOT IN (SELECT DISTINCT customer_id FROM reviews)\nAND customer_id IN (SELECT DISTINCT customer_id FROM orders);",
+      "stand_alone": null,
+      "seconds": 8.3
+    },
+    {
+      "id": "d35",
+      "after": "d34",
+      "correct": false,
+      "sql": "SELECT p.name\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.country = 'France'\n  AND p.product_id NOT IN (SELECT product_id FROM order_items oi2 JOIN orders o2 ON o2.order_id = oi2.order_id JOIN customers c2 ON c2.customer_id = o2.customer_id WHERE c2.country = 'India')",
+      "stand_alone": null,
+      "seconds": 14.9
+    },
+    {
+      "id": "d36",
+      "after": "d35",
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT product_id) AS num_products\nFROM (\n    SELECT product_id\n    FROM reviews\n    WHERE rating = 1\n    INTERSECT\n    SELECT product_id\n    FROM reviews\n    WHERE rating = 5\n);",
+      "stand_alone": null,
+      "seconds": 9.4
+    },
+    {
+      "id": "d37",
+      "after": "d36",
+      "correct": false,
+      "sql": "SELECT CAST(COUNT(DISTINCT order_items.product_id) AS REAL) / COUNT(*) * 100.00 AS avg_products_per_order\nFROM order_items\nJOIN orders ON orders.order_id = order_items.order_id;",
+      "stand_alone": null,
+      "seconds": 7.9
+    },
+    {
+      "id": "d38",
+      "after": "d37",
+      "correct": false,
+      "sql": "SELECT MAX(TOT.quantity * TOT.unit_price) AS highest_total_value\nFROM (\n    SELECT SUM(oi.quantity * oi.unit_price) AS quantity_total\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    GROUP BY o.order_id\n) TOT;",
+      "stand_alone": null,
+      "seconds": 20.6
+    },
+    {
+      "id": "d39",
+      "after": "d38",
+      "correct": false,
+      "sql": "SELECT ROUND(AVG(total), 2) AS avg_spent\nFROM (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total\n      FROM order_items oi\n      JOIN orders o ON o.order_id = oi.order_id\n      WHERE o.status = 'delivered'\n      GROUP BY oi.order_id);",
+      "stand_alone": null,
+      "seconds": 10.7
+    },
+    {
+      "id": "d40",
+      "after": "d39",
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS num_customers\nFROM (\n    SELECT customer_id\n    FROM orders\n    WHERE strftime('%Y', order_date) = '2024'\n    GROUP BY customer_id\n    HAVING COUNT(order_id) > 5\n);",
+      "stand_alone": null,
+      "seconds": 9.1
+    },
+    {
+      "id": "d41",
+      "after": "d40",
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM (SELECT customer_id FROM orders WHERE strftime('%Y', order_date) = '2024' GROUP BY customer_id HAVING COUNT(*) = 1)",
+      "stand_alone": null,
+      "seconds": 6.7
+    },
+    {
+      "id": "d42",
+      "after": "d41",
+      "correct": false,
+      "sql": "SELECT COUNT(*) \nFROM customers c \nJOIN reviews r ON c.customer_id = r.customer_id \nWHERE r.review_date = (SELECT MIN(review_date) FROM reviews WHERE customer_id = c.customer_id)\nAND r.rating = 5;",
+      "stand_alone": null,
+      "seconds": 8.0
+    },
+    {
+      "id": "d43",
+      "after": "d42",
+      "correct": false,
+      "sql": "SELECT MAX(o.order_id) AS most_recent_order_id\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.country = 'Brazil'\nORDER BY o.order_date DESC\nLIMIT 1;",
+      "stand_alone": null,
+      "seconds": 8.0
+    },
+    {
+      "id": "d44",
+      "after": "d43",
+      "correct": false,
+      "sql": "SELECT CAST(COUNT(DISTINCT CASE WHEN o.customer_id IS NOT NULL THEN c.customer_id ELSE NULL END) AS REAL) * 100 / COUNT(c.customer_id) AS pct_never_ordered\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id;",
+      "stand_alone": null,
+      "seconds": 9.8
+    },
+    {
+      "id": "d45",
+      "after": "d44",
+      "correct": true,
+      "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(o.order_id), 1) \nFROM orders o \nWHERE strftime('%Y', o.order_date) = '2024';",
+      "stand_alone": null,
+      "seconds": 9.1
+    }
+  ]
+}

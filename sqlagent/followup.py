@@ -1,7 +1,8 @@
 """Follow-up questions: turn "how many of them are from Brazil?" into a question that stands on its own.
 
 A small model asked to write SQL for "of them" or "it" often forgets what they refer to. Rewriting the question is
-an easier task than writing the query, so it's done first, in a call of its own.
+an easier task than writing the query, so it's done first, in a call of its own. Only for questions whose wording
+points back at the conversation: rewriting the others does more harm than good (see README).
 
 The worked examples use a small library, as in sqlagent/answerable.py, so they fit any database and can't put
 one of its real values into the question.
@@ -13,6 +14,16 @@ import re
 
 from .llm import LLM
 
+# Words that point back at an earlier question, looked for in the first sentence ("Return their names." doesn't count).
+_POINTS_BACK = re.compile(
+    r"^(and|but|or|also|now|then|same|only|just|what about|how about|instead|(sort|order) (it|them|by|from))\b"
+    r"|\b(instead|the same|ones)\b"
+    r"|\b(these|those)\b(?! (with|who|whose|that|which|of)\b)"
+    r"|^((?!,| and | as well as ).)*\b(it|they|them)\b"  # after "and", they mean something in the same sentence
+    r"|\b(from|in|to) there\b"
+    r"|\b(in|from|of|for|by|to|at|on|is|did|does|has|was) (that|this) \w+"
+    r"|^\w+ (is|are|was|were) (their|its)\b", re.IGNORECASE)
+_FIRST_SENTENCE = re.compile(r".+?[.?!](?=\s|$)", re.DOTALL)
 _QUERY = re.compile(r"```|SELECT\b|WITH\b.*\bAS\b")
 
 SYSTEM_PROMPT = (
@@ -44,6 +55,13 @@ EXAMPLES = [
     ("Which member borrowed the most books? Return the name.", "When did they join?",
      "When did the member who borrowed the most books join?"),
 ]
+
+
+def refers_back(question: str) -> bool:
+    """Does the question's wording point at an earlier one? Rewriting a question that doesn't is harmful: the model
+    works the earlier question into it, or repeats that one instead."""
+    first = _FIRST_SENTENCE.match(question.strip())
+    return bool(_POINTS_BACK.search(first.group(0) if first else question.strip()))
 
 
 def messages_for(question: str, earlier: list[str]) -> list[dict]:

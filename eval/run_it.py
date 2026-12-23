@@ -50,7 +50,7 @@ def load(split: str, which: str = "it") -> list[dict]:
 
 
 def make_agent(db: str, handling: str, model: str, llm: LLM | None) -> Agent:
-    """The settings the app would use for that database. The app's own handling is "answer+drop": "answer" with
+    """The settings the app would use for that database. The app's own handling is "answer+drop+more": "answer" with
     AgentConfig.drop_return, which is off for the others. "+more" adds earlier_owner and name_each."""
     handling, *extra = handling.split("+")
     switches = {"followups": handling, "drop_return": "drop" in extra, "earlier_owner": "more" in extra,

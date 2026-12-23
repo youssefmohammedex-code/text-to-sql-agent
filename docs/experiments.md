@@ -29,6 +29,7 @@ The full record behind the [README](../README.md): how the agent works in detail
   - [Naming the column that holds the value: more fixed, but right answers broken](#naming-the-column-that-holds-the-value-more-fixed-but-right-answers-broken)
   - ["It" looked up in the earlier answer: 27 of 33 held out instead of 22](#it-looked-up-in-the-earlier-answer-27-of-33-held-out-instead-of-22)
   - ["Return their names" left out when it no longer applies: 26 of 30 held out instead of 18](#return-their-names-left-out-when-it-no-longer-applies-26-of-30-held-out-instead-of-18)
+  - ["Each of them" and "their members": 18 of 25 held out instead of 10](#each-of-them-and-their-members-18-of-25-held-out-instead-of-10)
   - [Why the held-out answers were wrong](#why-the-held-out-answers-were-wrong)
 - [Everything that was tried](#everything-that-was-tried)
 - [Tests](#tests)
@@ -50,6 +51,7 @@ qwen2.5:3b on a laptop CPU (no GPU), about 6–8 s per question. Each held-out s
 | Follow-up questions, held out, mostly "how many of them...?" and "does it...?", after the agent's own first answer | 30 | | **70%** | [details](#of-them-and-it-80-instead-of-67-on-held-out-follow-ups) |
 | Follow-ups with "it", "they" or "there", held out, mostly other databases, after the agent's own answers | 33 | | **82%** | [details](#it-looked-up-in-the-earlier-answer-27-of-33-held-out-instead-of-22) |
 | Follow-ups about a list ("what is their average age?"), held out, mostly other databases, after the agent's own answers | 30 | | **87%** | [details](#return-their-names-left-out-when-it-no-longer-applies-26-of-30-held-out-instead-of-18) |
+| Follow-ups with "each of them" or "their members", held out, mostly other databases, after the agent's own answers | 25 | | **72%** | [details](#each-of-them-and-their-members-18-of-25-held-out-instead-of-10) |
 
 Asked something the database can't answer ("Which brand has the most products?"), the agent warned on **24 of 24** held-out shop questions and 10 of 12 on Chinook, where it otherwise makes up a result for most of them. It also wrongly doubted 2 of 90 normal shop questions and 14 of 100 on Spider ([details](#questions-the-database-cant-answer-24-of-24-caught-on-the-shop)).
 
@@ -68,7 +70,7 @@ Asked something the database can't answer ("Which brand has the most products?")
 4. **Self-correction.** When a query fails, the SQLite error goes back to the model and it tries again (2 retries by default). Optionally it also retries when a query returns no rows.
 5. **Value check.** A misspelled value doesn't cause an error: `name = 'Cosmetics'` runs fine and matches nothing. So the agent parses each query that ran with [sqlglot](https://github.com/tobymao/sqlglot), resolves table aliases, and checks every text value compared with a column (`=`, `<>`, `LIKE`, `IN`) against the database. A value that matches no row goes back to the model with the column's real values, or the closest ones for big columns. If the model repeats the same query, it's accepted, because sometimes "no match" is the right answer.
 6. **Shape check.** A query can run and return the wrong *kind* of result: every city, sorted, for "which city has the most customers", or one count per order for "how many orders...". [sqlagent/shape.py](../sqlagent/shape.py) reads two things from the question's wording: "how many / what percentage / what is the average" (not "each") wants one row, and "which ... the most / the fewest" wants only the rows that tie for first place. A result that doesn't fit goes back to the model with the reason; a repeated query is accepted.
-7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them. If "it", "they" or "there" means one thing that an earlier answer showed, the agent looks that row up and gives the model its key ([sqlagent/referent.py](../sqlagent/referent.py)). If the wording refers back in another way, the model first rewrites the question as one that stands on its own ([sqlagent/followup.py](../sqlagent/followup.py)), and gets both. An earlier "Return their names." is left out of the rewriting if the new question asks for something of its own.
+7. **Follow-up questions.** In the web app and the interactive command line, the last 3 questions and the SQL that answered them go into the prompt before the new question, so "what about 2023?" or "which of them signed up in 2024?" build on them. If "it", "they" or "there" means one thing that an earlier answer showed, the agent looks that row up and gives the model its key ([sqlagent/referent.py](../sqlagent/referent.py)). If the wording refers back in another way, the model first rewrites the question as one that stands on its own ([sqlagent/followup.py](../sqlagent/followup.py)), and gets both. An earlier "Return their names." is left out of the rewriting if the new question asks for something of its own, and "each of them" also asks for the earlier answer's columns, so the names come with the numbers.
 8. **Answer check.** Asked for SQL, a model writes SQL, even when the data isn't there: "Which product weighs the most?" returns the product with the most stock. So in the web app and the command line, the model is first asked whether the tables hold the answer at all ([sqlagent/answerable.py](../sqlagent/answerable.py)). If it says no, the agent shows what is missing. The app folds the query and its result away, the command line prints them with a warning, and neither writes a plain-language answer. `--no-answer-check` turns it off.
 9. **Fallback.** If every query failed, a bigger model (qwen2.5:7b, when it's installed) gets the question from scratch, and its answer is shown with a warning. `--no-fallback` turns it off.
 10. **Charts.** The web app draws a result next to its table when there's one clear way to read it: one label per row and one number. Years, months or days without a gap become a line, other labels become bars. Two measures, two groupings, missing values, repeated labels or rows that were cut off stay a table. These are fixed rules, with no call to the model ([sqlagent/chart.py](../sqlagent/chart.py)). On the reference answers to all 365 benchmark questions they draw 31 charts, and I read through all of them: none was misleading. They also skip a few that could have been drawn, such as counts per school grade, where the label is a number too.
@@ -139,6 +141,7 @@ python -m eval.run_followups --split test --skip-alone --handling both   # 30 he
 python -m eval.run_followups --topic-change                   # ordinary questions asked after an unrelated one
 python -m eval.run_it                                         # follow-ups with "it": the looked-up row against the rewritten question
 python -m eval.run_it --set list --handling answer answer+drop   # follow-ups about a list, with and without the earlier "Return their names."
+python -m eval.run_it --set each --handling answer+drop answer+drop+more   # "each of them" and "their members", before and after
 python -m eval.run_unanswerable                               # questions with no answer in the data, and wrong warnings
 python -m eval.run_fallback                                   # the 7B on the questions where every 3B query failed
 python -m eval.run_elsewhere                                  # values looked up in the wrong column, with and without the hint
@@ -731,9 +734,32 @@ The rule for keeping it was committed with the code before the held-out run: mor
 - **It passed, so it's on by default.** After the agent's own answers it gained eight and lost none. After the reference answers it gained eight and lost one.
 - **One of the eight is luck.** For "How many performances have they given in total?" the query counts the orchestras, and the two numbers happen to be the same.
 - **The questions were written for this problem.** They show that it's fixed, not that follow-ups in general got this much better.
-- **"Each of them" is still weak:** 2 of 4, the same as before. The model returns the hometowns without the names, or gets the join wrong.
+- **"Each of them" is still weak:** 2 of 4, the same as before. The model returns the hometowns without the names, or gets the join wrong. [Improved in the next round](#each-of-them-and-their-members-18-of-25-held-out-instead-of-10).
 - **One question it can't help:** "What is the average monthly fee their members pay?" isn't recognised as a follow-up, so it's never rewritten. I knew that before the run and left it in.
 - **What it does to the other follow-ups:** it can only reach 4 of the 69 earlier "it" conversations. After the agent's own answers one of them went from right to wrong; its first answer was already wrong. After the reference answers all four stayed right.
+
+### "Each of them" and "their members": 18 of 25 held out instead of 10
+
+Two weak spots were left in the follow-ups about a list:
+
+- **"How old is each of them?"** often returned the ages without the names. Now the rewritten question also asks for the columns of the earlier answer: "Return Name and the answer, one row for each". For "how many", it adds "including those with none", because a customer without orders goes missing when the query joins the orders.
+- **"What is the average fee their members pay?"** wasn't recognised as a follow-up, so the condition from the earlier question was lost. The hard part is telling it from "How many customers got their first order late?", where "their" means the customers in the same sentence. The new rule: it's a follow-up if none of the words before "their" or "its" names a table of the database. None of 679 ordinary questions from the benchmark files is taken for a follow-up by it.
+
+I wrote 38 new conversations ([eval/each_questions.jsonl](../eval/each_questions.jsonl)) and committed them before the fix: 13 for tuning and 25 held out, on different databases except for the shop. Eight earlier conversations that the fixes can reach joined the tuning set; they reach none of the other 136. The rule for keeping them was committed before the held-out run: more of the 25 right than before, after the agent's own answers.
+
+| Conversations | Before | Now |
+|---|---|---|
+| Tuning (21), own first answer | 7 | **16**, then 19 with "including those with none" |
+| **Held out (25), own first answer** | 10 | **18** |
+| Held out (25), reference first answer | 12 | **17** |
+| Held out, "each of them" (14), own | 8 | **11** |
+| Held out, "their" or "its" (11), own | 2 | **7** |
+| Median time, held out, own | 7.8 s | 9.6 s |
+
+- **They passed, so both are on by default.** After the agent's own answers they gained nine and lost one. The 19 is put together from two runs: the last wording was tried only on the six "how many" conversations.
+- **What it broke:** "How many staff does each of them have?" The number is in the museum's own row, but "including those with none" made the model join another table. The same hint didn't help with "How many years has each of them worked?".
+- **Two held-out questions still aren't recognised,** because they name a table before "their": "How many singers performed at their concerts?" and "How many different genres do their tracks belong to?". I saw that before the run and left the rule alone.
+- **It takes about 2 seconds longer,** because more questions are rewritten first.
 
 ### Why the held-out answers were wrong
 
@@ -786,6 +812,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 - Value check: name the column that does hold the value. It fixed more wrong columns (27 → 53 of 63 held-out runs) but broke right answers (27 → 17 of 27), kept off.
 - Follow-ups with "it": look up the row the earlier answer showed instead of working it out again. 22 → 27 of 33 held-out conversations, and about 3 times as fast.
 - Follow-ups about a list: leave out the earlier "Return their names." when the new question asks for a number. 18 → 26 of 30 held-out conversations.
+- Follow-ups with "each of them" and "their members": ask for the names too, and recognise the second kind. 10 → 18 of 25 held-out conversations.
 
 ## Tests
 
@@ -793,7 +820,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-797 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL, values that are in another column), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the rewriting, the wording rule, what "it" is looked up as, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), the charts (which results get one, and that it holds the same numbers as the table), loading your own files (types, dates, encodings, awkward names, broken files, nothing left on disk), and that the sample database is the same on every build.
+818 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL, values that are in another column), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the rewriting, the wording rule, what "it" is looked up as, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), the charts (which results get one, and that it holds the same numbers as the table), loading your own files (types, dates, encodings, awkward names, broken files, nothing left on disk), and that the sample database is the same on every build.
 
 ## Project layout
 
@@ -825,7 +852,8 @@ eval/
   run_followups.py         asks each follow-up alone, after the agent's own answer and after the reference
   it_questions.jsonl       48 conversations with "it" or "they": 15 for tuning, 33 held out
   list_questions.jsonl     48 conversations about a list: 18 for tuning, 30 held out
-  run_it.py                runs both: the looked-up row, and leaving out "Return their names."
+  each_questions.jsonl     38 conversations with "each of them" or "their": 13 for tuning, 25 held out
+  run_it.py                runs these three sets, before and after each fix
   unanswerable_questions.jsonl  60 questions the databases can't answer
   run_unanswerable.py      does the agent warn about those, and only those
   run_fallback.py          asks the bigger model the questions where every query failed

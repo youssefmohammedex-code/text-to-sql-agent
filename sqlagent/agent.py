@@ -174,8 +174,8 @@ class AgentConfig:
     followups: str = "answer"     # how a question that refers to earlier turns is asked, one of FOLLOWUPS
     drop_return: bool = True      # rewrite a follow-up without the earlier "Return their names." when it asks for
                                   # something of its own (followup.without_return)
-    earlier_owner: bool = False   # "the fee their members pay": also a follow-up (followup.owner_is_earlier)
-    name_each: bool = False       # "how old is each of them?": also ask for the names (followup.with_names)
+    earlier_owner: bool = True    # "the fee their members pay": also a follow-up (followup.owner_is_earlier)
+    name_each: bool = True        # "how old is each of them?": also ask for the names (followup.with_names)
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 

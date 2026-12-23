@@ -4,9 +4,9 @@
 
 A small local language model answers questions about a SQLite database. It writes the SQL, runs it, checks the result, and fixes its own mistakes. Everything runs offline on a laptop CPU through [Ollama](https://ollama.com): no API keys, no cloud, no cost.
 
-![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'.](docs/demo.gif)
+![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'. Asked how many orders were placed in each month of 2024, it answers with a line chart next to the table.](docs/demo.gif)
 
-*Asked about "cosmetics", the model first looks for a category that doesn't exist. The agent notices, shows it the real category names, and the second query is right. This question was picked because the fix works every time on it; [on others it doesn't](docs/experiments.md#is-the-fix-repeatable).*
+*Asked about "cosmetics", the model first looks for a category that doesn't exist. The agent notices, shows it the real category names, and the second query is right. This question was picked because the answer comes out right every time; [on others the fix is less reliable](docs/experiments.md#is-the-fix-repeatable). The second question gets a chart.*
 
 - **Works on your own data:** open a SQLite file or some CSV files in the web app. They stay on your computer.
 - **Checks its own work:** SQL errors, values that match nothing and results of the wrong shape go back to the model to fix.

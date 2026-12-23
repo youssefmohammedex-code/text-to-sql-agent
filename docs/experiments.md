@@ -227,6 +227,7 @@ Building the web app turned up a problem the single benchmark run hid. Asked abo
 | What is the most expensive cosmetics product? (t28) | 'Cosmetics' 10/10 | 'Beauty' 10 |
 
 - **The first attempt is repeatable; the retry isn't.** Even at temperature 0 with a fixed seed, the longer retry conversation doesn't come out the same every time on this CPU setup.
+- **What was asked just before matters.** Re-recording the demo in December, the cosmetics question (t28) sometimes got 'Beauty' on the first try. In 10 runs that varied what was asked before, that happened in all 4 that came right after the same question, and in none of the 6 that came after another one, where the check had to step in. The likely reason is that Ollama keeps the last prompt in its cache. It isn't the whole story: a run and a recording before those went the other way. The final answer was right in all 10.
 - **The check itself is reliable:** it caught 'Cosmetics' in all 30 runs. What varies is whether the model then picks the right value from the list.
 - **d25 counted as fixed in the benchmark run, but that was most likely the lucky 1-in-10 outcome.** So the value check's +7 points on dev is partly luck. A single run per question overstates how stable retries are, and the next benchmark improvement should run each question several times and report the spread.
 - **An idea to try:** rank the suggested values by meaning instead of alphabetically (for example with the local `nomic-embed-text` embedding model), so 'Beauty' comes first for 'Cosmetics'.

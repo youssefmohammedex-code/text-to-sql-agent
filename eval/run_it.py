@@ -2,6 +2,7 @@
 
     python -m eval.run_it                  # tuning: 15 new conversations and the 21 earlier ones on the shop
     python -m eval.run_it --split test     # 33 held out: run once, at the end
+    python -m eval.run_it --set each --handling answer+drop answer+drop+more   # "each of them", "the fee their members pay"
     python -m eval.run_it --set list --handling answer answer+drop    # follow-ups about a list: eval/list_questions.jsonl
                                        # (with --split test: 30 held out, already used)
 
@@ -26,12 +27,18 @@ from sqlagent.matching import results_match
 from sqlagent.sample_db import DEFAULT_DB
 
 QUESTIONS = Path(__file__).parent / "it_questions.jsonl"
+EACH = Path(__file__).parent / "each_questions.jsonl"
 LISTS = Path(__file__).parent / "list_questions.jsonl"
 EARLIER_LISTS = {"f12", "f33", "h16", "i14", "y31", "y32", "y33"}  # in the other sets, already used
+EARLIER_EACH = {"p13", "p14", "p18", "q11", "q23", "q24", "q25", "q26"}
 RESULTS = Path(__file__).parent / "results"
 
 
 def load(split: str, which: str = "it") -> list[dict]:
+    if which == "each":
+        seen = [{**q, "split": "dev", "kind": "earlier"} for q in load("every", "list") if q["id"] in EARLIER_EACH]
+        return [q for q in [json.loads(line) for line in EACH.read_text(encoding="utf-8").splitlines()] + seen
+                if split in (q["split"], "every")]
     if which == "list":
         new = [json.loads(line) for line in LISTS.read_text(encoding="utf-8").splitlines()]
         seen = [{**q, "split": "dev", "kind": "earlier"} for q in load("every") if q["id"] in EARLIER_LISTS]
@@ -44,22 +51,23 @@ def load(split: str, which: str = "it") -> list[dict]:
 
 def make_agent(db: str, handling: str, model: str, llm: LLM | None) -> Agent:
     """The settings the app would use for that database. The app's own handling is "answer+drop": "answer" with
-    AgentConfig.drop_return, which is off for the others."""
-    handling, _, drop = handling.partition("+")
+    AgentConfig.drop_return, which is off for the others. "+more" adds earlier_owner and name_each."""
+    handling, *extra = handling.split("+")
+    switches = {"followups": handling, "drop_return": "drop" in extra, "earlier_owner": "more" in extra,
+                "name_each": "more" in extra}
     if db == "shop":
-        return Agent(llm or OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(followups=handling, drop_return=bool(drop)))
+        return Agent(llm or OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(**switches))
     conn = open_db(db)
     found = own_data.fit(conn)
-    config = AgentConfig(few_shot=False, sample_rows=found.sample_rows, followups=handling,
-                         drop_return=bool(drop))
+    config = AgentConfig(few_shot=False, sample_rows=found.sample_rows, **switches)
     return Agent(llm or OllamaLLM(model, num_ctx=found.num_ctx), conn, config)
 
 
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_it", description=__doc__.split("\n")[0])
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
-    parser.add_argument("--set", choices=["it", "list"], default="it")
-    parser.add_argument("--handling", nargs="+", choices=[*FOLLOWUPS, "answer+drop"], default=["both", "answer"])
+    parser.add_argument("--set", choices=["it", "list", "each"], default="it")
+    parser.add_argument("--handling", nargs="+", choices=[*FOLLOWUPS, "answer+drop", "answer+drop+more"], default=["both", "answer"])
     parser.add_argument("--modes", nargs="+", choices=["own", "reference"], default=["own"])
     parser.add_argument("--ids", nargs="+")
     parser.add_argument("--model", default=DEFAULT_MODEL)

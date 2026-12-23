@@ -24,12 +24,16 @@ _POINTS_BACK = re.compile(
     r"|^((?!,| and | as well as ).)*\bof (its|their)\b(?! own\b)"
     r"|\b(in|from|of|for|by|to|at|on|is|did|does|has|was) (that|this) \w+"
     r"|^\w+ (is|are|was|were) (their|its)\b", re.IGNORECASE)
+_WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 FIRST_SENTENCE = re.compile(r".+?[.?!](?=\s|$)", re.DOTALL)
 # A question that says itself what it wants. "Which of them...", "what about..." and "sort them" leave that to the earlier one,
 # and "how old is each of them?" needs the earlier names next to the ages.
 _WANTS_ITS_OWN = re.compile(r"^((and|but|so|also|then|now),? )*(how|what|when|where|who)\b(?! about\b)", re.IGNORECASE)
 _PER_ITEM = re.compile(r"\b(each|every|per)\b", re.IGNORECASE)
 _WHAT_TO_RETURN = re.compile(r"\s+(return|show|give|list|include)\b.*?[.?!](?=\s|$)", re.IGNORECASE | re.DOTALL)
+_EACH_OF_THEM = re.compile(r"\b(each|every) (one\b|of (them|those|these)\b)", re.IGNORECASE)
+_OWNER = re.compile(r"^(how|what|which|who|when|where)\b(?P<before>((?!,| and ).)*?)\b(their|its)\b", re.IGNORECASE)
+_EACH_ONE = re.compile(r"^((?!,| and ).)*\b(each|every) one\b", re.IGNORECASE)
 _QUERY = re.compile(r"```|SELECT\b|WITH\b.*\bAS\b")
 
 SYSTEM_PROMPT = (
@@ -68,6 +72,39 @@ def refers_back(question: str) -> bool:
     works the earlier question into it, or repeats that one instead."""
     first = FIRST_SENTENCE.match(question.strip())
     return bool(_POINTS_BACK.search(first.group(0) if first else question.strip()))
+
+
+def owner_is_earlier(question: str, tables: list[str]) -> bool:
+    """Does "their" or "its" (or "each one") mean something from an earlier question? "What is the average fee their
+    members pay?" does. "How many customers got their first order late?" names the owner itself, and an owner is nearly
+    always something the database has a table for."""
+    first = FIRST_SENTENCE.match(question.strip())
+    first = first.group(0) if first else question.strip()
+    found = _OWNER.match(first)
+    if not found:
+        return bool(_EACH_ONE.match(first))
+    things = {_singular(w) for t in tables for w in _WORDS.findall(t)}
+    return not things & {_singular(w) for w in _WORDS.findall(found["before"])}
+
+
+def asks_about_each(question: str) -> bool:
+    first = FIRST_SENTENCE.match(question.strip())
+    return bool(_EACH_OF_THEM.search(first.group(0) if first else question))
+
+
+def with_names(question: str, columns: list[str]) -> str:
+    """The question, asking for the earlier answer's columns too: ages without the names say little."""
+    first = FIRST_SENTENCE.match(question)
+    end = first.end() if first else len(question)
+    kept = question[:end] + _WHAT_TO_RETURN.sub("", question[end:])
+    # counted over a join, a customer without orders goes missing
+    none = ", including those with none (LEFT JOIN)" if re.match(r"(and |but )?how many\b", question, re.IGNORECASE) else ""
+    return f"{kept} Return {', '.join(columns)} and the answer, one row for each{none}."
+
+
+def _singular(word: str) -> str:
+    word = word.lower()
+    return word[:-3] + "y" if word.endswith("ies") else word[:-1] if word.endswith("s") and not word.endswith("ss") else word
 
 
 def without_return(question: str, earlier: list[str]) -> list[str]:

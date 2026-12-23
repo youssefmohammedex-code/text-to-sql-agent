@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import sqlglot
@@ -37,24 +38,25 @@ class Referent:
         return f"{self.shown} (the row of {self.table} with {self.key})" if self.key else self.shown
 
 
-def points_at_one(question: str) -> bool:
+def points_at_one(question: str, refers: Callable[[str], bool] = refers_back) -> bool:
     first = FIRST_SENTENCE.match(question.strip())
     first = first.group(0) if first else question
-    return refers_back(question) and bool(_ONE.search(first)) and not _SOME.search(first)
+    return refers(question) and bool(_ONE.search(first)) and not _SOME.search(first)
 
 
-def find_referent(conn: sqlite3.Connection, question: str, history: list[tuple[str, str]]) -> Referent | None:
+def find_referent(conn: sqlite3.Connection, question: str, history: list[tuple[str, str]],
+                  refers: Callable[[str], bool] = refers_back) -> Referent | None:
     """What the question's "it" most likely means, or None when no earlier answer is a single thing.
 
     After "How much does it cost?", another "it" still means the thing before that, not the price; "that country" and
     "there" mean the latest answer that names something."""
-    if not points_at_one(question):
+    if not points_at_one(question, refers):
         return None
     latest = bool(_LATEST.search(question))
     turns = list(history)
     while turns:
         earlier, sql = turns.pop()
-        carried_on = bool(turns) and points_at_one(earlier)
+        carried_on = bool(turns) and points_at_one(earlier, refers)
         if carried_on and not latest:
             continue
         found = _answer(conn, sql)

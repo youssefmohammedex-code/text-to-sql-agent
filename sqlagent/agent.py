@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
-from .followup import refers_back, stand_alone, without_return
+from .followup import asks_about_each, owner_is_earlier, refers_back, stand_alone, with_names, without_return
 from .llm import LLM, LLMError
 from .matching import normalize
 from .referent import Referent, find_referent
@@ -174,6 +174,8 @@ class AgentConfig:
     followups: str = "answer"     # how a question that refers to earlier turns is asked, one of FOLLOWUPS
     drop_return: bool = True      # rewrite a follow-up without the earlier "Return their names." when it asks for
                                   # something of its own (followup.without_return)
+    earlier_owner: bool = False   # "the fee their members pay": also a follow-up (followup.owner_is_earlier)
+    name_each: bool = False       # "how old is each of them?": also ask for the names (followup.with_names)
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 
@@ -275,7 +277,7 @@ class Agent:
         topic = " ".join([q for q, _ in earlier] + [question])
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(topic))}]
         examples = self.examples_for(question)
-        handling = self.config.followups if earlier and refers_back(question) else "turns"
+        handling = self.config.followups if earlier and self._refers_back(question) else "turns"
         if examples and handling not in ("turns", "rewrite"):
             shown = "\n\n".join(f"Question: {q}\n```sql\n{sql}\n```" for q, sql in examples)
             messages[0]["content"] += "\n\n" + EXAMPLES_PROMPT.format(examples=shown)
@@ -303,15 +305,19 @@ class Agent:
         earlier = [q for q, sql in (history or [])[-MAX_HISTORY:] if sql]
         referent = None
         if self.config.followups in ("answer", "answer_only"):
-            referent = find_referent(self.conn, question, [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql])
+            referent = find_referent(self.conn, question, [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql],
+                                     self._refers_back)
         if referent:
             question = REFERENT_PROMPT.format(question=question, referent=referent.describe(),
                                               condition=referent.key or referent.shown)
             history = None if self.config.followups == "answer_only" else history
-        elif self.config.followups in ("rewrite", "both", "answer", "answer_only") and earlier and refers_back(question):
+        elif self.config.followups in ("rewrite", "both", "answer", "answer_only") and earlier and self._refers_back(question):
             started = time.perf_counter()
             before = without_return(question, earlier) if self.config.drop_return else earlier
             rewritten = stand_alone(self.llm, question, before)
+            if self.config.name_each and asks_about_each(question):
+                names = self._list_columns([sql for _, sql in history if sql][-1])
+                rewritten = with_names(rewritten, names) if names else rewritten
             rewrite_seconds = time.perf_counter() - started
             if self.config.followups == "rewrite":
                 question, history = rewritten, None  # the question holds all it needs from the conversation
@@ -328,6 +334,21 @@ class Agent:
         result.question, result.stand_alone, result.rewrite_seconds = asked, rewritten, rewrite_seconds
         result.referent = referent
         return result
+
+    def _refers_back(self, question: str) -> bool:
+        if refers_back(question) or not self.config.earlier_owner:
+            return refers_back(question)
+        tables = [t for (t,) in self.conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        return owner_is_earlier(question, tables)
+
+    def _list_columns(self, sql: str) -> list[str]:
+        """The columns of an earlier answer that listed several things, if they have plain names."""
+        try:
+            result = run_query(self.conn, sql)
+        except QueryError:
+            return []
+        plain = all(name.isidentifier() for name in result.columns)
+        return result.columns if len(result.rows) > 1 and plain else []
 
     def _fall_back(self, question: str, history: list[tuple[str, str]] | None, failed: AgentResult) -> AgentResult:
         """Ask the bigger model from scratch: the failed queries aren't shown, so it can't inherit their mistakes.

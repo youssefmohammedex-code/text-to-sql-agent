@@ -7,7 +7,15 @@ import pytest
 from eval import run_eval, run_followups, run_unanswerable
 from sqlagent.agent import FEW_SHOT, FOLLOWUPS, MAX_HISTORY, PATTERN_SHOT, Agent, AgentConfig
 from sqlagent.db import run_query
-from sqlagent.followup import EXAMPLES, refers_back, stand_alone, without_return
+from sqlagent.followup import (
+    EXAMPLES,
+    asks_about_each,
+    owner_is_earlier,
+    refers_back,
+    stand_alone,
+    with_names,
+    without_return,
+)
 from sqlagent.matching import results_match
 
 CONVERSATIONS = run_followups.load()
@@ -249,3 +257,44 @@ def test_the_agent_drops_it_only_if_told_to(conn, fake_llm):
         history = [(LIST, "SELECT 1 UNION SELECT 2")]
         Agent(llm, conn, AgentConfig(drop_return=drop)).ask("What is their average age?", history=history)
         assert ("Return their names." in llm.calls[0][-1]["content"]) != drop
+
+
+# ---- "their members", "each of them" ----------------------------------------------------------------------
+
+TABLES = ["branches", "members", "order_items", "Categories"]
+
+
+@pytest.mark.parametrize("question", [
+    "What is the average fee their members pay?", "How many stars do its reviews give?", "How many members does each one have?",
+])
+def test_an_owner_named_earlier(question):
+    assert owner_is_earlier(question, TABLES) and not refers_back(question)
+
+
+@pytest.mark.parametrize("question", [
+    "How many members paid their first fee late?", "Which category lost its best product?", "Sort names by their age.",
+    "What is the name of each town, and how many members are in each one?", "How many orders had all their items returned?",
+    "How many members are there?",
+])
+def test_an_owner_named_in_the_question(question):
+    assert not owner_is_earlier(question, TABLES)
+
+
+def test_each_of_them_gets_the_names_of_the_earlier_answer(conn, fake_llm):
+    assert asks_about_each("How old is each of them?") and not asks_about_each("How many orders are there in each month?")
+    assert with_names("How old is each singer? Return their ages.", ["name"]) == (
+        "How old is each singer? Return name and the answer, one row for each.")
+    assert with_names("How many songs does each have?", ["name"]).endswith("one row for each, including those with none (LEFT JOIN).")
+    for on, sql, asked in ((True, "SELECT name FROM products", True), (False, "SELECT name FROM products", False),
+                           (True, "SELECT name FROM products LIMIT 1", False), (True, "SELECT COUNT(*) FROM products", False)):
+        llm = fake_llm("How much is each product?", sql_reply("SELECT 7"))
+        Agent(llm, conn, AgentConfig(name_each=on)).ask("How much is each of them?", history=[("Which products? Return names.", sql)])
+        assert ("Return name and the answer" in llm.calls[-1][-1]["content"]) == asked
+
+
+def test_the_wider_rule_is_a_switch(conn, fake_llm):
+    history = [("Which products cost more than 100? Return their names.", "SELECT name FROM products WHERE price > 100")]
+    for on in (False, True):
+        llm = fake_llm(*["Full?"] * on, sql_reply("SELECT 7"))
+        result = Agent(llm, conn, AgentConfig(earlier_owner=on)).ask("How many stars do their reviews give?", history=history)
+        assert result.stand_alone == ("Full?" if on else None)

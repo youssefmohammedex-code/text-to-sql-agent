@@ -1,0 +1,188 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "dev",
+ "summary": {
+  "answer+drop+more, own": {
+   "all": "5 of 6",
+   "each": "3 of 4",
+   "earlier": "2 of 2",
+   "median seconds": 14.6
+  }
+ },
+ "conversations": [
+  {
+   "id": "r03",
+   "split": "dev",
+   "kind": "each",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which singers were born before 1948? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Birth_Year<1948"
+    },
+    {
+     "question": "How many songs does each of them have?",
+     "sql": "SELECT s.Name,COUNT(g.Song_ID) FROM singer s LEFT JOIN song g USING(Singer_ID) WHERE s.Birth_Year<1948 GROUP BY s.Singer_ID"
+    }
+   ],
+   "context_forgotten": "SELECT s.Name,COUNT(g.Song_ID) FROM singer s LEFT JOIN song g USING(Singer_ID) GROUP BY s.Singer_ID",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": true,
+     "sql": "SELECT S.Name, COUNT(song.Song_ID) AS NumberOfSongs\nFROM singer AS S\nLEFT JOIN song AS song ON S.Singer_ID = song.Singer_ID\nWHERE S.Birth_Year < 1948\nGROUP BY S.Name",
+     "history": [],
+     "stand_alone": "How many songs does each of the singers who were born before 1948 have? Return Name and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 16.3
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Birth_Year < 1948",
+   "first_right": true
+  },
+  {
+   "id": "r05",
+   "split": "dev",
+   "kind": "each",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which countries are in the Southern Africa region? Return their names.",
+     "sql": "SELECT Name FROM country WHERE Region='Southern Africa'"
+    },
+    {
+     "question": "How many cities are listed for each of them?",
+     "sql": "SELECT c.Name,COUNT(t.ID) FROM country c LEFT JOIN city t ON t.CountryCode=c.Code WHERE c.Region='Southern Africa' GROUP BY c.Code"
+    }
+   ],
+   "context_forgotten": "SELECT c.Name,COUNT(t.ID) FROM country c LEFT JOIN city t ON t.CountryCode=c.Code GROUP BY c.Code",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": true,
+     "sql": "SELECT c.Name, COUNT(city.ID) AS CityCount\nFROM country c\nLEFT JOIN city ON c.Code = city.CountryCode\nWHERE c.Region = 'Southern Africa'\nGROUP BY c.Name",
+     "history": [],
+     "stand_alone": "How many cities are listed for each country in the Southern Africa region? Return Name and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 9.5
+    }
+   },
+   "first_sql": "SELECT Name FROM country WHERE Region = 'Southern Africa'",
+   "first_right": true
+  },
+  {
+   "id": "r06",
+   "split": "dev",
+   "kind": "each",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customers live in Toronto? Return their first and last names.",
+     "sql": "SELECT first_name,last_name FROM customers WHERE city='Toronto'"
+    },
+    {
+     "question": "How many orders has each of them placed?",
+     "sql": "SELECT first_name,last_name,COUNT(o.order_id) FROM customers c LEFT JOIN orders o USING(customer_id) WHERE city='Toronto' GROUP BY c.customer_id"
+    }
+   ],
+   "context_forgotten": "SELECT first_name,last_name,COUNT(o.order_id) FROM customers c LEFT JOIN orders o USING(customer_id) GROUP BY c.customer_id",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": true,
+     "sql": "SELECT c.first_name, c.last_name, COUNT(o.order_id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Toronto'\nGROUP BY c.customer_id\nORDER BY c.customer_id;",
+     "history": [],
+     "stand_alone": "How many orders has each customer who lives in Toronto placed? Return first_name, last_name and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 14.6
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE city = 'Toronto';",
+   "first_right": true
+  },
+  {
+   "id": "r07",
+   "split": "dev",
+   "kind": "each",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which products in the Sports category cost more than 50? Return their names.",
+     "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Sports' AND p.price>50"
+    },
+    {
+     "question": "How many units of each one are in stock?",
+     "sql": "SELECT p.name,p.stock FROM products p JOIN categories c USING(category_id) WHERE c.name='Sports' AND p.price>50"
+    }
+   ],
+   "context_forgotten": "SELECT name,stock FROM products",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": false,
+     "sql": "SELECT p.name, COALESCE(S, 0) AS stock_units\nFROM products p\nLEFT JOIN (\n    SELECT product_id, SUM(stock) AS S\n    FROM products p JOIN categories c ON c.category_id = p.category_id\n    WHERE c.name = 'Sports' AND p.price > 50\n    GROUP BY product_id\n) subq ON subq.product_id = p.product_id;",
+     "history": [],
+     "stand_alone": "How many units of each product in the Sports category that costs more than 50 are in stock? Return name and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 19.3
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Sports' AND p.price > 50;",
+   "first_right": true
+  },
+  {
+   "id": "q25",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which car makers are from Germany? Return their full names.",
+     "sql": "SELECT FullName FROM car_makers WHERE Country=(SELECT CountryId FROM countries WHERE CountryName='germany')"
+    },
+    {
+     "question": "How many models does each of them make?",
+     "sql": "SELECT m.FullName,COUNT(l.ModelId) FROM car_makers m LEFT JOIN model_list l ON l.Maker=m.Id WHERE m.Country=(SELECT CountryId FROM countries WHERE CountryName='germany') GROUP BY m.Id"
+    }
+   ],
+   "context_forgotten": "SELECT m.FullName,COUNT(l.ModelId) FROM car_makers m LEFT JOIN model_list l ON l.Maker=m.Id GROUP BY m.Id",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": true,
+     "sql": "SELECT cm.FullName, COUNT(ml.ModelId) AS NumberOfModels\nFROM car_makers cm\nLEFT JOIN model_list ml ON cm.Id = ml.Maker\nWHERE cm.Country = (SELECT CountryId FROM countries WHERE CountryName = 'germany')\nGROUP BY cm.FullName",
+     "history": [],
+     "stand_alone": "How many models does each car maker from Germany make? Return FullName and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 10.6
+    }
+   },
+   "first_sql": "SELECT FullName FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE CountryName = 'germany')",
+   "first_right": true
+  },
+  {
+   "id": "q26",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "network_1",
+   "turns": [
+    {
+     "question": "Which high schoolers are in grade 12? Return their names.",
+     "sql": "SELECT name FROM Highschooler WHERE grade=12"
+    },
+    {
+     "question": "How many friends does each of them have?",
+     "sql": "SELECT h.name,COUNT(f.friend_id) FROM Highschooler h LEFT JOIN Friend f ON f.student_id=h.ID WHERE h.grade=12 GROUP BY h.ID"
+    }
+   ],
+   "context_forgotten": "SELECT h.name,COUNT(f.friend_id) FROM Highschooler h LEFT JOIN Friend f ON f.student_id=h.ID GROUP BY h.ID",
+   "answers": {
+    "answer+drop+more, own": {
+     "right": true,
+     "sql": "SELECT H.name, COUNT(F.student_id) as num_friends\nFROM Highschooler H\nLEFT JOIN Friend F ON H.ID = F.student_id\nWHERE H.grade = '12'\nGROUP BY H.ID",
+     "history": [],
+     "stand_alone": "How many friends does each of the high schoolers in grade 12 have? Return name and the answer, one row for each, including those with none (LEFT JOIN).",
+     "referent": null,
+     "seconds": 10.1
+    }
+   },
+   "first_sql": "SELECT name FROM Highschooler WHERE grade = '12'",
+   "first_right": true
+  }
+ ]
+}

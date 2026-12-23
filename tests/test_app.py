@@ -60,6 +60,17 @@ def test_a_question_shows_answer_table_and_sql(app):
     assert not REPLIES
 
 
+def test_a_result_worth_drawing_gets_a_chart_next_to_its_table(app):
+    REPLIES.extend(["YES", "SELECT country, COUNT(*) AS n FROM customers GROUP BY country", "Eight countries.",
+                    "YES", "SELECT COUNT(*) FROM customers", "220 customers."])
+    app.chat_input[0].set_value("How many customers are there in each country?").run()
+    assert not app.exception
+    assert len(app.get("vega_lite_chart")) == 1 and len(app.dataframe[0].value) == 8
+    app.chat_input[0].set_value("How many customers are there?").run()
+    assert not app.exception and not REPLIES
+    assert len(app.get("vega_lite_chart")) == 1 and len(app.dataframe) == 2
+
+
 def test_value_check_retry_is_shown(app):
     wrong = ("SELECT p.name, p.price FROM products p JOIN categories c ON c.category_id = p.category_id "
              "WHERE c.name = 'Cosmetics' ORDER BY p.price DESC LIMIT 1")

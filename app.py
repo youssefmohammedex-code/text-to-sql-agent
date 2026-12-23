@@ -14,6 +14,7 @@ import streamlit as st
 from sqlagent import llm as llm_module
 from sqlagent import own_data
 from sqlagent.agent import Agent, AgentConfig
+from sqlagent.chart import pick_chart, vega_spec
 from sqlagent.db import connect, describe_schema
 from sqlagent.llm import DEFAULT_MODEL, FALLBACK_MODEL, LLMError
 from sqlagent.sample_db import DEFAULT_DB, build
@@ -97,7 +98,13 @@ def show_result(entry: dict) -> None:
         if entry["answer"]:
             st.markdown(entry["answer"])
         table = pd.DataFrame(entry["rows"], columns=entry["columns"])
-        st.dataframe(table, hide_index=True, width="content")
+        chart = pick_chart(entry["columns"], entry["rows"], entry["truncated"])
+        if chart:
+            left, right = st.columns([3, 2])
+            left.vega_lite_chart(pd.DataFrame({"label": chart.labels, "value": chart.values}), vega_spec(chart), width="stretch")
+            right.dataframe(table, hide_index=True, width="content")
+        else:
+            st.dataframe(table, hide_index=True, width="content")
         if entry["truncated"]:
             st.caption("Only the first rows are shown.")
     st.code(entry["sql"] or "-- no query", language="sql", wrap_lines=True)

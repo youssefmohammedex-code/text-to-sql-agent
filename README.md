@@ -11,6 +11,7 @@ A small local language model answers questions about a SQLite database. It write
 - **Works on your own data:** open a SQLite file or some CSV files in the web app. They stay on your computer.
 - **Checks its own work:** SQL errors, values that match nothing and results of the wrong shape go back to the model to fix.
 - **Holds a conversation:** "How many of them are from Brazil?" builds on the question before it.
+- **Draws a chart when it helps:** a line for months or years, bars for categories. Everything else stays a table.
 - **Says when it can't answer:** if the data isn't in the database, it warns instead of passing off a made-up result.
 - **Safe to run:** the database is opened read-only, and slow queries are stopped.
 - **Measured:** 160 follow-up conversations, 60 unanswerable questions and 365 questions with reference answers, from three sources.
@@ -133,7 +134,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 770 tests, no Ollama needed
+python -m pytest -q                   # 797 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 

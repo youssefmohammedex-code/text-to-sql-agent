@@ -96,6 +96,18 @@ def test_a_follow_up_sees_the_earlier_question_and_its_sql(app):
     assert "follow-up" in app.chat_input[0].placeholder
 
 
+def test_the_app_shows_what_it_was_taken_to_mean(app):
+    next(c for c in app.checkbox if c.label == "Plain-language answer").uncheck().run()
+    REPLIES.extend(["YES", "```sql\nSELECT name FROM products WHERE product_id = 4\n```",
+                    "YES", "```sql\nSELECT COUNT(*) FROM reviews WHERE product_id = 4\n```"])
+    app.chat_input[0].set_value("Which product has the ID 4? Return its name.").run()
+    app.chat_input[0].set_value("How many reviews does it have?").run()
+    assert not app.exception and not REPLIES
+    [caption] = [c.value for c in app.caption if "Taken from the earlier answer" in c.value]
+    assert "(the row of products with product_id = 4)" in caption
+    assert "product_id = 4" in SENT[-1][-1]["content"]
+
+
 def test_follow_ups_can_be_switched_off(app):
     next(c for c in app.checkbox if c.label == "Follow-up questions").uncheck().run()
     ask_twice(app)

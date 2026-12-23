@@ -57,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
                 history.append((question, result.sql))
             if result.stand_alone and result.stand_alone != question:
                 print(f"\nUnderstood as: {result.stand_alone}")
+            if result.referent:
+                print(f"\nTaken from the earlier answer: {result.referent.describe()}")
             if result.missing:
                 print(f"\nThe database doesn't seem to hold the answer: {result.missing}")
                 if result.ok:

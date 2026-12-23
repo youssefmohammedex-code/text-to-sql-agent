@@ -75,6 +75,8 @@ def show_entry(entry: dict) -> None:
     with st.chat_message("assistant"):
         if entry["stand_alone"] and entry["stand_alone"] != entry["question"]:
             st.caption(f"Understood as: {entry['stand_alone']}")
+        if entry["referent"]:
+            st.caption(f"Taken from the earlier answer: `{entry['referent']}`")
         if entry["missing"]:
             st.warning(f"The database doesn't seem to hold the answer: {entry['missing']}")
             with st.expander("Show the query and its result anyway"):
@@ -113,6 +115,7 @@ def ask(agent: Agent, question: str, model: str, explain: bool, history: list[tu
     entry = {
         "question": question, "model": model, "sql": result.sql, "error": result.error,
         "missing": result.missing, "fallback": result.fallback, "stand_alone": result.stand_alone,
+        "referent": result.referent.describe() if result.referent else None,
         "attempts": [asdict(a) for a in result.attempts], "seconds": result.seconds,
         "columns": result.result.columns if result.ok else [], "rows": result.result.rows if result.ok else [],
         "truncated": result.result.truncated if result.ok else False, "answer": None,

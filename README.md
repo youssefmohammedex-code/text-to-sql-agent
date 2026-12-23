@@ -13,11 +13,11 @@ A small local language model answers questions about a SQLite database. It write
 - **Holds a conversation:** "How many of them are from Brazil?" builds on the question before it.
 - **Says when it can't answer:** if the data isn't in the database, it warns instead of passing off a made-up result.
 - **Safe to run:** the database is opened read-only, and slow queries are stopped.
-- **Measured:** 64 follow-up conversations, 60 unanswerable questions and 365 questions with reference answers, from three sources.
+- **Measured:** 112 follow-up conversations, 60 unanswerable questions and 365 questions with reference answers, from three sources.
 
 ## Results
 
-qwen2.5:3b (3 billion parameters) on a laptop CPU, about 6–8 seconds per question (17 for a follow-up). An answer counts only if its result matches a reference query's. **Held out** means the questions were kept away from tuning and first run once the work they measure was finished.
+qwen2.5:3b (3 billion parameters) on a laptop CPU, about 6–8 seconds per question (17 for a follow-up that has to be rewritten first). An answer counts only if its result matches a reference query's. **Held out** means the questions were kept away from tuning and first run once the work they measure was finished.
 
 | Held-out question set | Questions | Accuracy |
 |---|---|---|
@@ -26,10 +26,12 @@ qwen2.5:3b (3 billion parameters) on a laptop CPU, about 6–8 seconds per quest
 | Chinook, a database it was never tuned on | 30 | [**60%**](docs/experiments.md#a-second-database-the-agent-was-never-tuned-on-chinook-60) |
 | [Spider](https://yale-lily.github.io/spider), a public benchmark, on 10 unseen databases | 100 | [**64%**](docs/experiments.md#spider-a-public-benchmark-64-on-held-out-databases) |
 | Follow-up questions, after the agent's own first answer | 30 | [**70%**](docs/experiments.md#of-them-and-it-80-instead-of-67-on-held-out-follow-ups) |
+| Follow-ups with "it" or "they", mostly on other databases | 33 | [**82%**](docs/experiments.md#it-looked-up-in-the-earlier-answer-27-of-33-held-out-instead-of-22) |
 | Questions the shop database can't answer: warned | 24 | [**24 of 24**](docs/experiments.md#questions-the-database-cant-answer-24-of-24-caught-on-the-shop) |
 
 ### What I learned
 
+- **Don't make a small model redo work.** Asked "how many reviews does it have?", it had to find "it" again inside the new query. Looking up the row it had just found took such follow-ups [from 22 to 27 of 33](docs/experiments.md#it-looked-up-in-the-earlier-answer-27-of-33-held-out-instead-of-22), about three times as fast.
 - **What helped:** feeding errors back to the model (+15 points) and showing it worked examples (+15), each measured by [switching it off](docs/experiments.md#which-features-matter-ablations).
 - **What didn't:** [showing only the relevant tables](docs/experiments.md#table-selection-half-the-prompt-no-gain), [a majority vote of 5 queries](docs/experiments.md#majority-vote-the-model-is-consistently-wrong-not-randomly-wrong), [more examples](docs/experiments.md#worked-examples-for-the-hard-patterns-no-net-gain) and [a coding model](docs/experiments.md#which-model-accuracy-against-speed). Each gave no clear gain, so none is on by default.
 - **Where it fails:** questions with several steps. The most common mistake is [calculating at the wrong level](docs/experiments.md#why-the-held-out-answers-were-wrong), such as averaging over the items in an order instead of over orders. Easy questions score 74–100% on these sets, hard ones 23–46%.
@@ -112,7 +114,7 @@ docker run --rm --network host -e OLLAMA_HOST=http://127.0.0.1:11434 sql-agent
 %%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 40}}}%%
 flowchart TD
     Q[Question] --> S[Model writes a query]
-    Q -- "refers back" --> W[Rewrite as a full question] --> S
+    Q -- "refers back" --> W[Look up what 'it' is, or rewrite as a full question] --> S
     S --> X[Run it read-only, check the result]
     X -- "problem: up to 2 retries" --> S
     X -- "fine" --> A[Table and answer]
@@ -121,7 +123,7 @@ flowchart TD
 
 1. **Prompt:** the model sees the tables, some real values and rows, and (on the sample shop) three worked examples.
 2. **Run and check:** a query that fails goes back with the error. A query that runs is checked for text values that match nothing in the database, and for a result that doesn't fit the question, such as 59 rows for "how many".
-3. **Follow-ups:** a question that refers back is first rewritten as a full question.
+3. **Follow-ups:** if "it" means something the last answer showed, the agent looks up that row and gives the model its ID. Other questions that refer back are first rewritten as full questions.
 4. **Answer check:** the model is also asked whether the database holds the answer at all, and the app warns if not.
 5. **Fallback:** if every query failed, a bigger model is asked, and its answer carries a warning.
 
@@ -130,7 +132,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 702 tests, no Ollama needed
+python -m pytest -q                   # 746 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 

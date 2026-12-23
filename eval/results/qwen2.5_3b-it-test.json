@@ -1,0 +1,1857 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "test",
+ "summary": {
+  "both, own": {
+   "all": "22 of 33",
+   "chain": "3 of 5",
+   "group": "5 of 5",
+   "many": "2 of 3",
+   "one": "6 of 13",
+   "other": "4 of 4",
+   "same-name": "2 of 3",
+   "median seconds": 10.0
+  },
+  "answer, own": {
+   "all": "27 of 33",
+   "chain": "3 of 5",
+   "group": "5 of 5",
+   "many": "2 of 3",
+   "one": "12 of 13",
+   "other": "3 of 4",
+   "same-name": "2 of 3",
+   "median seconds": 3.6
+  },
+  "both, reference": {
+   "all": "22 of 33",
+   "chain": "2 of 5",
+   "group": "4 of 5",
+   "many": "2 of 3",
+   "one": "7 of 13",
+   "other": "4 of 4",
+   "same-name": "3 of 3",
+   "median seconds": 8.7
+  },
+  "answer, reference": {
+   "all": "28 of 33",
+   "chain": "5 of 5",
+   "group": "5 of 5",
+   "many": "2 of 3",
+   "one": "12 of 13",
+   "other": "2 of 4",
+   "same-name": "2 of 3",
+   "median seconds": 3.4
+  }
+ },
+ "conversations": [
+  {
+   "id": "y01",
+   "split": "test",
+   "kind": "one",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which stadium has the highest average attendance? Return its name.",
+     "sql": "SELECT Name FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Average DESC LIMIT 1)"
+    },
+    {
+     "question": "How many people does it hold?",
+     "sql": "SELECT Capacity FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Average DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Capacity FROM stadium",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT Name, MAX(Average) AS Capacity FROM stadium GROUP BY Name ORDER BY MAX(Average) DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "How many people does the stadium with the highest average attendance hold? Return its name.",
+     "referent": null,
+     "seconds": 6.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Capacity FROM stadium WHERE Stadium_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Stark''s Park' (the row of stadium with Stadium_ID = 1)",
+     "seconds": 3.0
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT Name FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Average DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many people does the stadium with the highest average attendance hold? Return its name.",
+     "referent": null,
+     "seconds": 6.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Capacity FROM stadium WHERE Stadium_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Stark''s Park' (the row of stadium with Stadium_ID = 1)",
+     "seconds": 3.0
+    }
+   },
+   "first_sql": "SELECT Name FROM stadium WHERE Average = (SELECT MAX(Average) FROM stadium)",
+   "first_right": true
+  },
+  {
+   "id": "y02",
+   "split": "test",
+   "kind": "one",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which stadium hosted the most concerts? Return its name.",
+     "sql": "SELECT Name FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM concert GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which concerts were held there? Return their names.",
+     "sql": "SELECT concert_Name FROM concert WHERE Stadium_ID = (SELECT Stadium_ID FROM concert GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT concert_Name FROM concert",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT T2.concert_Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID = T2.Stadium_ID JOIN singer_in_concert AS T3 ON T2.concert_ID = T3.concert_ID WHERE T1.Name = (\n    SELECT T1.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID = T2.Stadium_ID GROUP BY T1.Stadium_ID ORDER BY COUNT(*) DESC LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "Which concerts were held at the stadium that hosted the most concerts? Return their names.",
+     "referent": null,
+     "seconds": 28.1
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT concert_Name FROM concert WHERE Stadium_ID = 2",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Somerset Park' (the row of stadium with Stadium_ID = 2)",
+     "seconds": 3.1
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT T2.concert_Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID = T2.Stadium_ID WHERE T1.Stadium_ID = (SELECT Stadium_ID FROM concert GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which concerts were held at the stadium that hosted the most concerts? Return their names.",
+     "referent": null,
+     "seconds": 18.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT concert_Name FROM concert WHERE Stadium_ID = 2",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Somerset Park' (the row of stadium with Stadium_ID = 2)",
+     "seconds": 3.1
+    }
+   },
+   "first_sql": "SELECT T1.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID = T2.Stadium_ID GROUP BY T1.Stadium_ID ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y03",
+   "split": "test",
+   "kind": "one",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Who is the youngest singer? Return the name.",
+     "sql": "SELECT Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    },
+    {
+     "question": "How many concerts did they sing in?",
+     "sql": "SELECT COUNT(*) FROM singer_in_concert WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM singer_in_concert",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*) FROM singer_in_concert JOIN singer ON singer_in_concert.Singer_ID = singer.Singer_ID ORDER BY Age ASC LIMIT 1",
+     "history": [],
+     "stand_alone": "How many concerts did the youngest singer sing in?",
+     "referent": null,
+     "seconds": 6.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM singer_in_concert WHERE Singer_ID = '6'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Tribal King' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.4
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM singer_in_concert WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many concerts did the youngest singer sing in?",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM singer_in_concert WHERE Singer_ID = '6'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Tribal King' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.3
+    }
+   },
+   "first_sql": "SELECT Name FROM singer ORDER BY Age ASC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y04",
+   "split": "test",
+   "kind": "one",
+   "db": "museum_visit",
+   "turns": [
+    {
+     "question": "Which museum has the most staff? Return its name.",
+     "sql": "SELECT Name FROM museum WHERE Museum_ID = (SELECT Museum_ID FROM museum ORDER BY Num_of_Staff DESC LIMIT 1)"
+    },
+    {
+     "question": "How many tickets were bought for it in total?",
+     "sql": "SELECT SUM(Num_of_Ticket) FROM visit WHERE Museum_ID = (SELECT Museum_ID FROM museum ORDER BY Num_of_Staff DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Num_of_Ticket) FROM visit",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT T3.Name FROM (\n    SELECT Museum_ID, SUM(Num_of_Ticket) as Total_Tickets\n    FROM visit\n    GROUP BY Museum_ID\n) AS T1\nJOIN visit AS T2 ON T1.Museum_ID = T2.Museum_ID\nJOIN museum AS T3 ON T3.Museum_ID = T2.Museum_ID\nORDER BY T1.Total_Tickets DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "How many tickets were bought in total for the museum with the most staff? Return its name.",
+     "referent": null,
+     "seconds": 14.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(Num_of_Ticket) AS Total_Tickets FROM visit WHERE Museum_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Plaza Museum' (the row of museum with Museum_ID = 1)",
+     "seconds": 3.9
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT T2.Name FROM (\n    SELECT Museum_ID FROM museum ORDER BY Num_of_Staff DESC LIMIT 1\n) AS T1 JOIN visit AS T2 ON T1.Museum_ID = T2.Museum_ID",
+     "history": [],
+     "stand_alone": "How many tickets were bought in total for the museum with the most staff? Return its name.",
+     "referent": null,
+     "seconds": 22.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Num_of_Ticket) FROM visit WHERE Museum_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Plaza Museum' (the row of museum with Museum_ID = 1)",
+     "seconds": 3.5
+    }
+   },
+   "first_sql": "SELECT Name FROM museum ORDER BY Num_of_Staff DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y05",
+   "split": "test",
+   "kind": "one",
+   "db": "museum_visit",
+   "turns": [
+    {
+     "question": "Which visitor spent the most in total? Return the name.",
+     "sql": "SELECT Name FROM visitor WHERE ID = (SELECT visitor_ID FROM visit GROUP BY 1 ORDER BY SUM(Total_spent) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is their level of membership?",
+     "sql": "SELECT Level_of_membership FROM visitor WHERE ID = (SELECT visitor_ID FROM visit GROUP BY 1 ORDER BY SUM(Total_spent) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Level_of_membership FROM visitor",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT v.Level_of_membership FROM visitor v JOIN visit t ON v.ID = t.visitor_ID GROUP BY v.ID ORDER BY SUM(t.Total_spent) DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "What is the level of membership for the visitor who spent the most in total?",
+     "referent": null,
+     "seconds": 8.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Level_of_membership FROM visitor WHERE ID = 3",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Arjen Robben' (the row of visitor with ID = 3)",
+     "seconds": 2.9
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT T2.Level_of_membership FROM (SELECT visitor_ID, SUM(Total_spent) AS Total FROM visit GROUP BY 1 ORDER BY SUM(Total_spent) DESC LIMIT 1) AS T1 JOIN visitor AS T2 ON T1.visitor_ID = T2.ID",
+     "history": [],
+     "stand_alone": "What is the level of membership for the visitor who spent the most in total?",
+     "referent": null,
+     "seconds": 10.3
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Level_of_membership FROM visitor WHERE ID = 3",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Arjen Robben' (the row of visitor with ID = 3)",
+     "seconds": 2.9
+    }
+   },
+   "first_sql": "SELECT v.Name FROM visitor v JOIN visit t ON v.ID = t.visitor_ID GROUP BY v.Name ORDER BY SUM(t.Total_spent) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y06",
+   "split": "test",
+   "kind": "one",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which conductor has the most years of work? Return the name.",
+     "sql": "SELECT Name FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+    },
+    {
+     "question": "Which orchestra do they conduct?",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Orchestra FROM orchestra",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT T2.Orchestra FROM (\n    SELECT Conductor_ID, MAX(Year_of_Work) AS max_year\n    FROM conductor\n    GROUP BY Conductor_ID\n) AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID\nLIMIT 1",
+     "history": [],
+     "stand_alone": "Which orchestra does the conductor with the most years of work conduct?",
+     "referent": null,
+     "seconds": 18.5
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT o.Orchestra FROM orchestra o JOIN conductor c ON o.Conductor_ID = c.Conductor_ID WHERE c.Name = 'Robert Craft'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Robert Craft' (the row of conductor with Conductor_ID = 10)",
+     "seconds": 4.9
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT T2.Orchestra FROM (\nSELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1\n) AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID",
+     "history": [],
+     "stand_alone": "Which orchestra does the conductor with the most years of work conduct?",
+     "referent": null,
+     "seconds": 8.7
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Conductor_ID = 10",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Robert Craft' (the row of conductor with Conductor_ID = 10)",
+     "seconds": 3.2
+    }
+   },
+   "first_sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y07",
+   "split": "test",
+   "kind": "one",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which orchestra was founded most recently? Return its name.",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Orchestra_ID = (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1)"
+    },
+    {
+     "question": "Who conducts it?",
+     "sql": "SELECT c.Name FROM conductor c JOIN orchestra o ON o.Conductor_ID = c.Conductor_ID WHERE o.Orchestra_ID = (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Name FROM conductor",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT T1.Name FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID ORDER BY T2.Year_of_Founded DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Who conducts the orchestra that was founded most recently?",
+     "referent": null,
+     "seconds": 13.8
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT T2.Orchestra FROM (\n    SELECT Orchestra_ID FROM orchestra WHERE Orchestra = 'Columbia Symphony Orchestra'\n) AS T1 JOIN orchestra AS T2 ON T1.Orchestra_ID = T2.Orchestra_ID",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Orchestra = 'Columbia Symphony Orchestra' (the row of orchestra with Orchestra_ID = 2)",
+     "seconds": 6.7
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT T1.Orchestra, T1.Conductor_ID FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Orchestra_ID = (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Who conducts the orchestra that was founded most recently?",
+     "referent": null,
+     "seconds": 9.7
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Orchestra_ID = 2",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Orchestra = 'Columbia Symphony Orchestra' (the row of orchestra with Orchestra_ID = 2)",
+     "seconds": 2.9
+    }
+   },
+   "first_sql": "SELECT Orchestra FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y08",
+   "split": "test",
+   "kind": "one",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which TV channel shows the most cartoons? Return its series name.",
+     "sql": "SELECT series_name FROM TV_Channel WHERE id = (SELECT Channel FROM Cartoon GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which TV series episodes are on it?",
+     "sql": "SELECT Episode FROM TV_series WHERE Channel = (SELECT Channel FROM Cartoon GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Episode FROM TV_series",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT T1.Episode FROM TV_series AS T1 JOIN TV_Channel AS T2 ON T1.Channel = T2.id JOIN Cartoon AS T3 ON T2.id = T3.Channel GROUP BY T1.id ORDER BY COUNT(*) DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Which TV series episodes are on the TV channel that shows the most cartoons?",
+     "referent": null,
+     "seconds": 10.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Episode FROM TV_series WHERE Channel = '707'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "series_name = 'MTV Dance' (the row of TV_Channel with id = '707')",
+     "seconds": 3.4
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT series_name FROM TV_Channel WHERE id = (SELECT Channel FROM Cartoon GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which TV series episodes are on the TV channel that shows the most cartoons? Return its series name.",
+     "referent": null,
+     "seconds": 15.3
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Episode FROM TV_series WHERE Channel = '707'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "series_name = 'MTV Dance' (the row of TV_Channel with id = '707')",
+     "seconds": 3.3
+    }
+   },
+   "first_sql": "SELECT T2.series_name FROM Cartoon AS T1 JOIN TV_Channel AS T2 ON T1.Channel = T2.id GROUP BY T1.Channel ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y09",
+   "split": "test",
+   "kind": "one",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which car maker has the most models? Return its full name.",
+     "sql": "SELECT FullName FROM car_makers WHERE Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which models does it make?",
+     "sql": "SELECT Model FROM model_list WHERE Maker = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Model FROM model_list",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT FullName FROM car_makers ORDER BY Id DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Which car maker has the most models? Return its full name.",
+     "referent": null,
+     "seconds": 5.4
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Model FROM model_list WHERE Maker = 4",
+     "history": [],
+     "stand_alone": null,
+     "referent": "FullName = 'General Motors' (the row of car_makers with Id = 4)",
+     "seconds": 2.8
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT FullName FROM car_makers WHERE Id = (SELECT Maker FROM model_list GROUP BY Maker ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which car maker has the most models? Return its full name.",
+     "referent": null,
+     "seconds": 6.5
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Model FROM model_list WHERE Maker = 4",
+     "history": [],
+     "stand_alone": null,
+     "referent": "FullName = 'General Motors' (the row of car_makers with Id = 4)",
+     "seconds": 2.8
+    }
+   },
+   "first_sql": "SELECT FullName FROM car_makers ORDER BY (SELECT COUNT(*) FROM model_list WHERE model_list.Maker = car_makers.Id) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y10",
+   "split": "test",
+   "kind": "one",
+   "db": "dog_kennels",
+   "turns": [
+    {
+     "question": "Which treatment was the most expensive? Return its treatment ID.",
+     "sql": "SELECT treatment_id FROM Treatments WHERE treatment_id = (SELECT treatment_id FROM Treatments ORDER BY cost_of_treatment DESC LIMIT 1)"
+    },
+    {
+     "question": "Which dog was it for? Return the dog's name.",
+     "sql": "SELECT d.name FROM Dogs d JOIN Treatments t ON t.dog_id = d.dog_id WHERE t.treatment_id = (SELECT treatment_id FROM Treatments ORDER BY cost_of_treatment DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT name FROM Dogs",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT T1.name FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id = T2.dog_id ORDER BY T2.cost_of_treatment DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Which dog was the most expensive treatment for? Return the dog's name.",
+     "referent": null,
+     "seconds": 14.4
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT T2.name FROM Treatments AS T1 JOIN Dogs AS T2 ON T1.dog_id = T2.dog_id WHERE T1.treatment_id = 13",
+     "history": [],
+     "stand_alone": null,
+     "referent": "treatment_id = 13 (the row of Treatments with treatment_id = 13)",
+     "seconds": 6.6
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT T1.name FROM Dogs AS T1 JOIN Treatments AS T2 ON T1.dog_id = T2.dog_id WHERE T2.cost_of_treatment = (SELECT MAX(cost_of_treatment) FROM Treatments)",
+     "history": [],
+     "stand_alone": "Which treatment was the most expensive? Return its treatment ID.",
+     "referent": null,
+     "seconds": 9.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT name FROM Dogs WHERE dog_id = (SELECT dog_id FROM Treatments WHERE treatment_id = 13)",
+     "history": [],
+     "stand_alone": null,
+     "referent": "treatment_id = 13 (the row of Treatments with treatment_id = 13)",
+     "seconds": 4.8
+    }
+   },
+   "first_sql": "SELECT treatment_id FROM Treatments ORDER BY cost_of_treatment DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y11",
+   "split": "test",
+   "kind": "one",
+   "db": "dog_kennels",
+   "turns": [
+    {
+     "question": "Which owner has the most dogs? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM Owners WHERE owner_id = (SELECT owner_id FROM Dogs GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "What are the names of their dogs?",
+     "sql": "SELECT name FROM Dogs WHERE owner_id = (SELECT owner_id FROM Dogs GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT name FROM Dogs",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT name FROM Dogs WHERE owner_id IN (SELECT owner_id FROM Dogs GROUP BY owner_id ORDER BY COUNT(dog_id) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "What are the names of the dogs owned by the owner with the most dogs?",
+     "referent": null,
+     "seconds": 20.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT name FROM Dogs WHERE owner_id = 14",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Rachelle', last_name = 'Funk' (the row of Owners with owner_id = 14)",
+     "seconds": 3.6
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT name FROM Dogs WHERE owner_id = (SELECT owner_id FROM Dogs GROUP BY owner_id ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "What are the names of the dogs owned by the owner with the most dogs?",
+     "referent": null,
+     "seconds": 18.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT name FROM Dogs WHERE owner_id = 14",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Rachelle', last_name = 'Funk' (the row of Owners with owner_id = 14)",
+     "seconds": 3.5
+    }
+   },
+   "first_sql": "SELECT first_name, last_name FROM Owners WHERE owner_id IN (SELECT owner_id FROM Dogs GROUP BY owner_id ORDER BY COUNT(dog_id) DESC LIMIT 1)",
+   "first_right": true
+  },
+  {
+   "id": "y12",
+   "split": "test",
+   "kind": "one",
+   "db": "poker_player",
+   "turns": [
+    {
+     "question": "Which poker player has the highest earnings? Return the name.",
+     "sql": "SELECT Name FROM people WHERE People_ID = (SELECT p.People_ID FROM poker_player p ORDER BY p.Earnings DESC LIMIT 1)"
+    },
+    {
+     "question": "How tall are they?",
+     "sql": "SELECT Height FROM people WHERE People_ID = (SELECT p.People_ID FROM poker_player p ORDER BY p.Earnings DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Height FROM people",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT T2.Name, T2.Height FROM poker_player AS T1 JOIN people AS T2 ON T1.People_ID = T2.People_ID WHERE T1.Earnings = (SELECT MAX(Earnings) FROM poker_player)",
+     "history": [],
+     "stand_alone": "How tall are the poker players with the highest earnings? Return the names.",
+     "referent": null,
+     "seconds": 15.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Height FROM people WHERE People_ID = 6",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Maksim Botin' (the row of people with People_ID = 6)",
+     "seconds": 3.1
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT p.Name FROM people p JOIN poker_player pp ON p.People_ID = pp.People_ID WHERE pp.Earnings = (SELECT MAX(Earnings) FROM poker_player)",
+     "history": [],
+     "stand_alone": "How tall are the poker players who have the highest earnings? Return the names.",
+     "referent": null,
+     "seconds": 8.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Height FROM people WHERE People_ID = 6",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Maksim Botin' (the row of people with People_ID = 6)",
+     "seconds": 3.0
+    }
+   },
+   "first_sql": "SELECT T2.Name FROM poker_player AS T1 JOIN people AS T2 ON T1.People_ID = T2.People_ID WHERE T1.Earnings = (SELECT MAX(Earnings) FROM poker_player)",
+   "first_right": true
+  },
+  {
+   "id": "y13",
+   "split": "test",
+   "kind": "one",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branch has the fewest members? Return its name.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) LIMIT 1)"
+    },
+    {
+     "question": "How many of its members are Active?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) LIMIT 1) AND Status = 'Active'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members WHERE Status = 'Active'",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Member_No) FROM members WHERE Status = 'Active' AND Branch_ID = (SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) ASC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many members, who are Active, does the branch with the fewest members have?",
+     "referent": null,
+     "seconds": 10.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Member_No) FROM members WHERE Status = 'Active' AND Branch_ID = (SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) ASC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many members, who are Active, does the branch with the fewest members have?",
+     "referent": null,
+     "seconds": 8.9
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(Status) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) LIMIT 1) AND Status = 'Active'",
+     "history": [],
+     "stand_alone": "How many members, who are Active, does the branch with the fewest members have?",
+     "referent": null,
+     "seconds": 9.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = 'B4' AND Status = 'Active'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Northside'",
+     "seconds": 4.5
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) ASC LIMIT 1",
+   "first_right": false
+  },
+  {
+   "id": "y14",
+   "split": "test",
+   "kind": "group",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which country has the most car makers? Return the country's name.",
+     "sql": "SELECT CountryName FROM countries WHERE CountryId = (SELECT Country FROM car_makers GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which car makers are from there? Return their full names.",
+     "sql": "SELECT FullName FROM car_makers WHERE Country = (SELECT Country FROM car_makers GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT FullName FROM car_makers",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT FullName FROM car_makers WHERE Country IN (SELECT Country FROM car_makers GROUP BY Country ORDER BY COUNT(Id) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which car makers are from the country with the most car makers? Return their full names.",
+     "referent": null,
+     "seconds": 15.4
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT FullName FROM car_makers WHERE Country IN (SELECT Country FROM car_makers GROUP BY Country ORDER BY COUNT(Id) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which car makers are from the country with the most car makers? Return their full names.",
+     "referent": null,
+     "seconds": 13.7
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT FullName FROM car_makers WHERE Country = (SELECT CountryId FROM countries GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which car makers are from the country with the most car makers? Return their full names.",
+     "referent": null,
+     "seconds": 14.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT FullName FROM car_makers WHERE Country = '4'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "CountryName = 'japan' (the row of countries with CountryId = 4)",
+     "seconds": 3.4
+    }
+   },
+   "first_sql": "SELECT Continent FROM countries WHERE CountryId IN (SELECT Country FROM car_makers GROUP BY Country ORDER BY COUNT(Id) DESC LIMIT 1)",
+   "first_right": false
+  },
+  {
+   "id": "y15",
+   "split": "test",
+   "kind": "group",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which home town do the most members come from?",
+     "sql": "SELECT DISTINCT Home_Town FROM members WHERE Home_Town = (SELECT Home_Town FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is the average monthly fee of the members from that town?",
+     "sql": "SELECT AVG(Monthly_Fee) FROM members WHERE Home_Town = (SELECT Home_Town FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Monthly_Fee) FROM members",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT AVG(Monthly_Fee) as Average_Fee\nFROM members\nWHERE Home_Town = (\n    SELECT Home_Town\n    FROM members\n    GROUP BY Home_Town\n    ORDER BY COUNT(*) DESC\n    LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "What is the average monthly fee of the members from the home town that the most members come from?",
+     "referent": null,
+     "seconds": 11.3
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(Monthly_Fee) as Average_Fee\nFROM members\nWHERE Home_Town = 'Kildare'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Home_Town = 'Kildare'",
+     "seconds": 4.8
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members WHERE Home_Town = (SELECT Home_Town FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "What is the average monthly fee of the members who come from the home town of the most members?",
+     "referent": null,
+     "seconds": 9.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members WHERE Home_Town = 'Kildare'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Home_Town = 'Kildare'",
+     "seconds": 4.7
+    }
+   },
+   "first_sql": "SELECT Home_Town, COUNT(*) as Member_Count\nFROM members\nGROUP BY Home_Town\nORDER BY Member_Count DESC\nLIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y16",
+   "split": "test",
+   "kind": "group",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which country are the most singers from?",
+     "sql": "SELECT DISTINCT Country FROM singer WHERE Country = (SELECT Country FROM singer GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is the average age of the singers from that country?",
+     "sql": "SELECT AVG(Age) FROM singer WHERE Country = (SELECT Country FROM singer GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM singer",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = (\n    SELECT Country FROM singer GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from the country that has the most singers?",
+     "referent": null,
+     "seconds": 8.7
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = 'France'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'France'",
+     "seconds": 3.5
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = (SELECT Country FROM singer GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from the country that has the most singers?",
+     "referent": null,
+     "seconds": 7.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = 'France'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'France'",
+     "seconds": 3.5
+    }
+   },
+   "first_sql": "SELECT Country FROM singer GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y17",
+   "split": "test",
+   "kind": "group",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which country has the most TV channels?",
+     "sql": "SELECT DISTINCT Country FROM TV_Channel WHERE Country = (SELECT Country FROM TV_Channel GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many cartoons were shown on channels from there?",
+     "sql": "SELECT COUNT(*) FROM Cartoon c JOIN TV_Channel t ON t.id = c.Channel WHERE t.Country = (SELECT Country FROM TV_Channel GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Cartoon",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(id) AS Total_Cartoons FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = (SELECT Country FROM TV_Channel GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1))",
+     "history": [],
+     "stand_alone": "How many cartoons were shown on channels from the country with the most TV channels?",
+     "referent": null,
+     "seconds": 8.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(id) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'Italy')",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'Italy'",
+     "seconds": 4.2
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(id) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = (SELECT Country FROM TV_Channel GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1))",
+     "history": [],
+     "stand_alone": "How many cartoons were shown on channels from the country with the most TV channels?",
+     "referent": null,
+     "seconds": 8.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(id) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'Italy')",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'Italy'",
+     "seconds": 4.2
+    }
+   },
+   "first_sql": "SELECT Country FROM TV_Channel GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y18",
+   "split": "test",
+   "kind": "group",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which record company works with the most orchestras?",
+     "sql": "SELECT DISTINCT Record_Company FROM orchestra WHERE Record_Company = (SELECT Record_Company FROM orchestra GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which orchestras work with it? Return their names.",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Record_Company = (SELECT Record_Company FROM orchestra GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Orchestra FROM orchestra",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Record_Company = (SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1) GROUP BY Orchestra",
+     "history": [],
+     "stand_alone": "Which orchestras work with the record company that works with the most orchestras? Return their names.",
+     "referent": null,
+     "seconds": 14.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Record_Company = 'Decca Records'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Record_Company = 'Decca Records'",
+     "seconds": 3.4
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Record_Company = (SELECT Record_Company FROM orchestra GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which orchestras work with the record company that works with the most orchestras? Return their names.",
+     "referent": null,
+     "seconds": 13.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Record_Company = 'Decca Records'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Record_Company = 'Decca Records'",
+     "seconds": 3.4
+    }
+   },
+   "first_sql": "SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y19",
+   "split": "test",
+   "kind": "same-name",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer from Germany signed up last? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'Germany' ORDER BY signup_date DESC LIMIT 1)"
+    },
+    {
+     "question": "How many orders have they placed?",
+     "sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'Germany' ORDER BY signup_date DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM orders",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.country = 'Germany'\n  AND c.customer_id = (\n    SELECT customer_id\n    FROM customers\n    ORDER BY signup_date ASC\n    LIMIT 1\n  );",
+     "history": [],
+     "stand_alone": "How many orders have the customer from Germany, who signed up last, placed?",
+     "referent": null,
+     "seconds": 13.9
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM orders\nWHERE customer_id = 180;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Mostafa' (the row of customers with customer_id = 180)",
+     "seconds": 3.7
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) \nFROM orders \nWHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'Germany' ORDER BY signup_date DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many orders have the customer from Germany, who signed up last, placed?",
+     "referent": null,
+     "seconds": 7.7
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) AS order_count\nFROM orders\nWHERE customer_id = 160;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Sara', last_name = 'Santos' (the row of customers with customer_id = 160)",
+     "seconds": 4.1
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'Germany'\nORDER BY signup_date ASC\nLIMIT 1;",
+   "first_right": false
+  },
+  {
+   "id": "y20",
+   "split": "test",
+   "kind": "same-name",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer from the United States signed up first? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'United States' ORDER BY signup_date LIMIT 1)"
+    },
+    {
+     "question": "Which city do they live in?",
+     "sql": "SELECT city FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'United States' ORDER BY signup_date LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT city FROM customers",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT first_name, last_name, city\nFROM customers\nWHERE country = 'United States'\nORDER BY signup_date ASC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "Which customer from the United States who signed up first lives in which city? Return the first and last name and the city.",
+     "referent": null,
+     "seconds": 11.7
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT city\nFROM customers\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 3.5
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT first_name, last_name, city FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'United States' ORDER BY signup_date LIMIT 1)",
+     "history": [],
+     "stand_alone": "Which customer from the United States who signed up first lives in which city? Return the first and last name and the city.",
+     "referent": null,
+     "seconds": 9.1
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT city FROM customers WHERE customer_id = 22",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 3.3
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'United States'\nORDER BY signup_date ASC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "y21",
+   "split": "test",
+   "kind": "same-name",
+   "db": "network_1",
+   "turns": [
+    {
+     "question": "Which student in grade 11 has the highest ID? Return the name.",
+     "sql": "SELECT name FROM Highschooler WHERE ID = (SELECT ID FROM Highschooler WHERE grade = 11 ORDER BY ID DESC LIMIT 1)"
+    },
+    {
+     "question": "How many friends do they have?",
+     "sql": "SELECT COUNT(*) FROM Friend WHERE student_id = (SELECT ID FROM Highschooler WHERE grade = 11 ORDER BY ID DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Friend",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT friend_id) AS friend_count \nFROM Friend \nWHERE student_id = (SELECT ID FROM Highschooler WHERE grade = 11 ORDER BY ID DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many friends does the student in grade 11 with the highest ID have?",
+     "referent": null,
+     "seconds": 8.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) as num_friends FROM Friend WHERE student_id = 1911",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Gabriel' (the row of Highschooler with ID = 1911)",
+     "seconds": 3.6
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT friend_id) FROM Friend WHERE student_id = (SELECT ID FROM Highschooler WHERE grade = 11 ORDER BY ID DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many friends does the student in grade 11 with the highest ID have?",
+     "referent": null,
+     "seconds": 7.7
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT friend_id) FROM Friend WHERE student_id = (SELECT ID FROM Highschooler WHERE name = 'Gabriel')",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Gabriel' (the row of Highschooler with ID = 1911)",
+     "seconds": 4.7
+    }
+   },
+   "first_sql": "SELECT name FROM Highschooler WHERE grade = 11 ORDER BY ID DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y22",
+   "split": "test",
+   "kind": "chain",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branch has the most members? Return its name.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Who manages it?",
+     "sql": "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many Student members does it have?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AND Plan = 'Student'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members WHERE Plan = 'Student'",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT Branch_Name, Manager FROM branches WHERE Branch_ID = (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) DESC LIMIT 1\n)",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) DESC LIMIT 1\n)"
+     ],
+     "stand_alone": "How many Student members does the branch with the most members have? Return its name. Who manages it?",
+     "referent": null,
+     "seconds": 28.2
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Branch_Name, Manager FROM branches WHERE Branch_ID = (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) DESC LIMIT 1\n)",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) DESC LIMIT 1\n)"
+     ],
+     "stand_alone": "How many Student members does the branch with the most members have? Return its name. Who manages it?",
+     "referent": null,
+     "seconds": 27.5
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT T1.Branch_Name, T1.Manager FROM branches AS T1 JOIN (SELECT Branch_ID, COUNT(*) AS Student_Members FROM members WHERE Plan = 'Student' GROUP BY Branch_ID ORDER BY COUNT(*) DESC LIMIT 1) AS T2 ON T1.Branch_ID = T2.Branch_ID",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": "How many Student members does the branch with the most members have? Return its name. Who manages it?",
+     "referent": null,
+     "seconds": 11.7
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM branches WHERE Branch_Name = 'Ironworks') AND Plan = 'Student'",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Ironworks'",
+     "seconds": 4.7
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) DESC LIMIT 1",
+   "first_right": false
+  },
+  {
+   "id": "y23",
+   "split": "test",
+   "kind": "chain",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "What is the biggest stadium by capacity? Return its name.",
+     "sql": "SELECT Name FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)"
+    },
+    {
+     "question": "What is its capacity?",
+     "sql": "SELECT Capacity FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)"
+    },
+    {
+     "question": "And what is its average attendance?",
+     "sql": "SELECT Average FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Average FROM stadium",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Name, Capacity, Average FROM stadium ORDER BY Capacity DESC LIMIT 1",
+     "history": [
+      "SELECT Capacity FROM stadium ORDER BY Capacity DESC LIMIT 1"
+     ],
+     "stand_alone": "What is the name of the stadium with the biggest capacity? What is its capacity? And what is its average attendance?",
+     "referent": null,
+     "seconds": 6.9
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Average FROM stadium WHERE Stadium_ID = 4",
+     "history": [
+      "SELECT Capacity FROM stadium WHERE Stadium_ID = 4"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Hampden Park' (the row of stadium with Stadium_ID = 4)",
+     "seconds": 3.2
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT Name, Average FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)",
+     "history": [
+      "SELECT Capacity FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)"
+     ],
+     "stand_alone": "What is the biggest stadium by capacity? Return its name and its average attendance.",
+     "referent": null,
+     "seconds": 7.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Average FROM stadium WHERE Stadium_ID = 4",
+     "history": [
+      "SELECT Capacity FROM stadium WHERE Stadium_ID = (SELECT Stadium_ID FROM stadium ORDER BY Capacity DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Hampden Park' (the row of stadium with Stadium_ID = 4)",
+     "seconds": 2.9
+    }
+   },
+   "first_sql": "SELECT Name FROM stadium ORDER BY Capacity DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y24",
+   "split": "test",
+   "kind": "chain",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which singer is the youngest? Return the name.",
+     "sql": "SELECT Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    },
+    {
+     "question": "Which country are they from?",
+     "sql": "SELECT Country FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    },
+    {
+     "question": "What is their song called?",
+     "sql": "SELECT Song_Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Song_Name FROM singer",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Song_Name FROM singer ORDER BY Age LIMIT 1",
+     "history": [
+      "SELECT Name, Country FROM singer ORDER BY Age LIMIT 1"
+     ],
+     "stand_alone": "What is the name of the song by the youngest singer from their country?",
+     "referent": null,
+     "seconds": 5.3
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Song_Name FROM singer WHERE Singer_ID = 6",
+     "history": [
+      "SELECT Country FROM singer WHERE Singer_ID = 6"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Tribal King' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.4
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT T1.Name, T1.Country FROM singer AS T1 JOIN singer AS T2 ON T1.Singer_ID = T2.Singer_ID WHERE T1.Age = (SELECT Age FROM singer ORDER BY Age LIMIT 1)",
+     "history": [
+      "SELECT Country FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+     ],
+     "stand_alone": "What is the name of the song by the youngest singer, who is from which country?",
+     "referent": null,
+     "seconds": 9.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Song_Name FROM singer WHERE Singer_ID = 6",
+     "history": [
+      "SELECT Country FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Tribal King' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.0
+    }
+   },
+   "first_sql": "SELECT Name FROM singer ORDER BY Age LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y25",
+   "split": "test",
+   "kind": "chain",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which maker produces the most car models? Return its full name.",
+     "sql": "SELECT FullName FROM car_makers WHERE Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which country is it from? Return the country's name.",
+     "sql": "SELECT c.CountryName FROM countries c JOIN car_makers m ON m.Country = c.CountryId WHERE m.Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many car makers are there in that country?",
+     "sql": "SELECT COUNT(*) FROM car_makers WHERE Country = (SELECT Country FROM car_makers WHERE Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1))"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM car_makers",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT COUNT(Id) FROM car_makers AS cm \nJOIN (\n    SELECT Maker \n    FROM model_list \n    GROUP BY Maker \n    ORDER BY COUNT(Maker) DESC \n    LIMIT 1\n) AS most_models ON cm.Maker = most_models.Maker \nJOIN countries AS c ON cm.Country = c.CountryId",
+     "history": [
+      "SELECT T2.CountryName FROM (\n    SELECT Maker, COUNT(Id) as ModelCount\n    FROM model_list\n    GROUP BY Maker\n    ORDER BY ModelCount DESC\n    LIMIT 1\n) AS T1\nJOIN car_makers AS T2 ON T1.Maker = T2.Id\nJOIN countries AS T3 ON T2.Country = T3.CountryId"
+     ],
+     "stand_alone": "How many car makers are there in the country that produces the most car models?",
+     "referent": null,
+     "seconds": 33.3
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(Id) FROM car_makers WHERE Id = 21",
+     "history": [
+      "SELECT Country FROM car_makers WHERE Id = 21"
+     ],
+     "stand_alone": null,
+     "referent": "Country = '6' (the row of car_makers with Id = 21)",
+     "seconds": 3.7
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(Id) FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE CountryId = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1))",
+     "history": [
+      "SELECT c.CountryName FROM countries c JOIN car_makers m ON m.Country = c.CountryId WHERE m.Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": "How many car makers are there in the country that produces the most car models?",
+     "referent": null,
+     "seconds": 9.1
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(Id) FROM car_makers WHERE Country = 1",
+     "history": [
+      "SELECT c.CountryName FROM countries c JOIN car_makers m ON m.Country = c.CountryId WHERE m.Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "CountryName = 'usa' (the row of countries with CountryId = 1)",
+     "seconds": 3.2
+    }
+   },
+   "first_sql": "SELECT FullName FROM car_makers GROUP BY FullName ORDER BY COUNT(Id) DESC LIMIT 1",
+   "first_right": false
+  },
+  {
+   "id": "y26",
+   "split": "test",
+   "kind": "chain",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Who is the conductor with the most years of work?",
+     "sql": "SELECT Name FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+    },
+    {
+     "question": "How old are they?",
+     "sql": "SELECT Age FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+    },
+    {
+     "question": "What is their nationality?",
+     "sql": "SELECT Nationality FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Nationality FROM conductor",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Nationality FROM conductor ORDER BY Year_of_Work DESC LIMIT 1",
+     "history": [
+      "SELECT Age FROM conductor ORDER BY Year_of_Work DESC LIMIT 1"
+     ],
+     "stand_alone": "What is the nationality of the conductor with the most years of work?",
+     "referent": null,
+     "seconds": 5.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Nationality FROM conductor WHERE Conductor_ID = 10",
+     "history": [
+      "SELECT Age FROM conductor WHERE Conductor_ID = 10"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Robert Craft' (the row of conductor with Conductor_ID = 10)",
+     "seconds": 3.6
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT Nationality FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)",
+     "history": [
+      "SELECT Age FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+     ],
+     "stand_alone": "What is the nationality of the conductor with the most years of work?",
+     "referent": null,
+     "seconds": 7.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Nationality FROM conductor WHERE Conductor_ID = 10",
+     "history": [
+      "SELECT Age FROM conductor WHERE Conductor_ID = (SELECT Conductor_ID FROM conductor ORDER BY Year_of_Work DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Robert Craft' (the row of conductor with Conductor_ID = 10)",
+     "seconds": 3.3
+    }
+   },
+   "first_sql": "SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y27",
+   "split": "test",
+   "kind": "other",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which country is the youngest singer from?",
+     "sql": "SELECT Country FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    },
+    {
+     "question": "How old are they?",
+     "sql": "SELECT Age FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Age FROM singer",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Age FROM singer WHERE Age = (SELECT MIN(Age) FROM singer)",
+     "history": [],
+     "stand_alone": "How old is the youngest singer from the country?",
+     "referent": null,
+     "seconds": 4.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Age FROM singer WHERE Singer_ID = 6",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'France' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.0
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT Age FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM singer ORDER BY Age LIMIT 1)",
+     "history": [],
+     "stand_alone": "How old is the youngest singer from the country?",
+     "referent": null,
+     "seconds": 5.5
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Age FROM singer WHERE Singer_ID = 6",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Country = 'France' (the row of singer with Singer_ID = 6)",
+     "seconds": 3.0
+    }
+   },
+   "first_sql": "SELECT Country FROM singer WHERE Age = (SELECT MIN(Age) FROM singer)",
+   "first_right": true
+  },
+  {
+   "id": "y28",
+   "split": "test",
+   "kind": "other",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which country is the car maker with the most models from? Return the country's name.",
+     "sql": "SELECT c.CountryName FROM countries c JOIN car_makers m ON m.Country = c.CountryId WHERE m.Id = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many models does it make?",
+     "sql": "SELECT COUNT(*) FROM model_list WHERE Maker = (SELECT Maker FROM model_list GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM model_list",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id GROUP BY T2.Id ORDER BY NumberOfModels DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "How many models does the car maker with the most models from make? Return the number.",
+     "referent": null,
+     "seconds": 9.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T1.Model) FROM model_list AS T1 JOIN countries AS T2 ON T1.Maker = T2.CountryId WHERE T2.CountryId = 4",
+     "history": [],
+     "stand_alone": null,
+     "referent": "CountryName = 'japan' (the row of countries with CountryId = 4)",
+     "seconds": 5.7
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(Maker) FROM model_list GROUP BY Maker ORDER BY COUNT(Maker) DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "How many models does the car maker with the most models from make? Return the number.",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(Maker) FROM model_list WHERE Maker = (SELECT Id FROM car_makers WHERE CountryId = 1)",
+     "history": [],
+     "stand_alone": null,
+     "referent": "CountryName = 'usa' (the row of countries with CountryId = 1)",
+     "seconds": 12.4
+    }
+   },
+   "first_sql": "SELECT T2.CountryName FROM model_list AS T1 JOIN countries AS T2 ON T1.Maker = T2.CountryId GROUP BY T1.Maker ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": false
+  },
+  {
+   "id": "y29",
+   "split": "test",
+   "kind": "other",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Who conducts the orchestra that was founded most recently?",
+     "sql": "SELECT c.Name FROM conductor c JOIN orchestra o ON o.Conductor_ID = c.Conductor_ID WHERE o.Orchestra_ID = (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1)"
+    },
+    {
+     "question": "Which record company is it with?",
+     "sql": "SELECT Record_Company FROM orchestra WHERE Orchestra_ID = (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Record_Company FROM orchestra",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT T1.Record_Company FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID ORDER BY T1.Year_of_Founded DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Which record company is the orchestra that was founded most recently?",
+     "referent": null,
+     "seconds": 8.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT T1.Record_Company FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Conductor_ID = 2",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Igor Stravinsky' (the row of conductor with Conductor_ID = 2)",
+     "seconds": 6.2
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT o.Record_Company FROM orchestra o JOIN (SELECT Orchestra_ID FROM orchestra ORDER BY Year_of_Founded DESC LIMIT 1) AS recent_orchestra ON o.Orchestra_ID = recent_orchestra.Orchestra_ID",
+     "history": [],
+     "stand_alone": "Which record company is the orchestra that was founded most recently?",
+     "referent": null,
+     "seconds": 8.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT o.Record_Company FROM orchestra o JOIN conductor c ON o.Conductor_ID = c.Conductor_ID WHERE c.Conductor_ID = 2",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Igor Stravinsky' (the row of conductor with Conductor_ID = 2)",
+     "seconds": 5.3
+    }
+   },
+   "first_sql": "SELECT T2.Name FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID ORDER BY T1.Year_of_Founded DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "y30",
+   "split": "test",
+   "kind": "other",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which town is the branch with the most members in?",
+     "sql": "SELECT Town FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Who manages it?",
+     "sql": "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Manager FROM branches",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Manager FROM branches WHERE Branch_ID IN (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(*) DESC LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "Who manages the branch with the most members?",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Manager FROM branches WHERE Town = 'Dublin'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Town = 'Dublin'",
+     "seconds": 2.7
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "Who manages the branch with the most members?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Manager FROM branches WHERE Town = 'Dublin'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Town = 'Dublin'",
+     "seconds": 2.7
+    }
+   },
+   "first_sql": "SELECT Town FROM branches WHERE Branch_ID IN (\n    SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(*) DESC LIMIT 1\n)",
+   "first_right": true
+  },
+  {
+   "id": "y31",
+   "split": "test",
+   "kind": "many",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branches are in Munster? Return their names.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Province = 'Munster'"
+    },
+    {
+     "question": "How many members do they have in total?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID IN (SELECT Branch_ID FROM branches WHERE Province = 'Munster')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Member_No) AS Total_Members FROM members WHERE Branch_ID IN (\n    SELECT Branch_ID FROM branches WHERE Province = 'Munster'\n)",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 6.9
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID IN (\n    SELECT Branch_ID FROM branches WHERE Province = 'Munster'\n)",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 5.5
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID IN (\n    SELECT Branch_ID FROM branches WHERE Province = 'Munster'\n)",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 5.5
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID IN (\n    SELECT Branch_ID FROM branches WHERE Province = 'Munster'\n)",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 5.8
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM branches WHERE Province = 'Munster'",
+   "first_right": true
+  },
+  {
+   "id": "y32",
+   "split": "test",
+   "kind": "many",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which singers are from France? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Country = 'France'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM singer WHERE Country = 'France'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM singer",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 6.3
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 5.6
+    },
+    "both, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 5.6
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 5.5
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Country = 'France'",
+   "first_right": true
+  },
+  {
+   "id": "y33",
+   "split": "test",
+   "kind": "many",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which TV channels are from the United Kingdom? Return their series names.",
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom'"
+    },
+    {
+     "question": "How many cartoons did they show?",
+     "sql": "SELECT COUNT(*) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'United Kingdom')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Cartoon",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) as Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 12.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) AS Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 11.2
+    },
+    "both, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) AS Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 11.3
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) AS Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 11.4
+    }
+   },
+   "first_sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom'",
+   "first_right": true
+  }
+ ]
+}

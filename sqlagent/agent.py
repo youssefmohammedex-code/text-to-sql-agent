@@ -171,7 +171,7 @@ class AgentConfig:
                                   # the tables joining them (sqlagent/tables.py; needs an embedding model)
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
-    followups: str = "both"       # how a question that refers to earlier turns is asked, one of FOLLOWUPS
+    followups: str = "answer"     # how a question that refers to earlier turns is asked, one of FOLLOWUPS
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 

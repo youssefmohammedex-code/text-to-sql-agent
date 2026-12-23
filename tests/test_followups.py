@@ -201,7 +201,7 @@ def test_the_benchmark_can_skip_the_question_alone(tmp_path, monkeypatch, fake_l
     llm = fake_llm(sql_reply(c["first"]["sql"]), "Full?", follow, "Full?", follow)
     monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
     assert run_followups.main(["--ids", c["id"], "--skip-alone"], llm=llm) == 0 and not llm.replies
-    report = json.loads((tmp_path / "fake-followups-both.json").read_text(encoding="utf-8"))
+    report = json.loads((tmp_path / "fake-followups-answer.json").read_text(encoding="utf-8"))
     assert (report["own"], report["reference"], report["alone"]) == (1.0, 1.0, None)
     assert "asked alone" not in capsys.readouterr().out
 
@@ -212,5 +212,5 @@ def test_topic_change_asks_each_question_after_the_one_before(tmp_path, monkeypa
     llm = fake_llm(sql_reply(d1["sql"]), sql_reply("SELECT -1"))
     monkeypatch.setattr(run_followups, "RESULTS", tmp_path)
     assert run_followups.main(["--topic-change", "--ids", "d01", "d02"], llm=llm) == 0 and not llm.replies
-    report = json.loads((tmp_path / "fake-topic-change-both.json").read_text(encoding="utf-8"))
+    report = json.loads((tmp_path / "fake-topic-change-answer.json").read_text(encoding="utf-8"))
     assert [(a["id"], a["after"], a["correct"]) for a in report["answers"]] == [("d01", "d02", True), ("d02", "d01", False)]

@@ -153,7 +153,7 @@ class AgentConfig:
     max_retries: int = 2          # how many times to feed an error back to the model
     retry_on_empty: bool = False  # also ask again when the query returns no rows
     value_check: bool = True      # ask again when a text value in the query matches nothing in its column
-    value_elsewhere: bool = True  # with the value check: name the other columns that hold the value
+    value_elsewhere: bool = False  # with the value check: name the other columns that hold the value
     pattern_examples: bool = False  # also show PATTERN_SHOT (ties, first/latest, percentages, per group)
     shape_check: bool = True      # ask again when the result's shape doesn't fit the question (sqlagent/shape.py)
     rank_values: bool = False    # order the value check's suggestions by meaning (needs an embedding model)

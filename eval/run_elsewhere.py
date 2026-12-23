@@ -1,7 +1,7 @@
 """Values looked up in the wrong column: does naming the right column help?
 
     python -m eval.run_elsewhere                    # the tuning questions
-    python -m eval.run_elsewhere --split test       # the held-out questions: run once, at the end
+    python -m eval.run_elsewhere --split test       # the held-out questions (already used)
 
 Two ways of asking, each with and without the column hint (AgentConfig.value_elsewhere):
 

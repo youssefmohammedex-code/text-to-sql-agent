@@ -26,6 +26,7 @@ The full record behind the [README](../README.md): how the agent works in detail
   - ["Of them" and "it": 80% instead of 67% on held-out follow-ups](#of-them-and-it-80-instead-of-67-on-held-out-follow-ups)
   - [Questions the database can't answer: 24 of 24 caught on the shop](#questions-the-database-cant-answer-24-of-24-caught-on-the-shop)
   - [Falling back to a bigger model: 14 of 53 failed runs fixed](#falling-back-to-a-bigger-model-14-of-53-failed-runs-fixed)
+  - [Naming the column that holds the value: more fixed, but right answers broken](#naming-the-column-that-holds-the-value-more-fixed-but-right-answers-broken)
   - [Why the held-out answers were wrong](#why-the-held-out-answers-were-wrong)
 - [Everything that was tried](#everything-that-was-tried)
 - [Tests](#tests)
@@ -133,6 +134,7 @@ python -m eval.run_followups --split test --skip-alone        # 30 held-out foll
 python -m eval.run_followups --topic-change                   # ordinary questions asked after an unrelated one
 python -m eval.run_unanswerable                               # questions with no answer in the data, and wrong warnings
 python -m eval.run_fallback                                   # the 7B on the questions where every 3B query failed
+python -m eval.run_elsewhere                                  # values looked up in the wrong column, with and without the hint
 python -m eval.errors                                         # every held-out miss, by cause
 python -m eval.summarize                                      # Markdown table of all runs
 ```
@@ -638,6 +640,27 @@ So the fallback is narrow: the 7B is asked only when every query from the 3B fai
 - **It's on by default when qwen2.5:7b is installed.** `--no-fallback` turns it off, and so does "None" in the app. The other results in this README are for the 3B alone.
 - **Cost:** nothing on the 94% of runs where a 3B query ran. When it's needed, about 39 s more per question on average, and the 7B has to fit in memory (4.7 GB).
 
+### Naming the column that holds the value: more fixed, but right answers broken
+
+Trying the agent on two CSV files turned up a value check that made things worse. "How many child tickets were sold in Leeds?" was looked up as `Store_Name = 'Leeds'`, and the check answered with the list of store names, so the model picked a store in York. The database knew better: 'Leeds' is in `City`. So I tried a hint that says so: "stores.Store_Name = 'Leeds' matches no rows, but stores.City has the value 'Leeds'".
+
+The saved runs couldn't show whether it helps: the check fired 203 times in them, but the value was in another column for only 9 questions, 8 of them already right. So I wrote 56 new questions ([eval/elsewhere_questions.jsonl](../eval/elsewhere_questions.jsonl)), committed before the hint: 26 for tuning and 30 held out, on different databases. 17 of them are traps, where the first query is right and the value is in another column by coincidence ("How many stores are named Leeds?" has the answer 0). [eval/run_elsewhere.py](../eval/run_elsewhere.py) asks each one in two ways: with the first query given, to measure the retry itself, and with the model writing its own, as in the app.
+
+The first version broke 3 of the 8 tuning traps. After that the hint was left out when the question itself names the column or thing the query looked in ("stores named Leeds", "the Bulgarian commander"), and no tuning trap got a hint anymore. Then the held-out questions were run, once, 3 times each:
+
+| Right answers, held out | Without the hint | With the hint |
+|---|---|---|
+| First query given, wrong column (63 runs) | 27 | **53** |
+| First query given, traps (27 runs) | **27** | 17 |
+| Model's own first query, wrong column (63 runs) | 42 | **45** |
+| Model's own first query, traps (27 runs) | **21** | 12 |
+
+- **It does what it was built for.** Told where the value is, the model fixed most of the wrong queries it was given.
+- **But it breaks right answers, so it's off by default** (`AgentConfig.value_elsewhere`). The rule set beforehand was to keep it only if it made no other answers worse. The model is told to repeat its query if it already looks in the right column, and often doesn't: "How many cartoons did Steven Melching direct?" (none) became the ones he wrote.
+- **The wording rule didn't carry over.** It matched every tuning trap and only 4 of the 9 held-out ones. It doesn't connect "direct" with `Directed_by`, doesn't see that a column called `Orchestra` holds names, and allows a hint to a column of the same name in another table.
+- **The mistake is rarer than one bad example suggested.** Writing its own first query, the model got a hint on 2 of the 21 held-out wrong-column questions, and it helped on 1. Traps are a bigger share of these questions than of real ones, so the table shows that the harm is real, not how often it would happen.
+- **The question that started this is still wrong**, for another reason. In these runs the model picked `City` by itself, but added up the ticket numbers instead of counting the tickets.
+
 ### Why the held-out answers were wrong
 
 Every held-out question the agent didn't get right in every run (47 across the three shop held-out sets and Chinook), labeled by hand with its main cause after reading the model's SQL. [eval/errors.py](../eval/errors.py) holds the labels and prints this table (`python -m eval.errors`); a test fails if a miss in the saved runs has no label.
@@ -685,6 +708,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 - Say so when the database doesn't hold the answer: a warning on 24 of 24 held-out shop questions, 2 of 90 normal ones wrongly doubted (14 of 100 on Spider).
 - Fall back to the 7B model when every query from the 3B failed: 14 of 53 held-out failures fixed, 30 turned into wrong answers, so it shows a warning.
 - Your own data in the web app and the command line: a SQLite file or CSV files.
+- Value check: name the column that does hold the value. It fixed more wrong columns (27 → 53 of 63 held-out runs) but broke right answers (27 → 17 of 27), kept off.
 
 ## Tests
 
@@ -692,7 +716,7 @@ Every held-out question the agent didn't get right in every run (47 across the t
 python -m pytest -q
 ```
 
-671 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the rewriting, the wording rule, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), loading your own files (types, dates, encodings, awkward names, broken files, nothing left on disk), and that the sample database is the same on every build.
+702 tests, run on GitHub Actions without Ollama or the Chinook and Spider downloads (a scripted fake model stands in). They cover the read-only and timeout safeguards, the result-matching rules, the retry loop, the value check (aliases, `IN` lists, `LIKE`, case, CamelCase names, CTEs, unparseable SQL, values that are in another column), the shape check (including that it flags no reference answer), the web app (run headless with Streamlit's test runner), the benchmark itself (every reference query runs and has an answer, no ties at a "top N" cutoff, a perfect model scores 100%, every held-out miss has a labeled cause), the Chinook and Spider downloads' checksums, the Spider sample (no database in both halves), table selection (scoring, bridge tables, schema order), the majority vote (early stop, ties, failed queries don't vote), the reply cap and request timeout, follow-up questions (the prompt, the rewriting, the wording rule, the app and the benchmark), the answer check (only a clear no counts, the SQL prompt stays the same), the fallback (asked only when every query failed), loading your own files (types, dates, encodings, awkward names, broken files, nothing left on disk), and that the sample database is the same on every build.
 
 ## Project layout
 
@@ -723,6 +747,9 @@ eval/
   unanswerable_questions.jsonl  60 questions the databases can't answer
   run_unanswerable.py      does the agent warn about those, and only those
   run_fallback.py          asks the bigger model the questions where every query failed
+  elsewhere_questions.jsonl  56 questions whose value is easily looked up in the wrong column, 30 held out
+  run_elsewhere.py         does naming the right column help, and does it break right answers
+  csv/                     small CSV files for those questions
   run_eval.py              runs the benchmark and saves results
   errors.py                every held-out miss, labeled by cause
   summarize.py             Markdown table of saved runs

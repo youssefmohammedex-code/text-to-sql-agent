@@ -130,7 +130,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 671 tests, no Ollama needed
+python -m pytest -q                   # 702 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 

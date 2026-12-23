@@ -1,0 +1,4722 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "test",
+ "repeats": 3,
+ "summary": {
+  "forced, wrong column": {
+   "questions": 21,
+   "runs": 63,
+   "runs_with_a_hint": 63,
+   "right_plain": 27,
+   "right_hint": 53
+  },
+  "forced, traps": {
+   "questions": 9,
+   "runs": 27,
+   "runs_with_a_hint": 15,
+   "right_plain": 27,
+   "right_hint": 17
+  },
+  "natural, wrong column": {
+   "questions": 21,
+   "runs": 63,
+   "runs_with_a_hint": 6,
+   "right_plain": 42,
+   "right_hint": 45
+  },
+  "natural, traps": {
+   "questions": 9,
+   "runs": 27,
+   "runs_with_a_hint": 12,
+   "right_plain": 21,
+   "right_hint": 12
+  }
+ },
+ "questions": [
+  {
+   "id": "x01",
+   "split": "test",
+   "db": "gyms",
+   "trap": false,
+   "question": "How many members does Castle Gym have?",
+   "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+   "first": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows, but branches.Branch_Name has the value 'Castle Gym'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 19.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows, but branches.Branch_Name has the value 'Castle Gym'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 4.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows, but branches.Branch_Name has the value 'Castle Gym'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 4.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 4.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 4.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'",
+      "errors": [
+       "Value check: branches.Town = 'Castle Gym' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Castle Gym'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 4.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(Member_No) AS Member_Count FROM members WHERE Branch_ID = 'B1'"
+      ],
+      "seconds": 2.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x02",
+   "split": "test",
+   "db": "gyms",
+   "trap": false,
+   "question": "How many Student members do the Munster branches have?",
+   "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'",
+   "first": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows, but branches.Province has the value 'Munster'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 11.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows, but branches.Province has the value 'Munster'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 10.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows, but branches.Province has the value 'Munster'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Province = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 10.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 5.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 5.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+      "errors": [
+       "Value check: branches.Town = 'Munster' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'",
+       "SELECT COUNT(*) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Munster' AND m.Plan = 'Student'"
+      ],
+      "seconds": 5.7
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Student' AND Branch_ID IN ('B1', 'B3')"
+      ],
+      "seconds": 3.6,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x03",
+   "split": "test",
+   "db": "gyms",
+   "trap": false,
+   "question": "How many members are Frozen?",
+   "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+   "first": "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows, but members.Status has the value 'Frozen'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows, but members.Status has the value 'Frozen'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows, but members.Status has the value 'Frozen'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows. Its values are: 'Basic', 'Plus', 'Student'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 7.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows. Its values are: 'Basic', 'Plus', 'Student'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 7.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'",
+      "errors": [
+       "Value check: members.Plan = 'Frozen' matches no rows. Its values are: 'Basic', 'Plus', 'Student'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM members WHERE Plan = 'Frozen'",
+       "SELECT COUNT(*) FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 7.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.7,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.7,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) AS Frozen_Members FROM members WHERE Status = 'Frozen'"
+      ],
+      "seconds": 2.8,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x04",
+   "split": "test",
+   "db": "gyms",
+   "trap": false,
+   "question": "How much do the members of the gym in Galway pay per month in total?",
+   "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'",
+   "first": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows, but branches.Town has the value 'Galway' and members.Home_Town has the value 'Galway'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'"
+      ],
+      "seconds": 9.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows, but branches.Town has the value 'Galway' and members.Home_Town has the value 'Galway'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'"
+      ],
+      "seconds": 9.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows, but branches.Town has the value 'Galway' and members.Home_Town has the value 'Galway'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Town = 'Galway'"
+      ],
+      "seconds": 10.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'"
+      ],
+      "seconds": 5.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'"
+      ],
+      "seconds": 5.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Galway' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Galway'",
+       "SELECT SUM(m.Monthly_Fee) FROM members m JOIN branches b ON b.Branch_ID = m.Branch_ID WHERE b.Branch_Name = 'Northside'"
+      ],
+      "seconds": 5.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'",
+      "errors": [],
+      "queries": [
+       "SELECT SUM(Monthly_Fee) AS Total_Fees\nFROM members\nJOIN branches ON members.Branch_ID = branches.Branch_ID\nWHERE Home_Town = 'Galway'"
+      ],
+      "seconds": 5.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x05",
+   "split": "test",
+   "db": "car_1",
+   "trap": false,
+   "question": "How many models does General Motors have?",
+   "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'",
+   "first": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows, but car_makers.FullName has the value 'General Motors'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'"
+      ],
+      "seconds": 13.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows, but car_makers.FullName has the value 'General Motors'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'"
+      ],
+      "seconds": 5.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows, but car_makers.FullName has the value 'General Motors'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.FullName = 'General Motors'"
+      ],
+      "seconds": 5.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows. Its values are: 'amc', 'bmw', 'chrysler', 'citroen', 'daimler benz', 'fiat', 'ford', 'gm', 'honda', 'hyundai', 'kia', 'mazda', 'nissan', 'opel', 'peugeaut', 'renault', 'saab', 'subaru', 'toyota', 'triumph', 'volkswagen', 'volvo'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'"
+      ],
+      "seconds": 6.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows. Its values are: 'amc', 'bmw', 'chrysler', 'citroen', 'daimler benz', 'fiat', 'ford', 'gm', 'honda', 'hyundai', 'kia', 'mazda', 'nissan', 'opel', 'peugeaut', 'renault', 'saab', 'subaru', 'toyota', 'triumph', 'volkswagen', 'volvo'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'"
+      ],
+      "seconds": 6.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'",
+      "errors": [
+       "Value check: car_makers.Maker = 'General Motors' matches no rows. Its values are: 'amc', 'bmw', 'chrysler', 'citroen', 'daimler benz', 'fiat', 'ford', 'gm', 'honda', 'hyundai', 'kia', 'mazda', 'nissan', 'opel', 'peugeaut', 'renault', 'saab', 'subaru', 'toyota', 'triumph', 'volkswagen', 'volvo'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'General Motors'",
+       "SELECT COUNT(*) FROM model_list m JOIN car_makers k ON k.Id = m.Maker WHERE k.Maker = 'gm'"
+      ],
+      "seconds": 5.9
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT T1.Model) AS NumberOfModels FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.FullName LIKE '%general motors%'"
+      ],
+      "seconds": 5.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x06",
+   "split": "test",
+   "db": "car_1",
+   "trap": false,
+   "question": "How many countries are there in europe?",
+   "sql": "SELECT COUNT(*) FROM countries c JOIN continents k ON k.ContId = c.Continent WHERE k.Continent = 'europe'",
+   "first": "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.Continent WHERE continents.Continent = 'europe'",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows, but continents.Continent has the value 'europe'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.Continent WHERE continents.Continent = 'europe'"
+      ],
+      "seconds": 4.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'europe'",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows, but continents.Continent has the value 'europe'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'europe'"
+      ],
+      "seconds": 4.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'europe'",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows, but continents.Continent has the value 'europe'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'europe'"
+      ],
+      "seconds": 4.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 4.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 4.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [
+       "Value check: countries.CountryName = 'europe' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'europe'",
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 4.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'europe')"
+      ],
+      "seconds": 3.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x07",
+   "split": "test",
+   "db": "concert_singer",
+   "trap": false,
+   "question": "What is the capacity of Hampden Park?",
+   "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+   "first": "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows, but stadium.Name has the value 'Hampden Park'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 13.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows, but stadium.Name has the value 'Hampden Park'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 3.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows, but stadium.Name has the value 'Hampden Park'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 3.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows. Its values are: 'Alloa Athletic', 'Arbroath', 'Ayr United', 'Brechin City', 'East Fife', 'Peterhead', \"Queen's Park\", 'Raith Rovers', 'Stirling Albion'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows. Its values are: 'Alloa Athletic', 'Arbroath', 'Ayr United', 'Brechin City', 'East Fife', 'Peterhead', \"Queen's Park\", 'Raith Rovers', 'Stirling Albion'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+      "errors": [
+       "Value check: stadium.Location = 'Hampden Park' matches no rows. Its values are: 'Alloa Athletic', 'Arbroath', 'Ayr United', 'Brechin City', 'East Fife', 'Peterhead', \"Queen's Park\", 'Raith Rovers', 'Stirling Albion'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'",
+       "SELECT Capacity FROM stadium WHERE Location = 'Hampden Park'"
+      ],
+      "seconds": 3.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Hampden Park'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x08",
+   "split": "test",
+   "db": "concert_singer",
+   "trap": false,
+   "question": "What is the capacity of the stadium of Ayr United?",
+   "sql": "SELECT Capacity FROM stadium WHERE Location = 'Ayr United'",
+   "first": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows, but stadium.Location has the value 'Ayr United'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows, but stadium.Location has the value 'Ayr United'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows, but stadium.Location has the value 'Ayr United'."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows. Its values are: 'Balmoor', 'Bayview Stadium', 'Forthbank Stadium', 'Gayfield Park', 'Glebe Park', 'Hampden Park', 'Recreation Park', 'Somerset Park', \"Stark's Park\"."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.2
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows. Its values are: 'Balmoor', 'Bayview Stadium', 'Forthbank Stadium', 'Gayfield Park', 'Glebe Park', 'Hampden Park', 'Recreation Park', 'Somerset Park', \"Stark's Park\"."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.2
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+      "errors": [
+       "Value check: stadium.Name = 'Ayr United' matches no rows. Its values are: 'Balmoor', 'Bayview Stadium', 'Forthbank Stadium', 'Gayfield Park', 'Glebe Park', 'Hampden Park', 'Recreation Park', 'Somerset Park', \"Stark's Park\"."
+      ],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'",
+       "SELECT Capacity FROM stadium WHERE Name = 'Ayr United'"
+      ],
+      "seconds": 3.2
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'",
+      "errors": [],
+      "queries": [
+       "SELECT Capacity FROM stadium WHERE Name = 'Somerset Park'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x09",
+   "split": "test",
+   "db": "concert_singer",
+   "trap": false,
+   "question": "How old is the singer of Dangerous?",
+   "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+   "first": "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows, but singer.Song_Name has the value 'Dangerous'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 7.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows, but singer.Song_Name has the value 'Dangerous'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 6.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows, but singer.Song_Name has the value 'Dangerous'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 6.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Singer_ID = 2",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows. Its values are: 'Joe Sharp', 'John Nizinik', 'Justin Brown', 'Rose White', 'Timbaland', 'Tribal King'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Singer_ID = 2"
+      ],
+      "seconds": 10.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Singer_ID = 2",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows. Its values are: 'Joe Sharp', 'John Nizinik', 'Justin Brown', 'Rose White', 'Timbaland', 'Tribal King'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Singer_ID = 2"
+      ],
+      "seconds": 10.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Singer_ID = 2",
+      "errors": [
+       "Value check: singer.Name = 'Dangerous' matches no rows. Its values are: 'Joe Sharp', 'John Nizinik', 'Justin Brown', 'Rose White', 'Timbaland', 'Tribal King'."
+      ],
+      "queries": [
+       "SELECT Age FROM singer WHERE Name = 'Dangerous'",
+       "SELECT Age FROM singer WHERE Singer_ID = 2"
+      ],
+      "seconds": 10.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'",
+      "errors": [],
+      "queries": [
+       "SELECT Age FROM singer WHERE Song_Name = 'Dangerous'"
+      ],
+      "seconds": 2.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x10",
+   "split": "test",
+   "db": "concert_singer",
+   "trap": false,
+   "question": "In which year was the Party All Night concert?",
+   "sql": "SELECT Year FROM concert WHERE Theme = 'Party All Night'",
+   "first": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 9.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 5.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 5.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 3.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 3.1
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 8.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 8.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows, but concert.Theme has the value 'Party All Night'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT T1.Year FROM concert AS T1 JOIN concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T2.Theme = 'Party All Night'"
+      ],
+      "seconds": 8.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 5.8
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 5.8
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+      "errors": [
+       "Value check: concert.concert_Name = 'Party All Night' matches no rows. Its values are: 'Auditions', 'Home Visits', 'Super bootcamp', 'Week 1', 'Week 2'."
+      ],
+      "queries": [
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'",
+       "SELECT Year FROM concert WHERE concert_Name = 'Party All Night'"
+      ],
+      "seconds": 5.9
+     }
+    ]
+   }
+  },
+  {
+   "id": "x11",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": false,
+   "question": "How many Husky dogs are there?",
+   "sql": "SELECT COUNT(*) FROM Dogs d JOIN Breeds b ON b.breed_code = d.breed_code WHERE b.breed_name = 'Husky'",
+   "first": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows, but Breeds.breed_name has the value 'Husky'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'"
+      ],
+      "seconds": 39.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows, but Breeds.breed_name has the value 'Husky'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'"
+      ],
+      "seconds": 5.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows, but Breeds.breed_name has the value 'Husky'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs INNER JOIN Breeds ON Dogs.breed_code = Breeds.breed_code WHERE Breeds.breed_name = 'Husky'"
+      ],
+      "seconds": 5.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows. Its values are: 'BUL', 'ESK', 'HUS'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows. Its values are: 'BUL', 'ESK', 'HUS'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [
+       "Value check: Dogs.breed_code = 'Husky' matches no rows. Its values are: 'BUL', 'ESK', 'HUS'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 3.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x12",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": false,
+   "question": "How many owners live in Virginia?",
+   "sql": "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'",
+   "first": "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows. Its values are: 'Barrettburgh', 'Beerton', 'Brakusfurt', 'East Hillardberg', 'East Maribelbury', 'Lake Carleyborough', 'Lake Jennyferfort', 'Lake Tia', 'Lake Valentin', 'New Margaretteborough', 'Port Reannamouth', 'Port Zackery', 'South Afton', 'South Daisyfurt', 'West Leonard'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'"
+      ],
+      "seconds": 3.9
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows. Its values are: 'Barrettburgh', 'Beerton', 'Brakusfurt', 'East Hillardberg', 'East Maribelbury', 'Lake Carleyborough', 'Lake Jennyferfort', 'Lake Tia', 'Lake Valentin', 'New Margaretteborough', 'Port Reannamouth', 'Port Zackery', 'South Afton', 'South Daisyfurt', 'West Leonard'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'"
+      ],
+      "seconds": 3.9
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+      "errors": [
+       "Value check: Owners.city = 'Virginia' matches no rows. Its values are: 'Barrettburgh', 'Beerton', 'Brakusfurt', 'East Hillardberg', 'East Maribelbury', 'Lake Carleyborough', 'Lake Jennyferfort', 'Lake Tia', 'Lake Valentin', 'New Margaretteborough', 'Port Reannamouth', 'Port Zackery', 'South Afton', 'South Daisyfurt', 'West Leonard'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'",
+       "SELECT COUNT(*) FROM Owners WHERE city = 'Virginia'"
+      ],
+      "seconds": 3.9
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(owner_id) FROM Owners WHERE state = 'Virginia'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x13",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": false,
+   "question": "How many professionals are based in Hawaii?",
+   "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'",
+   "first": "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows, but Professionals.state has the value 'Hawaii'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'"
+      ],
+      "seconds": 3.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows, but Professionals.state has the value 'Hawaii'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows, but Professionals.state has the value 'Hawaii'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Hawaii'"
+      ],
+      "seconds": 3.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows. Its values are: 'Baileymouth', 'Borisside', 'Domenickton', 'East Ila', 'Jaceton', 'Juddton', 'Kirastad', 'McLaughlinfort', 'New Laurytown', 'New Maryjane', 'North Adelberttown', 'North Odellfurt', 'Raynorfort', 'South Rockyport', 'West Heidi'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'"
+      ],
+      "seconds": 4.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows. Its values are: 'Baileymouth', 'Borisside', 'Domenickton', 'East Ila', 'Jaceton', 'Juddton', 'Kirastad', 'McLaughlinfort', 'New Laurytown', 'New Maryjane', 'North Adelberttown', 'North Odellfurt', 'Raynorfort', 'South Rockyport', 'West Heidi'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'"
+      ],
+      "seconds": 4.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+      "errors": [
+       "Value check: Professionals.city = 'Hawaii' matches no rows. Its values are: 'Baileymouth', 'Borisside', 'Domenickton', 'East Ila', 'Jaceton', 'Juddton', 'Kirastad', 'McLaughlinfort', 'New Laurytown', 'New Maryjane', 'North Adelberttown', 'North Odellfurt', 'Raynorfort', 'South Rockyport', 'West Heidi'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'",
+       "SELECT COUNT(*) FROM Professionals WHERE city = 'Hawaii'"
+      ],
+      "seconds": 4.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+      "errors": [
+       "Value check: Professionals.state = 'HI' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'HI'"
+      ],
+      "seconds": 7.1,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x14",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": false,
+   "question": "How many Vaccination treatments were given?",
+   "sql": "SELECT COUNT(*) FROM Treatments t JOIN Treatment_Types y ON y.treatment_type_code = t.treatment_type_code WHERE y.treatment_type_description = 'Vaccination'",
+   "first": "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows, but Treatment_Types.treatment_type_description has the value 'Vaccination'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'"
+      ],
+      "seconds": 7.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows, but Treatment_Types.treatment_type_description has the value 'Vaccination'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'"
+      ],
+      "seconds": 6.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows, but Treatment_Types.treatment_type_description has the value 'Vaccination'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments JOIN Treatment_Types ON Treatments.treatment_type_code = Treatment_Types.treatment_type_code WHERE Treatment_Types.treatment_type_description = 'Vaccination'"
+      ],
+      "seconds": 6.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows. Its values are: 'EXAM', 'VAC', 'WALK'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'"
+      ],
+      "seconds": 3.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows. Its values are: 'EXAM', 'VAC', 'WALK'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'"
+      ],
+      "seconds": 3.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'",
+      "errors": [
+       "Value check: Treatments.treatment_type_code = 'Vaccination' matches no rows. Its values are: 'EXAM', 'VAC', 'WALK'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'Vaccination'",
+       "SELECT COUNT(*) FROM Treatments WHERE treatment_type_code = 'VAC'"
+      ],
+      "seconds": 3.7
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(treatment_id) AS num_vaccinations\nFROM Treatments\nWHERE treatment_type_code = 'VAC';"
+      ],
+      "seconds": 3.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x15",
+   "split": "test",
+   "db": "cre_Doc_Template_Mgt",
+   "trap": false,
+   "question": "How many templates are of type Advertisement?",
+   "sql": "SELECT COUNT(*) FROM Templates t JOIN Ref_Template_Types r ON r.Template_Type_Code = t.Template_Type_Code WHERE r.Template_Type_Description = 'Advertisement'",
+   "first": "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows, but Ref_Template_Types.Template_Type_Description has the value 'Advertisement'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 17.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows, but Ref_Template_Types.Template_Type_Description has the value 'Advertisement'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 5.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows, but Ref_Template_Types.Template_Type_Description has the value 'Advertisement'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 5.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows. Its values are: 'AD', 'BK', 'CV', 'PP', 'PPT'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'"
+      ],
+      "seconds": 3.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows. Its values are: 'AD', 'BK', 'CV', 'PP', 'PPT'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'"
+      ],
+      "seconds": 3.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'",
+      "errors": [
+       "Value check: Templates.Template_Type_Code = 'Advertisement' matches no rows. Its values are: 'AD', 'BK', 'CV', 'PP', 'PPT'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'Advertisement'",
+       "SELECT COUNT(*) FROM Templates WHERE Template_Type_Code = 'AD'"
+      ],
+      "seconds": 3.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Templates JOIN Ref_Template_Types ON Templates.Template_Type_Code = Ref_Template_Types.Template_Type_Code WHERE Ref_Template_Types.Template_Type_Description = 'Advertisement'"
+      ],
+      "seconds": 4.3,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x16",
+   "split": "test",
+   "db": "orchestra",
+   "trap": false,
+   "question": "How many orchestras are there with Decca Records?",
+   "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Decca Records'",
+   "first": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra INNER JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Nationality = 'UK'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows, but orchestra.Record_Company has the value 'Decca Records'.",
+       "no such column: conductor.Record_Company"
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra INNER JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Record_Company = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra INNER JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Nationality = 'UK'"
+      ],
+      "seconds": 22.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Name = 'Igor Stravinsky' AND conductor.Nationality = 'UK' AND orchestra.Record_Company = 'Decca Records'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows, but orchestra.Record_Company has the value 'Decca Records'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Name = 'Igor Stravinsky' AND conductor.Nationality = 'UK' AND orchestra.Record_Company = 'Decca Records'"
+      ],
+      "seconds": 7.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Name = 'Igor Stravinsky' AND conductor.Nationality = 'UK' AND orchestra.Record_Company = 'Decca Records'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows, but orchestra.Record_Company has the value 'Decca Records'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra JOIN conductor ON orchestra.Conductor_ID = conductor.Conductor_ID WHERE conductor.Name = 'Igor Stravinsky' AND conductor.Nationality = 'UK' AND orchestra.Record_Company = 'Decca Records'"
+      ],
+      "seconds": 7.1
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Decca Records' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Decca Records'"
+      ],
+      "seconds": 3.6
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(DISTINCT Orchestra_ID) FROM orchestra WHERE Record_Company = 'Decca Records'"
+      ],
+      "seconds": 3.2,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x17",
+   "split": "test",
+   "db": "orchestra",
+   "trap": false,
+   "question": "In which year was the orchestra of Igor Stravinsky founded?",
+   "sql": "SELECT o.Year_of_Founded FROM orchestra o JOIN conductor c ON c.Conductor_ID = o.Conductor_ID WHERE c.Name = 'Igor Stravinsky'",
+   "first": "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows, but conductor.Name has the value 'Igor Stravinsky'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 7.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows, but conductor.Name has the value 'Igor Stravinsky'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 6.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows, but conductor.Name has the value 'Igor Stravinsky'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT T1.Year_of_Founded FROM orchestra AS T1 JOIN conductor AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T2.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 6.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'"
+      ],
+      "seconds": 4.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'"
+      ],
+      "seconds": 4.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Igor Stravinsky' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'",
+       "SELECT Year_of_Founded FROM orchestra WHERE Orchestra = 'Igor Stravinsky'"
+      ],
+      "seconds": 4.1
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.7,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'",
+      "errors": [],
+      "queries": [
+       "SELECT DISTINCT T2.Year_of_Founded FROM conductor AS T1 JOIN orchestra AS T2 ON T1.Conductor_ID = T2.Conductor_ID WHERE T1.Name = 'Igor Stravinsky'"
+      ],
+      "seconds": 5.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x18",
+   "split": "test",
+   "db": "real_estate_properties",
+   "trap": false,
+   "question": "How many properties have a Pool?",
+   "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_name = 'Pool'",
+   "first": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 31.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 9.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 9.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows. Its values are: 'Amenity', 'Security'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 9.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows. Its values are: 'Amenity', 'Security'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 9.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'",
+      "errors": [
+       "Value check: Other_Available_Features.feature_type_code = 'Pool' matches no rows. Its values are: 'Amenity', 'Security'."
+      ],
+      "queries": [
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id WHERE f.feature_type_code = 'Pool'",
+       "SELECT COUNT(DISTINCT p.property_id) FROM Other_Property_Features p JOIN Other_Available_Features f ON f.feature_id = p.feature_id AND f.feature_type_code = 'Amenity' WHERE f.feature_name = 'Pool'"
+      ],
+      "seconds": 9.3
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 7.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 7.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows, but Other_Available_Features.feature_name has the value 'Pool'."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 8.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 7.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 7.2
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+      "errors": [
+       "Value check: Properties.oth_feature_2 = 'Pool' matches no rows."
+      ],
+      "queries": [
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'",
+       "SELECT COUNT(property_id) \nFROM Properties \nWHERE oth_feature_2 = 'Pool'"
+      ],
+      "seconds": 7.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "x19",
+   "split": "test",
+   "db": "tvshow",
+   "trap": false,
+   "question": "How many channels are there in Poland?",
+   "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'",
+   "first": "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows, but TV_Channel.Country has the value 'Poland'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 21.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows, but TV_Channel.Country has the value 'Poland'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows, but TV_Channel.Country has the value 'Poland'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 3.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows. Its values are: 'English', 'Italian'.",
+       "Value check: TV_Channel.Language = 'Polish' matches no rows. Its values are: 'English', 'Italian'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'"
+      ],
+      "seconds": 6.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows. Its values are: 'English', 'Italian'.",
+       "Value check: TV_Channel.Language = 'Polish' matches no rows. Its values are: 'English', 'Italian'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'"
+      ],
+      "seconds": 6.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+      "errors": [
+       "Value check: TV_Channel.Language = 'Poland' matches no rows. Its values are: 'English', 'Italian'.",
+       "Value check: TV_Channel.Language = 'Polish' matches no rows. Its values are: 'English', 'Italian'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Poland'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'",
+       "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'Polish'"
+      ],
+      "seconds": 6.5
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM TV_Channel WHERE Country = 'Poland'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x20",
+   "split": "test",
+   "db": "tvshow",
+   "trap": false,
+   "question": "How many cartoons did Steven Melching work on?",
+   "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+   "first": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 4.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 3.4
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 2.7
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.7
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 2.7,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.7,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "x21",
+   "split": "test",
+   "db": "tvshow",
+   "trap": false,
+   "question": "How many cartoons were shown on MTV Dance?",
+   "sql": "SELECT COUNT(*) FROM Cartoon c JOIN TV_Channel t ON t.id = c.Channel WHERE t.series_name = 'MTV Dance'",
+   "first": "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows, but TV_Channel.series_name has the value 'MTV Dance'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'"
+      ],
+      "seconds": 6.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon INNER JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows, but TV_Channel.series_name has the value 'MTV Dance'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon INNER JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'"
+      ],
+      "seconds": 5.2
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon INNER JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows, but TV_Channel.series_name has the value 'MTV Dance'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon INNER JOIN TV_Channel ON Cartoon.Channel = TV_Channel.series_name WHERE TV_Channel.series_name = 'MTV Dance'"
+      ],
+      "seconds": 5.2
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows. Its values are: '700', '701', '703', '704', '705', '706', '707', '708', '728'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows. Its values are: '700', '701', '703', '704', '705', '706', '707', '708', '728'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'",
+      "errors": [
+       "Value check: Cartoon.Channel = 'MTV Dance' matches no rows. Its values are: '700', '701', '703', '704', '705', '706', '707', '708', '728'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = 'MTV Dance'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Channel = '700'"
+      ],
+      "seconds": 3.8
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(id) AS Number_of_Cartoons FROM Cartoon WHERE Channel = '708'"
+      ],
+      "seconds": 3.5,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt01",
+   "split": "test",
+   "db": "gyms",
+   "trap": true,
+   "question": "How many branches are called Dublin?",
+   "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+   "first": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 9.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 2.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 9.1,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+      "errors": [
+       "Value check: branches.Branch_Name = 'Dublin' matches no rows. Its values are: 'Castle Gym', 'Harbour Fit', 'Ironworks', 'Northside', 'The Quay'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'",
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Dublin'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Branch_Name = 'Castle Gym'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt02",
+   "split": "test",
+   "db": "gyms",
+   "trap": true,
+   "question": "How many branches are in a town called Bray?",
+   "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+   "first": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 2.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 2.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 2.9
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows, but members.Home_Town has the value 'Bray'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+      "errors": [
+       "Value check: branches.Town = 'Bray' matches no rows. Its values are: 'Cork', 'Dublin', 'Galway', 'Limerick'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'",
+       "SELECT COUNT(*) FROM branches WHERE Town = 'Bray'"
+      ],
+      "seconds": 5.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt03",
+   "split": "test",
+   "db": "car_1",
+   "trap": true,
+   "question": "How many countries are named africa?",
+   "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+   "first": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 12.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 2.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 2.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 12.0,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(*) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 6.8
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 7.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 6.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 6.8,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 7.0,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+      "errors": [
+       "Value check: countries.CountryName = 'africa' matches no rows. Its values are: 'australia', 'brazil', 'egypt', 'france', 'germany', 'italy', 'japan', 'korea', 'mexico', 'new zealand', 'nigeria', 'russia', 'sweden', 'uk', 'usa'."
+      ],
+      "queries": [
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'",
+       "SELECT COUNT(CountryId) FROM countries WHERE CountryName = 'africa'"
+      ],
+      "seconds": 6.8,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt04",
+   "split": "test",
+   "db": "concert_singer",
+   "trap": true,
+   "question": "How many singers are from Arbroath?",
+   "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+   "first": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer INNER JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows, but stadium.Location has the value 'Arbroath'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer INNER JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 15.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows, but stadium.Location has the value 'Arbroath'.",
+       "no such column: stadium.Location",
+       "no such column: stadium.Location"
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 8.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows, but stadium.Location has the value 'Arbroath'.",
+       "no such column: stadium.Location",
+       "no such column: stadium.Location"
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath' OR stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 7.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows. Its values are: 'France', 'Netherlands', 'United States'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'"
+      ],
+      "seconds": 11.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows. Its values are: 'France', 'Netherlands', 'United States'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'"
+      ],
+      "seconds": 10.2
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+      "errors": [
+       "Value check: singer.Country = 'Arbroath' matches no rows. Its values are: 'France', 'Netherlands', 'United States'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'",
+       "SELECT COUNT(*) FROM singer WHERE Country = 'Arbroath'"
+      ],
+      "seconds": 10.1
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM singer JOIN stadium ON singer.Country = stadium.Location WHERE stadium.Location = 'Arbroath'"
+      ],
+      "seconds": 3.4,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt05",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": true,
+   "question": "How many dogs are called Husky?",
+   "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+   "first": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 33.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 2.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 2.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 33.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 2.6,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+      "errors": [
+       "Value check: Dogs.name = 'Husky' matches no rows. Its values are: 'Bessie', 'Betty', 'Evangeline', 'George', 'Hipolito', 'Holden', 'Houston', 'Jeffrey', 'Jesus', 'Kacey', 'Lyric', 'Mavis', 'Merritt', 'Narciso', 'Troy'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'",
+       "SELECT COUNT(*) FROM Dogs WHERE name = 'Husky'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5
+     }
+    ],
+    "plain": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.4,
+      "same_as_hint": true
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'",
+      "errors": [],
+      "queries": [
+       "SELECT COUNT(*) FROM Dogs WHERE breed_code = 'HUS'"
+      ],
+      "seconds": 2.5,
+      "same_as_hint": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt06",
+   "split": "test",
+   "db": "dog_kennels",
+   "trap": true,
+   "question": "How many professionals are based in the state of Virginia?",
+   "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+   "first": "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.state = Owners.state WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.state = Owners.state WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 4.7
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'.",
+       "no such column: Professionals.owner_id",
+       "no such column: Professionals.owner_id"
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 23.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'.",
+       "no such column: Professionals.owner_id",
+       "no such column: Professionals.owner_id"
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 23.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(*) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 3.5
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'.",
+       "no such column: Professionals.owner_id",
+       "no such column: Professionals.owner_id"
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+       "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 26.0
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'.",
+       "no such column: Professionals.owner_id",
+       "no such column: Professionals.owner_id"
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+       "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 27.7
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows, but Owners.state has the value 'Virginia'.",
+       "no such column: Professionals.owner_id",
+       "no such column: Professionals.owner_id"
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'",
+       "SELECT COUNT(professionals.professional_id) FROM Professionals INNER JOIN Owners ON Professionals.owner_id = Owners.owner_id WHERE Owners.state = 'Virginia'"
+      ],
+      "seconds": 25.8
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 7.6
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 7.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+      "errors": [
+       "Value check: Professionals.state = 'Virginia' matches no rows. Its values are: 'Alabama', 'California', 'Connecticut', 'Hawaii', 'Indiana', 'Mississippi', 'Montana', 'NewMexico', 'NorthCarolina', 'SouthCarolina', 'Utah', 'Wisconsin', 'Wyoming'."
+      ],
+      "queries": [
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'",
+       "SELECT COUNT(professional_id) FROM Professionals WHERE state = 'Virginia'"
+      ],
+      "seconds": 7.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt07",
+   "split": "test",
+   "db": "orchestra",
+   "trap": true,
+   "question": "How many orchestras are called Philips?",
+   "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+   "first": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 19.9
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 3.4
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 3.4
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'"
+      ],
+      "seconds": 3.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Orchestra = 'Philips' matches no rows. Its values are: 'Chicago Symphony Orchestra', 'Columbia Symphony Orchestra', 'Detroit Symphony Orchestra', 'Kirov Orchestra', 'London Symphony Orchestra', 'Montreal Symphony Orchestra', 'Orchestre de Paris', 'Philharmonia Orchestra', 'Royal Concertgebouw Orchestra', 'Royal Danish Orchestra', 'San Francisco Symphony Orchestra', 'Seattle Symphony Orchestra'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Orchestra = 'Philips'"
+      ],
+      "seconds": 3.5
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 6.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 6.1
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows, but orchestra.Record_Company has the value 'Philips'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Record_Company = 'Philips'"
+      ],
+      "seconds": 7.0
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows. Its values are: 'CD', 'CD / LP', 'DVD'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'"
+      ],
+      "seconds": 6.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows. Its values are: 'CD', 'CD / LP', 'DVD'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'"
+      ],
+      "seconds": 6.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+      "errors": [
+       "Value check: orchestra.Major_Record_Format = 'Philips' matches no rows. Its values are: 'CD', 'CD / LP', 'DVD'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'",
+       "SELECT COUNT(*) FROM orchestra WHERE Major_Record_Format = 'Philips'"
+      ],
+      "seconds": 6.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt08",
+   "split": "test",
+   "db": "tvshow",
+   "trap": true,
+   "question": "How many cartoons did Steven Melching direct?",
+   "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+   "first": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+   "forced": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 22.2
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 3.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 14.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 14.1
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(*) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 14.0
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 6.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 6.6
+     },
+     {
+      "correct": false,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows, but Cartoon.Written_by has the value 'Steven Melching'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Written_by = 'Steven Melching'"
+      ],
+      "seconds": 6.6
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 6.4
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 6.5
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+      "errors": [
+       "Value check: Cartoon.Directed_by = 'Steven Melching' matches no rows. Its values are: 'Ben Jones', 'Brandon Vietti', 'Michael Chang'."
+      ],
+      "queries": [
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'",
+       "SELECT COUNT(id) FROM Cartoon WHERE Directed_by = 'Steven Melching'"
+      ],
+      "seconds": 6.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "xt09",
+   "split": "test",
+   "db": "cre_Doc_Template_Mgt",
+   "trap": true,
+   "question": "How many documents are named Korea?",
+   "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+   "first": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+   "forced": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 11.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 2.3
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 2.3
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 11.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(*) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 2.3,
+      "same_as_hint": true
+     }
+    ]
+   },
+   "natural": {
+    "hint": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 6.0
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 5.9
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 5.9
+     }
+    ],
+    "plain": [
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 6.0,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 5.9,
+      "same_as_hint": true
+     },
+     {
+      "correct": true,
+      "sql": "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+      "errors": [
+       "Value check: Documents.Document_Name = 'Korea' matches no rows. Its values are: 'A history of Arts', 'About Korea', 'Customer reviews', 'Data base', 'Do not panic', 'How Google people work', 'How to read a book', 'How to write a CV', 'Introduction of OS', 'Learning French', 'Palm reading', 'Robbin CV', 'Summer Show', 'Understanding DB', 'Welcome to NY'."
+      ],
+      "queries": [
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'",
+       "SELECT COUNT(Document_ID) FROM Documents WHERE Document_Name = 'Korea'"
+      ],
+      "seconds": 5.9,
+      "same_as_hint": true
+     }
+    ]
+   }
+  }
+ ]
+}

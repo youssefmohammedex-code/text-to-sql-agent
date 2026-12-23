@@ -82,14 +82,20 @@ def test_the_message_names_the_column_and_not_the_wrong_values(stores):
 
 def test_the_agent_passes_the_hint_on(stores, fake_llm):
     llm = fake_llm("SELECT COUNT(*) FROM stores WHERE name = 'York'", "SELECT COUNT(*) FROM stores WHERE city = 'York'")
-    result = Agent(llm, stores, AgentConfig(few_shot=False)).ask("How many stores in York?")
+    result = Agent(llm, stores, AgentConfig(few_shot=False, value_elsewhere=True)).ask("How many stores in York?")
     assert result.result.rows == [(1,)]
     assert "filters on that column" in llm.calls[1][-1]["content"]
 
 
+def test_the_hint_is_off_by_default(stores, fake_llm):
+    llm = fake_llm("SELECT COUNT(*) FROM stores WHERE name = 'York'", "SELECT 1")
+    Agent(llm, stores, AgentConfig(few_shot=False)).ask("How many stores in York?")
+    assert "Its values are: 'Old Town', 'Riverside'." in llm.calls[1][-1]["content"]
+
+
 def test_a_hidden_table_is_not_mentioned(stores, fake_llm):
     llm = fake_llm("SELECT COUNT(*) FROM stores WHERE name = 'Leeds'", "SELECT 1")
-    Agent(llm, stores, AgentConfig(few_shot=False, only_tables=("stores",))).ask("Q?")
+    Agent(llm, stores, AgentConfig(few_shot=False, value_elsewhere=True, only_tables=("stores",))).ask("Q?")
     assert "staff" not in llm.calls[1][-1]["content"]
 
 

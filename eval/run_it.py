@@ -3,6 +3,7 @@
     python -m eval.run_it                  # tuning: 15 new conversations and the 21 earlier ones on the shop
     python -m eval.run_it --split test     # 33 held out: run once, at the end
     python -m eval.run_it --set list --handling answer answer+drop    # follow-ups about a list: eval/list_questions.jsonl
+                                       # (with --split test: 30 held out, already used)
 
 Every way of asking gets the same first answer, so a difference comes from the follow-up. Each is asked after the agent's
 own answers, as in the app, and with --modes reference after the reference ones. Only the last question counts.
@@ -42,7 +43,8 @@ def load(split: str, which: str = "it") -> list[dict]:
 
 
 def make_agent(db: str, handling: str, model: str, llm: LLM | None) -> Agent:
-    """The settings the app would use for that database. "answer+drop" is "answer" with AgentConfig.drop_return."""
+    """The settings the app would use for that database. The app's own handling is "answer+drop": "answer" with
+    AgentConfig.drop_return, which is off for the others."""
     handling, _, drop = handling.partition("+")
     if db == "shop":
         return Agent(llm or OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(followups=handling, drop_return=bool(drop)))

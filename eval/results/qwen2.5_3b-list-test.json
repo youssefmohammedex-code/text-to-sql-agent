@@ -1,0 +1,1633 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "test",
+ "summary": {
+  "answer, own": {
+   "all": "18 of 30",
+   "each": "2 of 4",
+   "narrow": "4 of 4",
+   "number": "8 of 18",
+   "sort": "4 of 4",
+   "median seconds": 10.4
+  },
+  "answer+drop, own": {
+   "all": "26 of 30",
+   "each": "2 of 4",
+   "narrow": "4 of 4",
+   "number": "16 of 18",
+   "sort": "4 of 4",
+   "median seconds": 6.2
+  },
+  "answer, reference": {
+   "all": "18 of 30",
+   "each": "2 of 4",
+   "narrow": "4 of 4",
+   "number": "8 of 18",
+   "sort": "4 of 4",
+   "median seconds": 7.5
+  },
+  "answer+drop, reference": {
+   "all": "25 of 30",
+   "each": "2 of 4",
+   "narrow": "4 of 4",
+   "number": "15 of 18",
+   "sort": "4 of 4",
+   "median seconds": 6.0
+  }
+ },
+ "conversations": [
+  {
+   "id": "q01",
+   "split": "test",
+   "kind": "number",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which stadiums hold more than 5000 people? Return their names.",
+     "sql": "SELECT Name FROM stadium WHERE Capacity>5000"
+    },
+    {
+     "question": "How many people can they hold in total?",
+     "sql": "SELECT SUM(Capacity) FROM stadium WHERE Capacity>5000"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Capacity) FROM stadium",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(Capacity) AS Total_Holdings FROM stadium WHERE Capacity > 5000",
+     "history": [],
+     "stand_alone": "How many people in total can the stadiums that hold more than 5000 people hold?",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(Capacity) FROM stadium WHERE Capacity > 5000",
+     "history": [],
+     "stand_alone": "How many people can the stadiums that hold more than 5000 people in total hold?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Capacity) AS Total_Holdings FROM stadium WHERE Capacity>5000",
+     "history": [],
+     "stand_alone": "How many people in total can the stadiums that hold more than 5000 people hold?",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Capacity) FROM stadium WHERE Capacity>5000",
+     "history": [],
+     "stand_alone": "How many people can the stadiums that hold more than 5000 people in total hold?",
+     "referent": null,
+     "seconds": 5.8
+    }
+   },
+   "first_sql": "SELECT Name FROM stadium WHERE Capacity > 5000",
+   "first_right": true
+  },
+  {
+   "id": "q02",
+   "split": "test",
+   "kind": "number",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which concerts took place in 2015? Return their names.",
+     "sql": "SELECT concert_Name FROM concert WHERE Year='2015'"
+    },
+    {
+     "question": "How many singers performed in them?",
+     "sql": "SELECT COUNT(DISTINCT Singer_ID) FROM singer_in_concert WHERE concert_ID IN (SELECT concert_ID FROM concert WHERE Year='2015')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(DISTINCT Singer_ID) FROM singer_in_concert",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Singer_ID) AS NumberOfSingers FROM concert AS T1 JOIN singer_in_concert AS T2 ON T1.concert_ID = T2.concert_ID JOIN singer AS T3 ON T2.Singer_ID = T3.Singer_ID WHERE T1.Year = '2015'",
+     "history": [],
+     "stand_alone": "How many singers performed in the concerts that took place in 2015? Return their names.",
+     "referent": null,
+     "seconds": 21.3
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Singer_ID) FROM concert AS T1 JOIN singer_in_concert AS T2 ON T1.concert_ID = T2.concert_ID WHERE T1.Year = '2015'",
+     "history": [],
+     "stand_alone": "How many singers performed in the concerts that took place in 2015?",
+     "referent": null,
+     "seconds": 8.3
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT Singer_ID) FROM singer_in_concert WHERE concert_ID IN (\n    SELECT concert_ID FROM concert WHERE Year='2015'\n)",
+     "history": [],
+     "stand_alone": "How many singers performed in the concerts that took place in 2015? Return their names.",
+     "referent": null,
+     "seconds": 8.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT Singer_ID) FROM singer_in_concert WHERE concert_ID IN (SELECT concert_ID FROM concert WHERE Year='2015')",
+     "history": [],
+     "stand_alone": "How many singers performed in the concerts that took place in 2015?",
+     "referent": null,
+     "seconds": 6.9
+    }
+   },
+   "first_sql": "SELECT T1.concert_Name FROM concert AS T1 JOIN singer_in_concert AS T2 ON T1.concert_ID = T2.concert_ID JOIN singer AS T3 ON T2.Singer_ID = T3.Singer_ID WHERE T1.Year = '2015'",
+   "first_right": false
+  },
+  {
+   "id": "q03",
+   "split": "test",
+   "kind": "number",
+   "db": "museum_visit",
+   "turns": [
+    {
+     "question": "Which museums opened after 2008? Return their names.",
+     "sql": "SELECT Name FROM museum WHERE CAST(Open_Year AS INT)>2008"
+    },
+    {
+     "question": "What is their average number of staff?",
+     "sql": "SELECT AVG(Num_of_Staff) FROM museum WHERE CAST(Open_Year AS INT)>2008"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Num_of_Staff) FROM museum",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Num_of_Staff) OVER (PARTITION BY Name) AS Average_Staff FROM museum WHERE Open_Year > '2008'",
+     "history": [],
+     "stand_alone": "What is the average number of staff for the museums that opened after 2008? Return their names.",
+     "referent": null,
+     "seconds": 8.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Num_of_Staff) AS Avg_Staff FROM museum WHERE Open_Year > '2008'",
+     "history": [],
+     "stand_alone": "What is the average number of staff for the museums that opened after 2008?",
+     "referent": null,
+     "seconds": 6.3
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Num_of_Staff) OVER () AS Avg_Staff FROM museum WHERE CAST(Open_Year AS INT) > 2008",
+     "history": [],
+     "stand_alone": "What is the average number of staff for the museums that opened after 2008? Return their names.",
+     "referent": null,
+     "seconds": 8.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Num_of_Staff) AS Avg_Staff FROM museum WHERE CAST(Open_Year AS INT) > 2008",
+     "history": [],
+     "stand_alone": "What is the average number of staff for the museums that opened after 2008?",
+     "referent": null,
+     "seconds": 6.9
+    }
+   },
+   "first_sql": "SELECT Name FROM museum WHERE Open_Year > '2008'",
+   "first_right": true
+  },
+  {
+   "id": "q04",
+   "split": "test",
+   "kind": "number",
+   "db": "museum_visit",
+   "turns": [
+    {
+     "question": "List the names of the visitors with a membership level above 4.",
+     "sql": "SELECT Name FROM visitor WHERE Level_of_membership>4"
+    },
+    {
+     "question": "How much have they spent in total?",
+     "sql": "SELECT SUM(Total_spent) FROM visit WHERE visitor_ID IN (SELECT ID FROM visitor WHERE Level_of_membership>4)"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Total_spent) FROM visit",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(t.Total_spent) AS Total_Spent\nFROM visitor v\nJOIN visit t ON v.ID = t.visitor_ID\nWHERE v.Level_of_membership > 4",
+     "history": [],
+     "stand_alone": "How much have the visitors with a membership level above 4 spent in total?",
+     "referent": null,
+     "seconds": 13.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(t.Total_spent) AS Total_Spent\nFROM visitor v\nJOIN visit t ON v.ID = t.visitor_ID\nWHERE v.Level_of_membership > 4",
+     "history": [],
+     "stand_alone": "How much have the visitors with a membership level above 4 spent in total?",
+     "referent": null,
+     "seconds": 12.5
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Total_spent) FROM visitor JOIN visit ON visitor.ID = visit.visitor_ID WHERE visitor.Level_of_membership>4",
+     "history": [],
+     "stand_alone": "How much have the visitors with a membership level above 4 spent in total?",
+     "referent": null,
+     "seconds": 6.8
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Total_spent) FROM visitor JOIN visit ON visitor.ID = visit.visitor_ID WHERE visitor.Level_of_membership > 4",
+     "history": [],
+     "stand_alone": "How much have the visitors with a membership level above 4 spent in total?",
+     "referent": null,
+     "seconds": 6.3
+    }
+   },
+   "first_sql": "SELECT v.Name\nFROM visitor v\nWHERE v.Level_of_membership > 4",
+   "first_right": true
+  },
+  {
+   "id": "q05",
+   "split": "test",
+   "kind": "number",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which conductors are from the USA? Return their names.",
+     "sql": "SELECT Name FROM conductor WHERE Nationality='USA'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM conductor WHERE Nationality='USA'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM conductor",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM conductor WHERE Nationality = 'USA' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the conductors from the USA? Return their names.",
+     "referent": null,
+     "seconds": 6.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM conductor WHERE Nationality = 'USA'",
+     "history": [],
+     "stand_alone": "What is the average age of the conductors from the USA?",
+     "referent": null,
+     "seconds": 5.3
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM conductor WHERE Nationality='USA' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the conductors from the USA? Return their names.",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM conductor WHERE Nationality='USA'",
+     "history": [],
+     "stand_alone": "What is the average age of the conductors from the USA?",
+     "referent": null,
+     "seconds": 4.9
+    }
+   },
+   "first_sql": "SELECT Name FROM conductor WHERE Nationality = 'USA'",
+   "first_right": true
+  },
+  {
+   "id": "q06",
+   "split": "test",
+   "kind": "number",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which orchestras were founded before 2003? Return their names.",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Year_of_Founded<2003"
+    },
+    {
+     "question": "How many performances have they given in total?",
+     "sql": "SELECT COUNT(*) FROM performance WHERE Orchestra_ID IN (SELECT Orchestra_ID FROM orchestra WHERE Year_of_Founded<2003)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM performance",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*) as Total_Performances FROM (\n    SELECT Orchestra\n    FROM orchestra o\n    JOIN conductor c ON o.Conductor_ID = c.Conductor_ID\n    WHERE Year_of_Founded < strftime('%Y', '2003-01-01')\n    GROUP BY Orchestra\n) GROUP BY Orchestra",
+     "history": [],
+     "stand_alone": "How many performances have the orchestras been given in total, which were founded before 2003? Return their names.",
+     "referent": null,
+     "seconds": 32.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM orchestra WHERE Year_of_Founded < strftime('%Y', '2003-01-01')",
+     "history": [],
+     "stand_alone": "How many performances have the orchestras been founded before 2003 given in total?",
+     "referent": null,
+     "seconds": 6.9
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) as Total_Performances FROM (\n    SELECT Orchestra\n    FROM orchestra JOIN performance ON orchestra.Orchestra_ID = performance.Orchestra_ID\n    WHERE Year_of_Founded < 2003\n    GROUP BY Orchestra\n)",
+     "history": [],
+     "stand_alone": "How many performances have the orchestras been given in total, which were founded before 2003? Return their names.",
+     "referent": null,
+     "seconds": 18.8
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM orchestra WHERE Year_of_Founded<2003",
+     "history": [],
+     "stand_alone": "How many performances have the orchestras been founded before 2003 given in total?",
+     "referent": null,
+     "seconds": 5.6
+    }
+   },
+   "first_sql": "SELECT Orchestra FROM orchestra WHERE Year_of_Founded < strftime('%Y', '2003-01-01')",
+   "first_right": true
+  },
+  {
+   "id": "q07",
+   "split": "test",
+   "kind": "number",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which TV series episodes had a rating above 4? Return the episodes.",
+     "sql": "SELECT Episode FROM TV_series WHERE CAST(Rating AS REAL)>4"
+    },
+    {
+     "question": "What is their average share?",
+     "sql": "SELECT AVG(Share) FROM TV_series WHERE CAST(Rating AS REAL)>4"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Share) FROM TV_series",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Episode, AVG(Share) as Average_Share FROM TV_series WHERE Rating > '4.0' GROUP BY Episode",
+     "history": [],
+     "stand_alone": "What is the average share of the TV series episodes that had a rating above 4? Return the episodes.",
+     "referent": null,
+     "seconds": 7.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Share) AS Average_Share FROM TV_series WHERE Rating > '4.0'",
+     "history": [],
+     "stand_alone": "What is the average share of the TV series episodes that had a rating above 4?",
+     "referent": null,
+     "seconds": 5.9
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Share) AS Average_Share FROM TV_series WHERE CAST(Rating AS REAL) > 4",
+     "history": [],
+     "stand_alone": "What is the average share of the TV series episodes that had a rating above 4? Return the average.",
+     "referent": null,
+     "seconds": 7.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Share) AS Average_Share FROM TV_series WHERE Rating > '4.0'",
+     "history": [],
+     "stand_alone": "What is the average share of the TV series episodes that had a rating above 4?",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Episode FROM TV_series WHERE Rating > '4'",
+   "first_right": false
+  },
+  {
+   "id": "q08",
+   "split": "test",
+   "kind": "number",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which car makers are from Japan? Return their full names.",
+     "sql": "SELECT FullName FROM car_makers WHERE Country=(SELECT CountryId FROM countries WHERE CountryName='japan')"
+    },
+    {
+     "question": "How many models do they make in total?",
+     "sql": "SELECT COUNT(*) FROM model_list WHERE Maker IN (SELECT Id FROM car_makers WHERE Country=(SELECT CountryId FROM countries WHERE CountryName='japan'))"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM model_list",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT FullName FROM car_makers WHERE Id IN (\n    SELECT Maker FROM model_list \n    WHERE Maker IN (\n        SELECT Maker FROM car_makers \n        WHERE Country IN (\n            SELECT CountryId FROM countries WHERE CountryName = 'japan'\n        )\n    )\n)\nGROUP BY FullName",
+     "history": [],
+     "stand_alone": "How many models are made in total by the car makers from Japan? Return their full names.",
+     "referent": null,
+     "seconds": 28.5
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Model) AS TotalModels FROM (\n    SELECT Model, COUNT(Model) AS ModelCount \n    FROM model_list JOIN car_makers ON model_list.Maker = car_makers.Id \n    JOIN countries ON car_makers.Country = countries.CountryId \n    WHERE countries.CountryName = 'japan'\n    GROUP BY Model\n) T1\nJOIN model_list T2 ON T1.Model = T2.Model",
+     "history": [],
+     "stand_alone": "How many models are made by the car makers from Japan in total?",
+     "referent": null,
+     "seconds": 25.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(Model) as Total_Models FROM model_list WHERE Maker IN (SELECT Id FROM car_makers WHERE Country IN (SELECT CountryId FROM countries WHERE CountryName='japan'))",
+     "history": [],
+     "stand_alone": "How many models are made in total by the car makers from Japan? Return their full names.",
+     "referent": null,
+     "seconds": 12.8
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(T2.Model) OVER() FROM car_makers AS T1 JOIN model_list AS T2 ON T1.Id = T2.Maker WHERE T1.Country = (SELECT CountryId FROM countries WHERE CountryName='japan')",
+     "history": [],
+     "stand_alone": "How many models are made by the car makers from Japan in total?",
+     "referent": null,
+     "seconds": 16.0
+    }
+   },
+   "first_sql": "SELECT FullName FROM car_makers WHERE Country IN (\n    SELECT CountryId FROM countries WHERE CountryName = 'japan'\n)",
+   "first_right": true
+  },
+  {
+   "id": "q09",
+   "split": "test",
+   "kind": "number",
+   "db": "dog_kennels",
+   "turns": [
+    {
+     "question": "Which dogs weigh more than 8? Return their names.",
+     "sql": "SELECT name FROM Dogs WHERE CAST(weight AS REAL)>8"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(CAST(age AS REAL)) FROM Dogs WHERE CAST(weight AS REAL)>8"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(CAST(age AS REAL)) FROM Dogs",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(age) AS average_age FROM Dogs WHERE weight > '8'",
+     "history": [],
+     "stand_alone": "What is the average age of the dogs that weigh more than 8? Return their names.",
+     "referent": null,
+     "seconds": 11.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(age) AS average_age FROM Dogs WHERE weight > '8'",
+     "history": [],
+     "stand_alone": "What is the average age of the dogs that weigh more than 8?",
+     "referent": null,
+     "seconds": 5.1
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(CAST(age AS REAL)) OVER() AS average_age FROM Dogs WHERE CAST(weight AS REAL) > 8",
+     "history": [],
+     "stand_alone": "What is the average age of the dogs that weigh more than 8? Return their names.",
+     "referent": null,
+     "seconds": 7.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(CAST(age AS REAL)) AS average_age FROM Dogs WHERE CAST(weight AS REAL) > 8",
+     "history": [],
+     "stand_alone": "What is the average age of the dogs that weigh more than 8?",
+     "referent": null,
+     "seconds": 6.0
+    }
+   },
+   "first_sql": "SELECT name FROM Dogs WHERE weight > '8' ORDER BY name",
+   "first_right": true
+  },
+  {
+   "id": "q10",
+   "split": "test",
+   "kind": "number",
+   "db": "dog_kennels",
+   "turns": [
+    {
+     "question": "Which professionals are employees? Return their first and last names.",
+     "sql": "SELECT first_name,last_name FROM Professionals WHERE role_code='Employee'"
+    },
+    {
+     "question": "How many treatments have they given in total?",
+     "sql": "SELECT COUNT(*) FROM Treatments WHERE professional_id IN (SELECT professional_id FROM Professionals WHERE role_code='Employee')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Treatments",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) as total_treatments FROM Professionals WHERE role_code = 'Employee' GROUP BY first_name, last_name",
+     "history": [],
+     "stand_alone": "How many treatments have the professionals who are employees given in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 18.4
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(number_of_treatments) \nFROM ( \n    SELECT T2.professional_id, COUNT(*) AS number_of_treatments \n    FROM Treatments AS T1 \n    JOIN Professionals AS T2 ON T1.professional_id = T2.professional_id \n    WHERE T2.role_code = 'Employee' \n    GROUP BY T2.professional_id \n)",
+     "history": [],
+     "stand_alone": "How many treatments have the professionals who are employees given in total?",
+     "referent": null,
+     "seconds": 22.8
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(treatment_id) as total_treatments FROM Professionals WHERE role_code='Employee' GROUP BY first_name, last_name",
+     "history": [],
+     "stand_alone": "How many treatments have the professionals who are employees given in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 18.2
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(number_of_treatments) \nFROM ( \n    SELECT T2.professional_id, COUNT(*) AS number_of_treatments \n    FROM Treatments AS T1 \n    JOIN Professionals AS T2 \n    ON T1.professional_id = T2.professional_id \n    WHERE T2.role_code = 'Employee' \n    GROUP BY T2.professional_id \n)",
+     "history": [],
+     "stand_alone": "How many treatments have the professionals who are employees given in total?",
+     "referent": null,
+     "seconds": 22.5
+    }
+   },
+   "first_sql": "SELECT first_name, last_name FROM Professionals WHERE role_code = 'Employee'",
+   "first_right": true
+  },
+  {
+   "id": "q11",
+   "split": "test",
+   "kind": "number",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branches are in the province of Munster? Return their names.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Province='Munster'"
+    },
+    {
+     "question": "What is the average monthly fee their members pay?",
+     "sql": "SELECT AVG(Monthly_Fee) FROM members WHERE Branch_ID IN (SELECT Branch_ID FROM branches WHERE Province='Munster')"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Monthly_Fee) FROM members",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members WHERE Branch_ID IN ('B1', 'B2', 'B3', 'B4', 'B5')",
+     "history": [],
+     "stand_alone": null,
+     "referent": null,
+     "seconds": 5.9
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members",
+     "history": [],
+     "stand_alone": null,
+     "referent": null,
+     "seconds": 2.6
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members WHERE Branch_ID IN ('B1', 'B2', 'B3', 'B4', 'B5')",
+     "history": [],
+     "stand_alone": null,
+     "referent": null,
+     "seconds": 5.6
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Monthly_Fee) AS Average_Fee FROM members",
+     "history": [],
+     "stand_alone": null,
+     "referent": null,
+     "seconds": 2.6
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM branches WHERE Province = 'Munster'",
+   "first_right": true
+  },
+  {
+   "id": "q12",
+   "split": "test",
+   "kind": "number",
+   "db": "pets_1",
+   "turns": [
+    {
+     "question": "Which students are from the city with the code PIT? Return their first and last names.",
+     "sql": "SELECT Fname,LName FROM Student WHERE city_code='PIT'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM Student WHERE city_code='PIT'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM Student",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age, Fname, LName FROM Student WHERE city_code = 'PIT'",
+     "history": [],
+     "stand_alone": "What is the average age of the students who are from the city with the code PIT? Return their first and last names.",
+     "referent": null,
+     "seconds": 14.5
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM Student WHERE city_code = 'PIT'",
+     "history": [],
+     "stand_alone": "What is the average age of the students who are from the city with the code PIT?",
+     "referent": null,
+     "seconds": 5.9
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) as Average_Age, Fname, LName FROM Student WHERE city_code='PIT'",
+     "history": [],
+     "stand_alone": "What is the average age of the students who are from the city with the code PIT? Return their first and last names.",
+     "referent": null,
+     "seconds": 7.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM Student WHERE city_code='PIT'",
+     "history": [],
+     "stand_alone": "What is the average age of the students who are from the city with the code PIT?",
+     "referent": null,
+     "seconds": 5.5
+    }
+   },
+   "first_sql": "SELECT Fname, LName FROM Student WHERE city_code = 'PIT'",
+   "first_right": true
+  },
+  {
+   "id": "q13",
+   "split": "test",
+   "kind": "number",
+   "db": "course_teach",
+   "turns": [
+    {
+     "question": "Which teachers are older than 30? Return their names.",
+     "sql": "SELECT Name FROM teacher WHERE CAST(Age AS INT)>30"
+    },
+    {
+     "question": "How many courses do they teach in total?",
+     "sql": "SELECT COUNT(*) FROM course_arrange WHERE Teacher_ID IN (SELECT Teacher_ID FROM teacher WHERE CAST(Age AS INT)>30)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM course_arrange",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Course_ID) AS TotalCourses FROM teacher AS T1 JOIN course_arrange AS T2 ON T1.Teacher_ID = T2.Teacher_ID WHERE T1.Age > '30'",
+     "history": [],
+     "stand_alone": "How many courses do the teachers older than 30 teach in total? Return their names.",
+     "referent": null,
+     "seconds": 15.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Course_ID) as Total_Courses FROM teacher AS T1 JOIN course_arrange AS T2 ON T1.Teacher_ID = T2.Teacher_ID WHERE T1.Age > '30'",
+     "history": [],
+     "stand_alone": "How many courses do the teachers who are older than 30 teach in total?",
+     "referent": null,
+     "seconds": 14.6
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Name, COUNT(Teacher_ID) as TotalCourses FROM teacher WHERE CAST(Age AS INT) > 30 GROUP BY Name",
+     "history": [],
+     "stand_alone": "How many courses do the teachers older than 30 teach in total? Return their names.",
+     "referent": null,
+     "seconds": 16.1
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Course_ID) FROM teacher AS T1 JOIN course_arrange AS T2 ON T1.Teacher_ID = T2.Teacher_ID WHERE T1.Age > '30'",
+     "history": [],
+     "stand_alone": "How many courses do the teachers who are older than 30 teach in total?",
+     "referent": null,
+     "seconds": 13.6
+    }
+   },
+   "first_sql": "SELECT Name FROM teacher WHERE Age > '30'",
+   "first_right": true
+  },
+  {
+   "id": "q14",
+   "split": "test",
+   "kind": "number",
+   "db": "poker_player",
+   "turns": [
+    {
+     "question": "Which poker players made fewer than 20 final tables? Return their names.",
+     "sql": "SELECT Name FROM people WHERE People_ID IN (SELECT People_ID FROM poker_player WHERE Final_Table_Made<20)"
+    },
+    {
+     "question": "What are their total earnings?",
+     "sql": "SELECT SUM(Earnings) FROM poker_player WHERE Final_Table_Made<20"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Earnings) FROM poker_player",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT T1.Name, T1.Earnings FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID WHERE T2.Final_Table_Made < 20",
+     "history": [],
+     "stand_alone": "What are the total earnings of the poker players who made fewer than 20 final tables? Return their names.",
+     "referent": null,
+     "seconds": 23.0
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(T2.Earnings) as Total_Earnings FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID WHERE T2.Final_Table_Made < 20",
+     "history": [],
+     "stand_alone": "What are the total earnings of the poker players who made fewer than 20 final tables?",
+     "referent": null,
+     "seconds": 8.8
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.Poker_Player_ID WHERE T2.Final_Table_Made<20",
+     "history": [],
+     "stand_alone": "What are the total earnings of the poker players who made fewer than 20 final tables? Return their names.",
+     "referent": null,
+     "seconds": 9.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Earnings) AS Total_Earnings FROM poker_player WHERE People_ID IN (SELECT People_ID FROM poker_player WHERE Final_Table_Made<20)",
+     "history": [],
+     "stand_alone": "What are the total earnings of the poker players who made fewer than 20 final tables?",
+     "referent": null,
+     "seconds": 7.1
+    }
+   },
+   "first_sql": "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID WHERE T2.Final_Table_Made < 20",
+   "first_right": true
+  },
+  {
+   "id": "q15",
+   "split": "test",
+   "kind": "number",
+   "db": "real_estate_properties",
+   "turns": [
+    {
+     "question": "Which properties have more than 6 rooms? Return their names.",
+     "sql": "SELECT property_name FROM Properties WHERE room_count>6"
+    },
+    {
+     "question": "What is their average agreed selling price?",
+     "sql": "SELECT AVG(agreed_selling_price) FROM Properties WHERE room_count>6"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(agreed_selling_price) FROM Properties",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(agreed_selling_price) AS average_price, property_name FROM Properties WHERE room_count > 6 GROUP BY property_name",
+     "history": [],
+     "stand_alone": "What is the average agreed selling price for properties that have more than 6 rooms? Return their names.",
+     "referent": null,
+     "seconds": 7.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(agreed_selling_price) AS avg_price FROM Properties WHERE room_count > 6",
+     "history": [],
+     "stand_alone": "What is the average agreed selling price for properties that have more than 6 rooms?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(agreed_selling_price) AS avg_price, property_name FROM Properties WHERE room_count>6 GROUP BY property_name",
+     "history": [],
+     "stand_alone": "What is the average agreed selling price for properties that have more than 6 rooms? Return their names.",
+     "referent": null,
+     "seconds": 7.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(agreed_selling_price) AS average_price FROM Properties WHERE room_count > 6",
+     "history": [],
+     "stand_alone": "What is the average agreed selling price for properties that have more than 6 rooms?",
+     "referent": null,
+     "seconds": 5.8
+    }
+   },
+   "first_sql": "SELECT property_name FROM Properties WHERE room_count > 6",
+   "first_right": true
+  },
+  {
+   "id": "q16",
+   "split": "test",
+   "kind": "number",
+   "db": "network_1",
+   "turns": [
+    {
+     "question": "Which high schoolers are in grade 9? Return their names.",
+     "sql": "SELECT name FROM Highschooler WHERE grade=9"
+    },
+    {
+     "question": "How many friends do they have in total?",
+     "sql": "SELECT COUNT(*) FROM Friend WHERE student_id IN (SELECT ID FROM Highschooler WHERE grade=9)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Friend",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT student_id) AS total_friends FROM Friend WHERE student_id IN (SELECT ID FROM Highschooler WHERE grade = 9)",
+     "history": [],
+     "stand_alone": "How many friends do the high schoolers who are in grade 9 have in total? Return their names.",
+     "referent": null,
+     "seconds": 13.8
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT friend_id) AS Total_Friends FROM Highschooler AS HS JOIN Friend AS F ON HS.ID = F.student_id WHERE HS.grade = 9",
+     "history": [],
+     "stand_alone": "How many friends do the high schoolers in grade 9 have in total?",
+     "referent": null,
+     "seconds": 7.3
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT student_id) AS total_friends FROM Friend WHERE student_id IN (SELECT ID FROM Highschooler WHERE grade = 9)",
+     "history": [],
+     "stand_alone": "How many friends do the high schoolers who are in grade 9 have in total? Return their names.",
+     "referent": null,
+     "seconds": 13.7
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT friend_id) AS total_friends FROM Highschooler AS HS JOIN Friend AS F ON HS.ID = F.student_id WHERE HS.grade = 9",
+     "history": [],
+     "stand_alone": "How many friends do the high schoolers in grade 9 have in total?",
+     "referent": null,
+     "seconds": 7.2
+    }
+   },
+   "first_sql": "SELECT name FROM Highschooler WHERE grade = 9",
+   "first_right": true
+  },
+  {
+   "id": "q17",
+   "split": "test",
+   "kind": "number",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which orders of 2023 were returned? Return their order IDs.",
+     "sql": "SELECT order_id FROM orders WHERE status='returned' AND order_date LIKE '2023%'"
+    },
+    {
+     "question": "How many units were in them in total?",
+     "sql": "SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o USING(order_id) WHERE o.status='returned' AND o.order_date LIKE '2023%'"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(quantity) FROM order_items",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(quantity) AS total_units\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.order_date LIKE '2023-%' AND o.status = 'returned';",
+     "history": [],
+     "stand_alone": "How many units were in the orders of 2023, which were returned, in total?",
+     "referent": null,
+     "seconds": 12.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(quantity) AS total_units\nFROM order_items\nJOIN orders ON orders.order_id = order_items.order_id\nWHERE order_items.order_id IN (\n    SELECT order_id\n    FROM orders\n    WHERE order_date LIKE '2023-%' AND status = 'returned'\n)",
+     "history": [],
+     "stand_alone": "How many units were in the orders of 2023 that were returned in total?",
+     "referent": null,
+     "seconds": 11.5
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT order_id, SUM(quantity) AS total_units \nFROM order_items \nJOIN orders ON order_items.order_id = orders.order_id \nWHERE orders.status='returned' AND orders.order_date LIKE '2023%' \nGROUP BY order_id \nORDER BY total_units DESC;",
+     "history": [],
+     "stand_alone": "How many units were in the orders of 2023, which were returned? Return their order IDs.",
+     "referent": null,
+     "seconds": 21.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(quantity) AS total_units\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nWHERE o.status='returned' AND strftime('%Y', o.order_date)='2023'",
+     "history": [],
+     "stand_alone": "How many units were in the orders of 2023 that were returned in total?",
+     "referent": null,
+     "seconds": 9.0
+    }
+   },
+   "first_sql": "SELECT order_id\nFROM orders\nWHERE order_date LIKE '2023-%' AND status = 'returned';",
+   "first_right": true
+  },
+  {
+   "id": "q18",
+   "split": "test",
+   "kind": "number",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customers live in Toronto? Return their first and last names.",
+     "sql": "SELECT first_name,last_name FROM customers WHERE city='Toronto'"
+    },
+    {
+     "question": "How many orders have they placed altogether?",
+     "sql": "SELECT COUNT(*) FROM orders JOIN customers USING(customer_id) WHERE city='Toronto'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM orders",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Toronto';",
+     "history": [],
+     "stand_alone": "How many orders have the customers who live in Toronto placed altogether?",
+     "referent": null,
+     "seconds": 10.0
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Toronto';",
+     "history": [],
+     "stand_alone": "How many orders have the customers who live in Toronto placed altogether?",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) AS total_orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.city = 'Toronto';",
+     "history": [],
+     "stand_alone": "How many orders have the customers who live in Toronto placed altogether?",
+     "referent": null,
+     "seconds": 7.1
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) AS total_orders\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nWHERE c.city = 'Toronto';",
+     "history": [],
+     "stand_alone": "How many orders have the customers who live in Toronto placed altogether?",
+     "referent": null,
+     "seconds": 6.4
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE city = 'Toronto';",
+   "first_right": true
+  },
+  {
+   "id": "q19",
+   "split": "test",
+   "kind": "narrow",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which singers are from France? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Country='France'"
+    },
+    {
+     "question": "Which of them are older than 40?",
+     "sql": "SELECT Name FROM singer WHERE Country='France' AND Age>40"
+    }
+   ],
+   "context_forgotten": "SELECT Name FROM singer WHERE Age>40",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name FROM singer WHERE Country = 'France' AND Age > 40",
+     "history": [],
+     "stand_alone": "Which of the singers from France are older than 40? Return their names.",
+     "referent": null,
+     "seconds": 5.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name FROM singer WHERE Country = 'France' AND Age > 40",
+     "history": [],
+     "stand_alone": "Which of the singers from France are older than 40? Return their names.",
+     "referent": null,
+     "seconds": 5.1
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM singer WHERE Country='France' AND Age>40",
+     "history": [],
+     "stand_alone": "Which of the singers from France are older than 40? Return their names.",
+     "referent": null,
+     "seconds": 5.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM singer WHERE Country='France' AND Age>40",
+     "history": [],
+     "stand_alone": "Which of the singers from France are older than 40? Return their names.",
+     "referent": null,
+     "seconds": 4.9
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Country = 'France'",
+   "first_right": true
+  },
+  {
+   "id": "q20",
+   "split": "test",
+   "kind": "narrow",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which members pay more than 30 a month? Return their member numbers.",
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee>30"
+    },
+    {
+     "question": "Which of those come from Cork?",
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee>30 AND Home_Town='Cork'"
+    }
+   ],
+   "context_forgotten": "SELECT Member_No FROM members WHERE Home_Town='Cork'",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee > 30 AND Home_Town = 'Cork'",
+     "history": [],
+     "stand_alone": "Which of the members who pay more than 30 a month come from Cork? Return their member numbers.",
+     "referent": null,
+     "seconds": 7.0
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee > 30 AND Home_Town = 'Cork'",
+     "history": [],
+     "stand_alone": "Which of the members who pay more than 30 a month come from Cork? Return their member numbers.",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee>30 AND Home_Town='Cork'",
+     "history": [],
+     "stand_alone": "Which of the members who pay more than 30 a month come from Cork? Return their member numbers.",
+     "referent": null,
+     "seconds": 6.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Member_No FROM members WHERE Monthly_Fee>30 AND Home_Town='Cork'",
+     "history": [],
+     "stand_alone": "Which of the members who pay more than 30 a month come from Cork? Return their member numbers.",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Member_No FROM members WHERE Monthly_Fee > 30",
+   "first_right": true
+  },
+  {
+   "id": "q21",
+   "split": "test",
+   "kind": "narrow",
+   "db": "orchestra",
+   "turns": [
+    {
+     "question": "Which orchestras recorded on CD? Return their names.",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format='CD'"
+    },
+    {
+     "question": "Which ones were founded after 2004?",
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format='CD' AND Year_of_Founded>2004"
+    }
+   ],
+   "context_forgotten": "SELECT Orchestra FROM orchestra WHERE Year_of_Founded>2004",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format = 'CD' AND Year_of_Founded > '2004'",
+     "history": [],
+     "stand_alone": "Which orchestras recorded on CD were founded after 2004? Return their names.",
+     "referent": null,
+     "seconds": 7.1
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format = 'CD' AND Year_of_Founded > '2004'",
+     "history": [],
+     "stand_alone": "Which orchestras recorded on CD were founded after 2004? Return their names.",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format='CD' AND Year_of_Founded > '2004'",
+     "history": [],
+     "stand_alone": "Which orchestras recorded on CD were founded after 2004? Return their names.",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format='CD' AND Year_of_Founded > '2004'",
+     "history": [],
+     "stand_alone": "Which orchestras recorded on CD were founded after 2004? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    }
+   },
+   "first_sql": "SELECT Orchestra FROM orchestra WHERE Major_Record_Format = 'CD'",
+   "first_right": true
+  },
+  {
+   "id": "q22",
+   "split": "test",
+   "kind": "narrow",
+   "db": "pets_1",
+   "turns": [
+    {
+     "question": "Which students are older than 20? Return their first and last names.",
+     "sql": "SELECT Fname,LName FROM Student WHERE Age>20"
+    },
+    {
+     "question": "Which of them are female?",
+     "sql": "SELECT Fname,LName FROM Student WHERE Age>20 AND Sex='F'"
+    }
+   ],
+   "context_forgotten": "SELECT Fname,LName FROM Student WHERE Sex='F'",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Fname, LName FROM Student WHERE Age > 20 AND Sex = 'F'",
+     "history": [],
+     "stand_alone": "Which of the students who are older than 20 are female? Return their first and last names.",
+     "referent": null,
+     "seconds": 6.6
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Fname, LName FROM Student WHERE Age > 20 AND Sex = 'F'",
+     "history": [],
+     "stand_alone": "Which of the students who are older than 20 are female? Return their first and last names.",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Fname,LName FROM Student WHERE Age>20 AND Sex='F'",
+     "history": [],
+     "stand_alone": "Which of the students who are older than 20 are female? Return their first and last names.",
+     "referent": null,
+     "seconds": 6.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Fname,LName FROM Student WHERE Age>20 AND Sex='F'",
+     "history": [],
+     "stand_alone": "Which of the students who are older than 20 are female? Return their first and last names.",
+     "referent": null,
+     "seconds": 5.5
+    }
+   },
+   "first_sql": "SELECT Fname, LName FROM Student WHERE Age > 20",
+   "first_right": true
+  },
+  {
+   "id": "q23",
+   "split": "test",
+   "kind": "each",
+   "db": "museum_visit",
+   "turns": [
+    {
+     "question": "Which museums have more than 17 staff members? Return their names.",
+     "sql": "SELECT Name FROM museum WHERE Num_of_Staff>17"
+    },
+    {
+     "question": "When did each of them open?",
+     "sql": "SELECT Name,Open_Year FROM museum WHERE Num_of_Staff>17"
+    }
+   ],
+   "context_forgotten": "SELECT Name,Open_Year FROM museum",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name, Open_Year FROM museum WHERE Num_of_Staff > 17",
+     "history": [],
+     "stand_alone": "When did each of the museums with more than 17 staff members open?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name, Open_Year FROM museum WHERE Num_of_Staff > 17",
+     "history": [],
+     "stand_alone": "When did each of the museums with more than 17 staff members open?",
+     "referent": null,
+     "seconds": 5.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name, Open_Year FROM museum WHERE Num_of_Staff>17",
+     "history": [],
+     "stand_alone": "When did each of the museums with more than 17 staff members open?",
+     "referent": null,
+     "seconds": 5.4
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name, Open_Year FROM museum WHERE Num_of_Staff>17",
+     "history": [],
+     "stand_alone": "When did each of the museums with more than 17 staff members open?",
+     "referent": null,
+     "seconds": 4.9
+    }
+   },
+   "first_sql": "SELECT Name FROM museum WHERE Num_of_Staff > 17",
+   "first_right": true
+  },
+  {
+   "id": "q24",
+   "split": "test",
+   "kind": "each",
+   "db": "course_teach",
+   "turns": [
+    {
+     "question": "Which teachers are younger than 33? Return their names.",
+     "sql": "SELECT Name FROM teacher WHERE CAST(Age AS INT)<33"
+    },
+    {
+     "question": "What is the hometown of each of them?",
+     "sql": "SELECT Name,Hometown FROM teacher WHERE CAST(Age AS INT)<33"
+    }
+   ],
+   "context_forgotten": "SELECT Name,Hometown FROM teacher",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Hometown FROM teacher WHERE Age < '33'",
+     "history": [],
+     "stand_alone": "What is the hometown of each teacher who is younger than 33?",
+     "referent": null,
+     "seconds": 5.2
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT Hometown FROM teacher WHERE Age < '33'",
+     "history": [],
+     "stand_alone": "What is the hometown of each teacher who is younger than 33?",
+     "referent": null,
+     "seconds": 4.3
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Hometown FROM teacher WHERE CAST(Age AS INT) < 33",
+     "history": [],
+     "stand_alone": "What is the hometown of each teacher who is younger than 33?",
+     "referent": null,
+     "seconds": 5.4
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT Hometown FROM teacher WHERE CAST(Age AS INT) < 33",
+     "history": [],
+     "stand_alone": "What is the hometown of each teacher who is younger than 33?",
+     "referent": null,
+     "seconds": 4.8
+    }
+   },
+   "first_sql": "SELECT Name FROM teacher WHERE Age < '33'",
+   "first_right": true
+  },
+  {
+   "id": "q25",
+   "split": "test",
+   "kind": "each",
+   "db": "car_1",
+   "turns": [
+    {
+     "question": "Which car makers are from Germany? Return their full names.",
+     "sql": "SELECT FullName FROM car_makers WHERE Country=(SELECT CountryId FROM countries WHERE CountryName='germany')"
+    },
+    {
+     "question": "How many models does each of them make?",
+     "sql": "SELECT m.FullName,COUNT(l.ModelId) FROM car_makers m LEFT JOIN model_list l ON l.Maker=m.Id WHERE m.Country=(SELECT CountryId FROM countries WHERE CountryName='germany') GROUP BY m.Id"
+    }
+   ],
+   "context_forgotten": "SELECT m.FullName,COUNT(l.ModelId) FROM car_makers m LEFT JOIN model_list l ON l.Maker=m.Id GROUP BY m.Id",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT T2.FullName, COUNT(T1.ModelId) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.Country = (SELECT CountryId FROM countries WHERE CountryName = 'germany') GROUP BY T2.FullName",
+     "history": [],
+     "stand_alone": "How many models does each car maker from Germany make? Return their full names.",
+     "referent": null,
+     "seconds": 10.4
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT T2.FullName, COUNT(T1.ModelId) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.Country = (SELECT CountryId FROM countries WHERE CountryName = 'germany') GROUP BY T2.FullName",
+     "history": [],
+     "stand_alone": "How many models does each car maker from Germany make? Return their full names.",
+     "referent": null,
+     "seconds": 9.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT T2.FullName, COUNT(T1.ModelId) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker=T2.Id WHERE T2.Country=(SELECT CountryId FROM countries WHERE CountryName='germany') GROUP BY T2.FullName",
+     "history": [],
+     "stand_alone": "How many models does each car maker from Germany make? Return their full names.",
+     "referent": null,
+     "seconds": 9.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT T2.FullName, COUNT(T1.ModelId) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker = T2.Id WHERE T2.Country = (SELECT CountryId FROM countries WHERE CountryName='germany') GROUP BY T2.FullName",
+     "history": [],
+     "stand_alone": "How many models does each car maker from Germany make? Return their full names.",
+     "referent": null,
+     "seconds": 9.4
+    }
+   },
+   "first_sql": "SELECT FullName FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE CountryName = 'germany')",
+   "first_right": true
+  },
+  {
+   "id": "q26",
+   "split": "test",
+   "kind": "each",
+   "db": "network_1",
+   "turns": [
+    {
+     "question": "Which high schoolers are in grade 12? Return their names.",
+     "sql": "SELECT name FROM Highschooler WHERE grade=12"
+    },
+    {
+     "question": "How many friends does each of them have?",
+     "sql": "SELECT h.name,COUNT(f.friend_id) FROM Highschooler h LEFT JOIN Friend f ON f.student_id=h.ID WHERE h.grade=12 GROUP BY h.ID"
+    }
+   ],
+   "context_forgotten": "SELECT h.name,COUNT(f.friend_id) FROM Highschooler h LEFT JOIN Friend f ON f.student_id=h.ID GROUP BY h.ID",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT H1.name, COUNT(DISTINCT H2.friend_id) as NumberOfFriends \nFROM Highschooler H1 \nJOIN Friend F ON H1.ID = F.student_id AND H1.ID = F.friend_id \nWHERE H1.grade = '12' \nGROUP BY H1.name",
+     "history": [],
+     "stand_alone": "How many friends does each of the high schoolers in grade 12 have? Return their names.",
+     "referent": null,
+     "seconds": 26.0
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT H1.name, COUNT(*) as num_friends\nFROM Highschooler H1\nJOIN Friend F ON H1.ID = F.student_id\nWHERE H1.grade = '12'\nGROUP BY H1.ID",
+     "history": [],
+     "stand_alone": "How many friends does each of the high schoolers in grade 12 have? Return their names.",
+     "referent": null,
+     "seconds": 8.5
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT H1.name, COUNT(DISTINCT H2.friend_id) as NumberOfFriends\nFROM Highschooler H1\nJOIN Friend F ON H1.ID = F.student_id AND H1.ID = F.friend_id\nWHERE H1.grade = 12\nGROUP BY H1.name",
+     "history": [],
+     "stand_alone": "How many friends does each of the high schoolers in grade 12 have? Return their names.",
+     "referent": null,
+     "seconds": 25.5
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT H1.name, COUNT(DISTINCT H2.friend_id) as NumberOfFriends\nFROM Highschooler H1\nJOIN Friend F ON H1.ID = F.student_id AND H1.ID = F.friend_id\nWHERE H1.grade = 12\nGROUP BY H1.name",
+     "history": [],
+     "stand_alone": "How many friends does each of the high schoolers in grade 12 have? Return their names.",
+     "referent": null,
+     "seconds": 24.8
+    }
+   },
+   "first_sql": "SELECT name FROM Highschooler WHERE grade = '12'",
+   "first_right": true
+  },
+  {
+   "id": "q27",
+   "split": "test",
+   "kind": "sort",
+   "db": "real_estate_properties",
+   "turns": [
+    {
+     "question": "Which properties have fewer than 6 rooms? Return their names and room counts.",
+     "sql": "SELECT property_name,room_count FROM Properties WHERE room_count<6"
+    },
+    {
+     "question": "Only the ones that are apartments.",
+     "sql": "SELECT property_name,room_count FROM Properties WHERE room_count<6 AND property_type_code='Apartment'"
+    }
+   ],
+   "context_forgotten": "SELECT property_name,room_count FROM Properties WHERE property_type_code='Apartment'",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT property_name, room_count FROM Properties WHERE property_type_code = 'Apartment' AND room_count < 6",
+     "history": [],
+     "stand_alone": "Which properties that are apartments have fewer than 6 rooms? Return their names and room counts.",
+     "referent": null,
+     "seconds": 11.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT property_name, room_count FROM Properties WHERE property_type_code = 'Apartment' AND room_count < 6",
+     "history": [],
+     "stand_alone": "Which properties that are apartments have fewer than 6 rooms? Return their names and room counts.",
+     "referent": null,
+     "seconds": 10.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT property_name, room_count FROM Properties WHERE room_count<6 AND property_type_code='Apartment'",
+     "history": [],
+     "stand_alone": "Which properties that are apartments have fewer than 6 rooms? Return their names and room counts.",
+     "referent": null,
+     "seconds": 6.7
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT property_name, room_count FROM Properties WHERE room_count<6 AND property_type_code='Apartment'",
+     "history": [],
+     "stand_alone": "Which properties that are apartments have fewer than 6 rooms? Return their names and room counts.",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT property_name, room_count FROM Properties WHERE room_count < 6",
+   "first_right": true
+  },
+  {
+   "id": "q28",
+   "split": "test",
+   "kind": "sort",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which TV channels are from the United Kingdom? Return their series names.",
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country='United Kingdom'"
+    },
+    {
+     "question": "Put them in alphabetical order.",
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country='United Kingdom' ORDER BY series_name",
+     "ordered": true
+    }
+   ],
+   "context_forgotten": "SELECT series_name FROM TV_Channel ORDER BY series_name",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom' ORDER BY series_name",
+     "history": [],
+     "stand_alone": "Which TV channels from the United Kingdom are there? Return their series names and put them in alphabetical order.",
+     "referent": null,
+     "seconds": 6.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom' ORDER BY series_name",
+     "history": [],
+     "stand_alone": "Which TV channels from the United Kingdom are there? Return their series names and put them in alphabetical order.",
+     "referent": null,
+     "seconds": 5.7
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country='United Kingdom' ORDER BY series_name",
+     "history": [],
+     "stand_alone": "Which TV channels from the United Kingdom are there? Return their series names and put them in alphabetical order.",
+     "referent": null,
+     "seconds": 6.4
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country='United Kingdom' ORDER BY series_name",
+     "history": [],
+     "stand_alone": "Which TV channels from the United Kingdom are there? Return their series names and put them in alphabetical order.",
+     "referent": null,
+     "seconds": 5.7
+    }
+   },
+   "first_sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom'",
+   "first_right": true
+  },
+  {
+   "id": "q29",
+   "split": "test",
+   "kind": "sort",
+   "db": "poker_player",
+   "turns": [
+    {
+     "question": "Which people are taller than 190? Return their names and heights.",
+     "sql": "SELECT Name,Height FROM people WHERE Height>190"
+    },
+    {
+     "question": "Show them from tallest to shortest.",
+     "sql": "SELECT Name,Height FROM people WHERE Height>190 ORDER BY Height DESC",
+     "ordered": true
+    }
+   ],
+   "context_forgotten": "SELECT Name,Height FROM people ORDER BY Height DESC",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name, Height FROM people WHERE Height > '190.0' ORDER BY Height DESC",
+     "history": [],
+     "stand_alone": "Show from tallest to shortest the people who are taller than 190, return their names and heights.",
+     "referent": null,
+     "seconds": 6.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name, Height FROM people WHERE Height > '190.0' ORDER BY Height DESC",
+     "history": [],
+     "stand_alone": "Show from tallest to shortest the people who are taller than 190 and return their names and heights.",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name,Height FROM people WHERE Height>190 ORDER BY Height DESC",
+     "history": [],
+     "stand_alone": "Show from tallest to shortest the people who are taller than 190 and return their names and heights.",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name,Height FROM people WHERE Height>190 ORDER BY Height DESC",
+     "history": [],
+     "stand_alone": "Show from tallest to shortest the people who are taller than 190 and return their names and heights.",
+     "referent": null,
+     "seconds": 5.6
+    }
+   },
+   "first_sql": "SELECT Name, Height FROM people WHERE Height > '190.0'",
+   "first_right": true
+  },
+  {
+   "id": "q30",
+   "split": "test",
+   "kind": "sort",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which products in the Sports category cost more than 50? Return their names and prices.",
+     "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Sports' AND p.price>50"
+    },
+    {
+     "question": "Sort them by price, cheapest first.",
+     "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Sports' AND p.price>50 ORDER BY p.price",
+     "ordered": true
+    }
+   ],
+   "context_forgotten": "SELECT name,price FROM products ORDER BY price",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Sports' AND p.price > 50\nORDER BY p.price ASC;",
+     "history": [],
+     "stand_alone": "Sort which products in the Sports category that cost more than 50 by price, cheapest first. Return their names and prices.",
+     "referent": null,
+     "seconds": 13.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Sports' AND p.price > 50\nORDER BY p.price ASC;",
+     "history": [],
+     "stand_alone": "Sort which products in the Sports category that cost more than 50 by price, cheapest first. Return their names and prices.",
+     "referent": null,
+     "seconds": 9.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT p.name, p.price \nFROM products p \nJOIN categories c ON c.category_id = p.category_id \nWHERE c.name = 'Sports' AND p.price > 50 \nORDER BY p.price ASC",
+     "history": [],
+     "stand_alone": "Sort which products in the Sports category that cost more than 50 by price, cheapest first. Return their names and prices.",
+     "referent": null,
+     "seconds": 10.1
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT p.name, p.price \nFROM products p \nJOIN categories c ON c.category_id = p.category_id \nWHERE c.name = 'Sports' AND p.price > 50 \nORDER BY p.price ASC",
+     "history": [],
+     "stand_alone": "Sort which products in the Sports category that cost more than 50 by price, cheapest first. Return their names and prices.",
+     "referent": null,
+     "seconds": 9.3
+    }
+   },
+   "first_sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Sports' AND p.price > 50;",
+   "first_right": true
+  }
+ ]
+}

@@ -13,7 +13,7 @@ A small local language model answers questions about a SQLite database. It write
 - **Holds a conversation:** "How many of them are from Brazil?" builds on the question before it.
 - **Says when it can't answer:** if the data isn't in the database, it warns instead of passing off a made-up result.
 - **Safe to run:** the database is opened read-only, and slow queries are stopped.
-- **Measured:** 112 follow-up conversations, 60 unanswerable questions and 365 questions with reference answers, from three sources.
+- **Measured:** 160 follow-up conversations, 60 unanswerable questions and 365 questions with reference answers, from three sources.
 
 ## Results
 
@@ -27,6 +27,7 @@ qwen2.5:3b (3 billion parameters) on a laptop CPU, about 6–8 seconds per quest
 | [Spider](https://yale-lily.github.io/spider), a public benchmark, on 10 unseen databases | 100 | [**64%**](docs/experiments.md#spider-a-public-benchmark-64-on-held-out-databases) |
 | Follow-up questions, after the agent's own first answer | 30 | [**70%**](docs/experiments.md#of-them-and-it-80-instead-of-67-on-held-out-follow-ups) |
 | Follow-ups with "it" or "they", mostly on other databases | 33 | [**82%**](docs/experiments.md#it-looked-up-in-the-earlier-answer-27-of-33-held-out-instead-of-22) |
+| Follow-ups about a list ("what is their average age?"), mostly on other databases | 30 | [**87%**](docs/experiments.md#return-their-names-left-out-when-it-no-longer-applies-26-of-30-held-out-instead-of-18) |
 | Questions the shop database can't answer: warned | 24 | [**24 of 24**](docs/experiments.md#questions-the-database-cant-answer-24-of-24-caught-on-the-shop) |
 
 ### What I learned
@@ -132,7 +133,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 746 tests, no Ollama needed
+python -m pytest -q                   # 770 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 

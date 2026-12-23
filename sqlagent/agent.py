@@ -172,7 +172,7 @@ class AgentConfig:
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
     followups: str = "answer"     # how a question that refers to earlier turns is asked, one of FOLLOWUPS
-    drop_return: bool = False     # rewrite a follow-up without the earlier "Return their names." when it asks for
+    drop_return: bool = True      # rewrite a follow-up without the earlier "Return their names." when it asks for
                                   # something of its own (followup.without_return)
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 

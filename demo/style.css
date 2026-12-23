@@ -1,0 +1,55 @@
+@import url("https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&display=swap");
+
+:root { --teal: #0f766e; --bottle: #0b4640; --stripe: #cfe5df; --ink: #1d2b29; --quiet: #56666a; }
+
+/* The awning */
+[data-testid="stHeader"] { background: #fff; }
+[data-testid="stMain"]::before {
+  content: ""; flex: none; width: 100%; height: 44px; margin-top: 3.75rem;
+  background: repeating-linear-gradient(90deg, var(--teal) 0 44px, var(--stripe) 44px 88px);
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 23px no-repeat,
+                radial-gradient(circle 22px at 22px 0, #000 97%, transparent) 0 22px / 44px 22px repeat-x;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% 23px no-repeat,
+        radial-gradient(circle 22px at 22px 0, #000 97%, transparent) 0 22px / 44px 22px repeat-x;
+}
+[data-testid="stMainBlockContainer"] { max-width: 1120px; padding-top: 3rem; padding-bottom: 6rem; }
+
+[data-testid="stMain"] :is(h1, h2, h3) { font-family: "Zilla Slab", Rockwell, Georgia, serif; color: var(--bottle); letter-spacing: 0; }
+[data-testid="stMain"] h1 { font-size: 3.1rem; font-weight: 700; line-height: 1.05; text-wrap: balance; padding-top: 0.4rem; }
+[data-testid="stMain"] h2 { font-size: 2.1rem; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+[data-testid="stMain"] h3 { font-size: 1.35rem; font-weight: 600; padding: 0.6rem 0 0.35rem; }
+
+/* The questions: each row is one target */
+[class*="st-key-row"] { position: relative; gap: 0; padding: 0.55rem 0.9rem 0.65rem; margin-left: -0.9rem; border-radius: 6px; }
+[class*="st-key-row"] *:not(button) { position: static; }
+[class*="st-key-row"] button { position: static; }
+[class*="st-key-row"] button::after { content: ""; position: absolute; inset: 0; border-radius: 6px; }
+[class*="st-key-row"]:hover { background: #edf5f3; }
+[class*="st-key-row"] button:focus-visible { box-shadow: none; outline: none; }
+[class*="st-key-row"] button:focus-visible::after { outline: 3px solid var(--teal); }
+:is([class*="st-key-row"], .st-key-next, .st-key-another) button { justify-content: flex-start; text-align: left; height: auto; min-height: 0; }
+:is([class*="st-key-row"], .st-key-next, .st-key-another) button * { white-space: normal; overflow: visible; text-align: left; }
+[class*="st-key-row"] button { padding: 0; }
+[class*="st-key-row"] button p { font-size: 1.08rem; font-weight: 600; line-height: 1.35; color: var(--teal); }
+[class*="st-key-row"]:hover button p { text-decoration: underline; text-underline-offset: 3px; }
+[data-testid="stMain"] [data-testid="stCaptionContainer"], [data-testid="stMain"] [data-testid="stCaptionContainer"] p { color: var(--quiet); opacity: 1; font-size: 0.95rem; }
+[class*="st-key-row"] [data-testid="stCaptionContainer"] p { margin: 0; }
+
+/* An answer */
+[data-testid="stElementToolbar"] { display: none; }
+.st-key-answers { max-width: 860px; }
+[class*="st-key-said"] p { font-size: 1.2rem; line-height: 1.5; color: var(--ink); max-width: 62ch; }
+[class*="st-key-turn"]:not(.st-key-turn0) { border-top: 2px solid var(--stripe); padding-top: 2rem; margin-top: 1.5rem; }
+:is(.st-key-next, .st-key-another) button { padding: 0.7rem 1.1rem; }
+:is(.st-key-next, .st-key-another) button p { font-size: 1.05rem; font-weight: 600; }
+
+@media (max-width: 640px) {
+  [data-testid="stMain"] h1 { font-size: 2.3rem; }
+  [data-testid="stMain"] h2 { font-size: 1.6rem; }
+  [data-testid="stMainBlockContainer"] { padding-top: 1.5rem; }
+  /* The questions come before the small print */
+  [data-testid="stColumn"]:has(.st-key-about), [data-testid="stColumn"]:has(.st-key-about) *:has(.st-key-about) { display: contents; }
+  [data-testid="stHorizontalBlock"]:has(.st-key-about) { gap: 0.75rem; }
+  .st-key-about { order: 3; margin-top: 1.5rem; }
+  [data-testid="stColumn"]:has([class*="st-key-row"]) { order: 2; }
+}

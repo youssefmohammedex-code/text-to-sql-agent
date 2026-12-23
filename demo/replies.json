@@ -4,12 +4,6 @@
   [
    {
     "right": true,
-    "seconds": 72.2
-   }
-  ],
-  [
-   {
-    "right": true,
     "seconds": 17.1
    },
    {
@@ -26,15 +20,13 @@
   [
    {
     "right": true,
-    "seconds": 17.4
-   },
+    "seconds": 16.1
+   }
+  ],
+  [
    {
     "right": true,
-    "seconds": 12.5
-   },
-   {
-    "right": true,
-    "seconds": 7.0
+    "seconds": 6.5
    }
   ],
   [
@@ -54,25 +46,13 @@
   [
    {
     "right": true,
-    "seconds": 21.1
-   }
-  ],
-  [
-   {
-    "right": true,
-    "seconds": 6.5
-   }
-  ],
-  [
-   {
-    "right": true,
-    "seconds": 13.6
-   }
-  ],
-  [
-   {
-    "right": true,
     "seconds": 9.8
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 7.8
    }
   ],
   [
@@ -84,13 +64,33 @@
   [
    {
     "right": true,
-    "seconds": 7.8
+    "seconds": 72.2
    }
   ],
   [
    {
     "right": true,
-    "seconds": 16.1
+    "seconds": 17.4
+   },
+   {
+    "right": true,
+    "seconds": 12.5
+   },
+   {
+    "right": true,
+    "seconds": 7.0
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 13.6
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 21.1
    }
   ]
  ],

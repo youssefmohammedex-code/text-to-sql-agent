@@ -39,7 +39,7 @@ def test_every_conversation_can_be_clicked_through(n):
     for _ in TALKS[n]["turns"][1:]:
         app.button(key="next").click().run()
     assert not app.exception
-    asked = [m.markdown[0].value for m in app.chat_message if m.name == "user"]
+    asked = [h.value for h in app.header]
     assert asked == [t["question"] for t in TALKS[n]["turns"]]
     wrong = [a for a in DATA["answers"][n] if not a["right"]]
     assert len([e for e in app.error if "This answer is wrong" in e.value]) == len(wrong)

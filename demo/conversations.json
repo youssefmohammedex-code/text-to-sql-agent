@@ -1,15 +1,8 @@
 [
  {
-  "title": "Cosmetics means Beauty here",
-  "turns": [
-   {
-    "question": "What is the most expensive cosmetics product? Return its name and price.",
-    "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Beauty' ORDER BY p.price DESC LIMIT 1"
-   }
-  ]
- },
- {
-  "title": "A chart over time",
+  "group": "Sales",
+  "label": "How many orders were placed in each month of 2024?",
+  "why": "Answers with a line chart. Then ask the same about 2023.",
   "turns": [
    {
     "question": "How many orders were placed in each month of 2024?",
@@ -23,7 +16,9 @@
   ]
  },
  {
-  "title": "It fixes its own mistake",
+  "group": "Sales",
+  "label": "What is the total revenue from delivered orders for each customer country?",
+  "why": "Its first two queries fail. Watch it find the mistake.",
   "turns": [
    {
     "question": "What is the total revenue from delivered orders for each customer country? Sort by revenue, highest first.",
@@ -32,24 +27,31 @@
   ]
  },
  {
-  "title": "Asking about one product",
+  "group": "Sales",
+  "label": "What is the average value of a delivered order?",
+  "why": "Takes two steps: add up each order, then average the totals.",
   "turns": [
    {
-    "question": "What is the most expensive product in the Books category? Return its name.",
-    "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1"
-   },
-   {
-    "question": "How many reviews does it have?",
-    "sql": "SELECT COUNT(*) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
-   },
-   {
-    "question": "What is its average rating?",
-    "sql": "SELECT AVG(rating) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
+    "question": "What is the average value of a delivered order, where an order's value is the sum of quantity times unit price over its items?",
+    "sql": "SELECT AVG(v) FROM (SELECT SUM(oi.quantity*oi.unit_price) v FROM order_items oi JOIN orders o USING(order_id) WHERE o.status='delivered' GROUP BY o.order_id)"
    }
   ]
  },
  {
-  "title": "Asking about a list",
+  "group": "Sales",
+  "label": "How many orders are there with each status?",
+  "why": "A quick count, from delivered to cancelled.",
+  "turns": [
+   {
+    "question": "How many orders are there with each status?",
+    "sql": "SELECT status,COUNT(*) FROM orders GROUP BY 1"
+   }
+  ]
+ },
+ {
+  "group": "Customers",
+  "label": "Which customers live in Toronto?",
+  "why": "Then ask how many orders they placed, without naming them again.",
   "turns": [
    {
     "question": "Which customers live in Toronto? Return their first and last names.",
@@ -67,34 +69,9 @@
   ]
  },
  {
-  "title": "A question the data can't answer",
-  "turns": [
-   {
-    "question": "Which brand has the most products?",
-    "sql": null
-   }
-  ]
- },
- {
-  "title": "Counting per group",
-  "turns": [
-   {
-    "question": "How many orders are there with each status?",
-    "sql": "SELECT status,COUNT(*) FROM orders GROUP BY 1"
-   }
-  ]
- },
- {
-  "title": "An average per group",
-  "turns": [
-   {
-    "question": "What is the average review rating for each product category?",
-    "sql": "SELECT c.name,AVG(r.rating) FROM products p JOIN categories c USING(category_id) JOIN reviews r USING(product_id) GROUP BY 1"
-   }
-  ]
- },
- {
-  "title": "Customers without orders",
+  "group": "Customers",
+  "label": "Which customers from Germany have never placed an order?",
+  "why": "It has to look for what isn't there.",
   "turns": [
    {
     "question": "Which customers from Germany have never placed an order?",
@@ -103,16 +80,9 @@
   ]
  },
  {
-  "title": "A question it gets wrong",
-  "turns": [
-   {
-    "question": "Which customers placed at least 20 orders? Return their first name, last name and number of orders.",
-    "sql": "SELECT c.first_name,c.last_name,COUNT(*) FROM orders o JOIN customers c USING(customer_id) GROUP BY c.customer_id HAVING COUNT(*)>=20"
-   }
-  ]
- },
- {
-  "title": "Growth by year",
+  "group": "Customers",
+  "label": "How many customers signed up in each year?",
+  "why": "Three years of sign-ups in one chart.",
   "turns": [
    {
     "question": "How many customers signed up in each year?",
@@ -121,11 +91,65 @@
   ]
  },
  {
-  "title": "A question with several steps",
+  "group": "Customers",
+  "label": "Which customers placed at least 20 orders?",
+  "why": "It gets this one wrong. See its query next to one that works.",
   "turns": [
    {
-    "question": "What is the average value of a delivered order, where an order's value is the sum of quantity times unit price over its items?",
-    "sql": "SELECT AVG(v) FROM (SELECT SUM(oi.quantity*oi.unit_price) v FROM order_items oi JOIN orders o USING(order_id) WHERE o.status='delivered' GROUP BY o.order_id)"
+    "question": "Which customers placed at least 20 orders? Return their first name, last name and number of orders.",
+    "sql": "SELECT c.first_name,c.last_name,COUNT(*) FROM orders o JOIN customers c USING(customer_id) GROUP BY c.customer_id HAVING COUNT(*)>=20"
+   }
+  ]
+ },
+ {
+  "group": "Products",
+  "label": "What is the most expensive cosmetics product?",
+  "why": "The shop has no cosmetics category. It has to work out that Beauty is the one.",
+  "turns": [
+   {
+    "question": "What is the most expensive cosmetics product? Return its name and price.",
+    "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Beauty' ORDER BY p.price DESC LIMIT 1"
+   }
+  ]
+ },
+ {
+  "group": "Products",
+  "label": "What is the most expensive product in the Books category?",
+  "why": "Then ask about its reviews, just by saying \"it\".",
+  "turns": [
+   {
+    "question": "What is the most expensive product in the Books category? Return its name.",
+    "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1"
+   },
+   {
+    "question": "How many reviews does it have?",
+    "sql": "SELECT COUNT(*) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
+   },
+   {
+    "question": "What is its average rating?",
+    "sql": "SELECT AVG(rating) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
+   }
+  ]
+ },
+ {
+  "group": "Products",
+  "label": "What is the average review rating for each product category?",
+  "why": "Compares all eight categories in a chart.",
+  "turns": [
+   {
+    "question": "What is the average review rating for each product category?",
+    "sql": "SELECT c.name,AVG(r.rating) FROM products p JOIN categories c USING(category_id) JOIN reviews r USING(product_id) GROUP BY 1"
+   }
+  ]
+ },
+ {
+  "group": "Products",
+  "label": "Which brand has the most products?",
+  "why": "The shop doesn't record brands. See whether it admits that.",
+  "turns": [
+   {
+    "question": "Which brand has the most products?",
+    "sql": null
    }
   ]
  }

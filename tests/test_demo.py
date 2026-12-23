@@ -43,7 +43,7 @@ def test_every_conversation_can_be_clicked_through(n):
     assert asked == [t["question"] for t in TALKS[n]["turns"]]
     wrong = [a for a in DATA["answers"][n] if not a["right"]]
     assert len([e for e in app.error if "This answer is wrong" in e.value]) == len(wrong)
-    assert [w.value for w in app.warning if "The table is right" in w.value] == [
+    assert [w.value for w in app.warning if "The numbers are right" in w.value] == [
         t["note"] for t in TALKS[n]["turns"] if "note" in t]
     app.button[0].click().run()
     assert not app.exception and app.button(key="pick0")

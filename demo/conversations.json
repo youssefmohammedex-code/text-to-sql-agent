@@ -11,7 +11,7 @@
    {
     "question": "What about 2023?",
     "sql": "SELECT substr(order_date,1,7),COUNT(*) FROM orders WHERE order_date LIKE '2023%' GROUP BY 1",
-    "note": "The table is right, but the sentence isn't: orders didn't increase steadily, they went up and down."
+    "note": "The numbers are right, but the sentence isn't: orders didn't increase steadily, they went up and down."
    }
   ]
  },
@@ -60,7 +60,7 @@
    {
     "question": "How many orders has each of them placed?",
     "sql": "SELECT first_name,last_name,COUNT(o.order_id) FROM customers c LEFT JOIN orders o USING(customer_id) WHERE city='Toronto' GROUP BY c.customer_id",
-    "note": "The table is right, but the sentence is incomplete: it names 2 of the 10 customers."
+    "note": "The numbers are right, but the sentence is incomplete: it names 2 of the 10 customers."
    },
    {
     "question": "How many orders have they placed in total?",

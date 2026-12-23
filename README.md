@@ -4,7 +4,7 @@
 
 A small local language model answers questions about a SQLite database. It writes the SQL, runs it, checks the result, and fixes its own mistakes. Everything runs offline on a laptop CPU through [Ollama](https://ollama.com): no API keys, no cloud, no cost.
 
-**[Try the demo in your browser](https://text-to-sql-agent-6vx7t42jzmdkp9mvnd2uwz.streamlit.app/)**: pick from 17 set questions. The model's replies were recorded on a laptop; the SQL, checks, tables and charts run live. To ask your own questions, [install the app](#quick-start).
+**[Try the demo in your browser](https://youssef-sql-agent.streamlit.app/)**: pick from 17 set questions. The model's replies were recorded on a laptop; the SQL, checks, tables and charts run live. To ask your own questions, [install the app](#quick-start).
 
 ![The SQL Agent web app: the question "What is the most expensive cosmetics product?" is answered with Sunscreen SPF 50 at 88.99. The first query used the category 'Cosmetics'; the value check sent it back with the real category names, and the second query used 'Beauty'. Asked how many orders were placed in each month of 2024, it answers with a line chart next to the table.](docs/demo.gif)
 

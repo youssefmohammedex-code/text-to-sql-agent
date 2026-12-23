@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from sqlagent.chart import MAX_BARS, pick_chart, vega_spec
+from sqlagent.chart import MAX_BARS, pick_chart, readable, vega_spec
 from sqlagent.db import run_query
 
 COUNTRIES = [("Egypt", 65), ("Germany", 40), ("Brazil", 12)]
@@ -67,6 +67,15 @@ def test_everything_else_stays_a_table(columns, rows):
 
 def test_an_empty_label_can_be_seen():
     assert pick_chart(["hand", "n"], [("", 5), ("L", 2), ("R", 9)]).labels == ["(empty)", "L", "R"]
+
+
+@pytest.mark.parametrize("column, title", [
+    ("order_count", "Order count"), ("FirstName", "First name"), ("GNP", "GNP"), ("COUNT(*)", "Count"),
+    ("COUNT(DISTINCT o.city)", "Count"), ("ROUND(AVG(p.price), 2)", "Average price"), ("SUM(oi.quantity)", "Total quantity"),
+    ("n", "n"), ("SUM(a * b)", "SUM(a * b)"), ("strftime('%Y', d)", "strftime('%Y', d)"),
+])
+def test_titles_people_can_read(column, title):
+    assert readable(column) == title
 
 
 def test_rows_that_were_cut_off_are_not_drawn():

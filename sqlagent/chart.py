@@ -20,6 +20,9 @@ MAX_POINTS = 400
 COLOR = "#0f766e"  # the app's teal (.streamlit/config.toml)
 
 _WORDS = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+_ROUND = re.compile(r"ROUND\((.*?)(,\s*\d+)?\)", re.IGNORECASE)
+_AGGREGATE = re.compile(r"(COUNT|SUM|AVG|MIN|MAX)\(\s*(DISTINCT\s+)?([\w.]+|\*)\s*\)", re.IGNORECASE)
+_SPOKEN = {"sum": "Total", "avg": "Average", "min": "Lowest", "max": "Highest"}
 _NOT_A_MEASURE = {"id", "ids", "code", "zip", "postcode", "phone", "latitude", "longitude"}
 _TIMES = [(re.compile(r"(\d{4})"), "year"), (re.compile(r"(\d{4})-(0[1-9]|1[0-2])"), "month"),
           (re.compile(r"(\d{4})-(\d\d)-(\d\d)(?:[ T]00:00(?::00)?)?"), "day")]
@@ -56,7 +59,7 @@ def pick_chart(columns: list[str], rows: list[tuple], truncated: bool = False) -
         order = sorted(range(len(rows)), key=steps.__getitem__)
         if [steps[n] for n in order] == list(range(min(steps), min(steps) + len(rows))):
             return Chart("line", [_text(data[i][n]) for n in order], [values[n] for n in order],
-                         columns[i], columns[measures[0]])
+                         readable(columns[i]), readable(columns[measures[0]]))
         label_columns = times
     elif times:
         return None
@@ -76,7 +79,7 @@ def pick_chart(columns: list[str], rows: list[tuple], truncated: bool = False) -
         labels = [f"{label} ({_text(key)})" for label, key in zip(labels, data[keys[0]])]
     if len(set(labels)) < len(labels):
         return None  # rows with the same label would be drawn as one bar
-    return Chart("bar", labels, values, " and ".join(columns[i] for i in label_columns), columns[measures[0]])
+    return Chart("bar", labels, values, " and ".join(readable(columns[i]) for i in label_columns), readable(columns[measures[0]]))
 
 
 def vega_spec(chart: Chart) -> dict:
@@ -105,6 +108,25 @@ def vega_spec(chart: Chart) -> dict:
         "height": {"step": 28},
         "mark": {"type": "bar", "color": COLOR, "cornerRadiusEnd": 4, "size": 20},
         "encoding": {"y": label | {"title": None, "axis": {"labelLimit": 200}}, "x": value, "tooltip": tooltip}}
+
+
+def readable(column: str) -> str:
+    """A title for a column of the result: "order_count" becomes "Order count", "AVG(p.price)" "Average price".
+    What it can't read, such as a longer calculation, stays as it is."""
+    rounded = _ROUND.fullmatch(column.strip())
+    name = rounded.group(1) if rounded else column.strip()
+    found = _AGGREGATE.fullmatch(name)
+    if found:
+        function, _, inside = found.groups()
+        return "Count" if function.lower() == "count" else f"{_SPOKEN[function.lower()]} {_words(inside.split('.')[-1])}"
+    if len(name) < 3 or not name.isidentifier():
+        return column
+    spoken = _words(name)
+    return spoken[0].upper() + spoken[1:]
+
+
+def _words(name: str) -> str:
+    return " ".join(w if w.isupper() and len(w) > 1 else w.lower() for w in _WORDS.findall(name)) or name
 
 
 def _is_calculation(column: str) -> bool:

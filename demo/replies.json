@@ -1,0 +1,155 @@
+{
+ "model": "qwen2.5:3b",
+ "answers": [
+  [
+   {
+    "right": true,
+    "seconds": 72.2
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 17.1
+   },
+   {
+    "right": true,
+    "seconds": 37.6
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 77.2
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 17.4
+   },
+   {
+    "right": true,
+    "seconds": 12.5
+   },
+   {
+    "right": true,
+    "seconds": 7.0
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 9.9
+   },
+   {
+    "right": true,
+    "seconds": 24.5
+   },
+   {
+    "right": true,
+    "seconds": 16.2
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 21.1
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 6.5
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 13.6
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 9.8
+   }
+  ],
+  [
+   {
+    "right": false,
+    "seconds": 20.4
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 7.8
+   }
+  ],
+  [
+   {
+    "right": true,
+    "seconds": 16.1
+   }
+  ]
+ ],
+ "replies": {
+  "895711c00e38a76b8c05": "YES",
+  "b343f95101f83eca115d": "```sql\nSELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Beauty'\nORDER BY p.price DESC\nLIMIT 1;\n```",
+  "6a79461147fb364c1503": "The most expensive cosmetics product is Sunscreen SPF 50, priced at $88.99.",
+  "f4d068d49bd6ed0dd372": "YES",
+  "44c59c074e14774809b2": "```sql\nSELECT strftime('%Y-%m', o.order_date) AS order_month, COUNT(*) AS order_count\nFROM orders o\nWHERE strftime('%Y', o.order_date) = '2024'\nGROUP BY order_month\nORDER BY order_month;\n```",
+  "dc29e7c0cf0bc36fdccb": "In 2024, the number of orders placed each month was as follows: January had 59 orders, February had 42 orders, March had 60 orders, April had 62 orders, May had 78 orders, June had 74 orders, July had 103 orders, August had 110 orders, September had 119 orders, October had 140 orders, November had 181 orders, and December had 161 orders.",
+  "3a5b5057269ffe1fa4e4": "YES",
+  "87c4a3034ef30912ec26": "How many orders were placed in each month of 2023?",
+  "69b9ca253aa641e0d011": "```sql\nSELECT strftime('%Y-%m', o.order_date) AS order_month, COUNT(*) AS order_count\nFROM orders o\nWHERE strftime('%Y', o.order_date) = '2023'\nGROUP BY order_month\nORDER BY order_month;\n```",
+  "b26f82aa75ec38a2305d": "In 2023, the number of orders increased steadily from January to December, peaking in December with 50 orders.",
+  "bf233f21e8b82a951106": "YES",
+  "fde8c56dd249eab06079": "```sql\nSELECT c.country, SUM(o.quantity * oi.unit_price) AS total_revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY c.country\nORDER BY total_revenue DESC;\n```",
+  "20db63ddb9dfcf1d22ac": "```sql\nSELECT c.country, SUM(o.quantity * oi.unit_price) AS total_revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY c.country\nORDER BY total_revenue DESC;\n```",
+  "5c722d02157c2e53b8c8": "It seems there was a misunderstanding in the previous query. The column `quantity` is not directly available in the `orders` table. Instead, we should use the `order_items` table to calculate the quantity. Here is the corrected query:\n\n```sql\nSELECT c.country, SUM(oi.quantity * oi.unit_price) AS total_revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.status = 'delivered'\nGROUP BY c.country\nORDER BY total_revenue DESC;\n```",
+  "c641ef67576cc6984576": "The total revenue from delivered orders for each customer country, sorted by revenue in descending order, shows that the United States leads with a total revenue of $90,555.99, followed by Egypt with $85,854.71, and then the United Kingdom with $36,099.27.",
+  "306ee0df68f910a5ef29": "YES",
+  "9a156a6ade46eb53d54d": "```sql\nSELECT name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Books'\nORDER BY price DESC\nLIMIT 1;\n```",
+  "4cab0d007861928c54c0": "```sql\nSELECT T1.name\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Books'\nORDER BY T1.price DESC\nLIMIT 1;\n```",
+  "b492c4ebd0aa9b8b88b5": "The most expensive product in the Books category is \"Learning SQL\".",
+  "5412d4b39496d77133a8": "YES",
+  "9ed2db32ad14f6e83bef": "```sql\nSELECT COUNT(*)\nFROM reviews\nWHERE product_id = 4;\n```",
+  "a7d575d14433135ddb85": "The product has 7 reviews.",
+  "e11772d8de0f8b2c8f38": "YES",
+  "4054bc1950cde8499a4a": "```sql\nSELECT AVG(rating) AS average_rating\nFROM reviews\nWHERE product_id = 4;\n```",
+  "65b777602409a1bf45ed": "The average rating for the product with id 4 is approximately 3.57.",
+  "ab2da43db2190c172c49": "YES",
+  "47427fd3e6414c8a8de7": "```sql\nSELECT first_name, last_name\nFROM customers\nWHERE city = 'Toronto';\n```",
+  "2c04dcca3854930da778": "From the provided result, customers who live in Toronto have the following first and last names: Priya Walker, Mia Johnson, Omar Mahmoud, Sara Weber, Lea Muller, Grace Ibrahim, Grace Smith, Lukas Martin, Priya Brown, and Adam Evans.",
+  "a52336bc5f64e0a87443": "YES",
+  "a6307016fdca511d38ac": "How many orders has each customer who lives in Toronto placed?",
+  "16bea7f366f19cba3844": "```sql\nSELECT c.first_name, c.last_name, COUNT(o.order_id) AS order_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Toronto'\nGROUP BY c.customer_id\nORDER BY c.customer_id;\n```",
+  "25d29b1bc6222dc17b1a": "Mia Johnson has placed 15 orders, and Omar Mahmoud has placed 7 orders.",
+  "ec4535ade5431b101c10": "YES",
+  "a30454239624bed78bff": "How many orders have the customers who live in Toronto placed in total?",
+  "7c33e0d07931f0fdcb99": "```sql\nSELECT COUNT(o.order_id) AS total_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nWHERE c.city = 'Toronto';\n```",
+  "97e48d580794527af295": "In the given query, it was found that there are 45 orders in total from customers located in Toronto.",
+  "152b1e04ba887a055669": "NO: The schema provided does not include information about brands.",
+  "1f13ef107035338ffa2c": "```sql\nSELECT p.category_id, c.name AS brand_name, COUNT(*) AS product_count\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nGROUP BY p.category_id\nORDER BY product_count DESC\nLIMIT 1;\n```",
+  "5f522a2309ffb34eefde": "YES",
+  "a953277c28276606e6eb": "```sql\nSELECT status, COUNT(*) AS order_count\nFROM orders\nGROUP BY status;\n```",
+  "b3fa20ce3a1c0bc8f866": "There are 200 orders in the cancelled status, 1188 in the delivered status, 35 in the pending status, 121 in the returned status, and 56 in the shipped status.",
+  "2fb416931f97fb3b6a1e": "YES",
+  "8653f3fa6925c49ab2d4": "```sql\nSELECT c.name AS category_name, AVG(rv.rating) AS average_rating\nFROM categories c\nJOIN products p ON p.category_id = c.category_id\nJOIN reviews rv ON rv.product_id = p.product_id\nGROUP BY c.category_id, c.name;\n```",
+  "a924a5317e95db231165": "The average review rating for each product category is as follows: Books with an average rating of approximately 3.198, Electronics with 2.831, Home & Kitchen with 2.677, Toys with 3.449, Sports with 3.451, Clothing with 2.978, Beauty with 3.952, and Garden with 3.319.",
+  "0ffcb432612eea8eec65": "YES",
+  "c3d45256d0ef124ec4d8": "```sql\nSELECT first_name, last_name\nFROM customers\nWHERE country = 'Germany'\n  AND customer_id NOT IN (\n    SELECT DISTINCT customer_id\n    FROM orders\n);\n```",
+  "5c1266682b7289cdb08a": "From the provided result, customers from Germany who have never placed an order are Felix Roy, Mariam Sharma, Emma Fischer, Youssef Sharma, Hugo Wilson, Liam Fischer, and Omar Schmidt.",
+  "845da94ea0e6ac88d1ff": "YES",
+  "14d810735d21cad0070f": "```sql\nSELECT first_name, last_name, COUNT(order_id) AS num_orders\nFROM (\n    SELECT customer_id, order_id\n    FROM orders\n    GROUP BY customer_id, order_id\n    HAVING COUNT(order_id) >= 20\n)\nJOIN customers ON customers.customer_id = (\n    SELECT customer_id\n    FROM orders\n    GROUP BY customer_id\n    HAVING COUNT(order_id) >= 20\n)\nGROUP BY customers.customer_id;\n```",
+  "d0e81bae6c20cc454418": "The SQL query did not return any rows, indicating that there are no customers who placed at least 20 orders.",
+  "0e9bf857646da3892bb2": "YES",
+  "cda8c76a1cb142354320": "```sql\nSELECT strftime('%Y', signup_date) AS signup_year, COUNT(*) AS num_customers\nFROM customers\nGROUP BY signup_year;\n```",
+  "fa706d2799b281f9f645": "In 2022, 70 customers signed up. In 2023, 85 customers signed up. In 2024, 65 customers signed up.",
+  "67ff62cdf2e99ebb5cba": "YES",
+  "704f5edd714dd71b500b": "```sql\nSELECT AVG(total_value) AS avg_order_value\nFROM (\n    SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total_value\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status = 'delivered'\n    GROUP BY oi.order_id\n);\n```",
+  "1ec399f107dd1e350c2e": "The average value of a delivered order is approximately 245.87."
+ }
+}

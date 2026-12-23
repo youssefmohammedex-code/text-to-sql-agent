@@ -1,0 +1,132 @@
+[
+ {
+  "title": "Cosmetics means Beauty here",
+  "turns": [
+   {
+    "question": "What is the most expensive cosmetics product? Return its name and price.",
+    "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Beauty' ORDER BY p.price DESC LIMIT 1"
+   }
+  ]
+ },
+ {
+  "title": "A chart over time",
+  "turns": [
+   {
+    "question": "How many orders were placed in each month of 2024?",
+    "sql": "SELECT substr(order_date,1,7),COUNT(*) FROM orders WHERE order_date LIKE '2024%' GROUP BY 1"
+   },
+   {
+    "question": "What about 2023?",
+    "sql": "SELECT substr(order_date,1,7),COUNT(*) FROM orders WHERE order_date LIKE '2023%' GROUP BY 1",
+    "note": "The table is right, but the sentence isn't: orders didn't increase steadily, they went up and down."
+   }
+  ]
+ },
+ {
+  "title": "It fixes its own mistake",
+  "turns": [
+   {
+    "question": "What is the total revenue from delivered orders for each customer country? Sort by revenue, highest first.",
+    "sql": "SELECT cu.country,SUM(oi.quantity*oi.unit_price) FROM order_items oi JOIN orders o USING(order_id) JOIN customers cu USING(customer_id) WHERE o.status='delivered' GROUP BY 1 ORDER BY 2 DESC"
+   }
+  ]
+ },
+ {
+  "title": "Asking about one product",
+  "turns": [
+   {
+    "question": "What is the most expensive product in the Books category? Return its name.",
+    "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1"
+   },
+   {
+    "question": "How many reviews does it have?",
+    "sql": "SELECT COUNT(*) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
+   },
+   {
+    "question": "What is its average rating?",
+    "sql": "SELECT AVG(rating) FROM reviews WHERE product_id=(SELECT p.product_id FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' ORDER BY p.price DESC LIMIT 1)"
+   }
+  ]
+ },
+ {
+  "title": "Asking about a list",
+  "turns": [
+   {
+    "question": "Which customers live in Toronto? Return their first and last names.",
+    "sql": "SELECT first_name,last_name FROM customers WHERE city='Toronto'"
+   },
+   {
+    "question": "How many orders has each of them placed?",
+    "sql": "SELECT first_name,last_name,COUNT(o.order_id) FROM customers c LEFT JOIN orders o USING(customer_id) WHERE city='Toronto' GROUP BY c.customer_id",
+    "note": "The table is right, but the sentence is incomplete: it names 2 of the 10 customers."
+   },
+   {
+    "question": "How many orders have they placed in total?",
+    "sql": "SELECT COUNT(*) FROM orders JOIN customers USING(customer_id) WHERE city='Toronto'"
+   }
+  ]
+ },
+ {
+  "title": "A question the data can't answer",
+  "turns": [
+   {
+    "question": "Which brand has the most products?",
+    "sql": null
+   }
+  ]
+ },
+ {
+  "title": "Counting per group",
+  "turns": [
+   {
+    "question": "How many orders are there with each status?",
+    "sql": "SELECT status,COUNT(*) FROM orders GROUP BY 1"
+   }
+  ]
+ },
+ {
+  "title": "An average per group",
+  "turns": [
+   {
+    "question": "What is the average review rating for each product category?",
+    "sql": "SELECT c.name,AVG(r.rating) FROM products p JOIN categories c USING(category_id) JOIN reviews r USING(product_id) GROUP BY 1"
+   }
+  ]
+ },
+ {
+  "title": "Customers without orders",
+  "turns": [
+   {
+    "question": "Which customers from Germany have never placed an order?",
+    "sql": "SELECT first_name,last_name FROM customers WHERE country='Germany' AND customer_id NOT IN (SELECT customer_id FROM orders)"
+   }
+  ]
+ },
+ {
+  "title": "A question it gets wrong",
+  "turns": [
+   {
+    "question": "Which customers placed at least 20 orders? Return their first name, last name and number of orders.",
+    "sql": "SELECT c.first_name,c.last_name,COUNT(*) FROM orders o JOIN customers c USING(customer_id) GROUP BY c.customer_id HAVING COUNT(*)>=20"
+   }
+  ]
+ },
+ {
+  "title": "Growth by year",
+  "turns": [
+   {
+    "question": "How many customers signed up in each year?",
+    "sql": "SELECT substr(signup_date,1,4),COUNT(*) FROM customers GROUP BY 1"
+   }
+  ]
+ },
+ {
+  "title": "A question with several steps",
+  "turns": [
+   {
+    "question": "What is the average value of a delivered order, where an order's value is the sum of quantity times unit price over its items?",
+    "sql": "SELECT AVG(v) FROM (SELECT SUM(oi.quantity*oi.unit_price) v FROM order_items oi JOIN orders o USING(order_id) WHERE o.status='delivered' GROUP BY o.order_id)"
+   }
+  ]
+ }
+]

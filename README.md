@@ -76,6 +76,7 @@ pip install -r requirements.txt
 ollama pull qwen2.5:3b
 python -m sqlagent.sample_db          # builds the sample shop database
 streamlit run app.py                  # the web app
+streamlit run demo_app.py             # a demo without Ollama: recorded replies, set questions
 ```
 
 To ask about your own data, choose **Your own data** in the sidebar and add a SQLite file or some CSV files (each becomes a table). The data is copied into memory, and the file is never changed. Expect accuracy nearer the 60–64% of the unseen databases above than the shop's 80%, so check the query before relying on an answer. [How files are read](docs/experiments.md#your-own-data)
@@ -135,7 +136,7 @@ flowchart TD
 ## Tests and benchmark
 
 ```powershell
-python -m pytest -q                   # 818 tests, no Ollama needed
+python -m pytest -q                   # 832 tests, no Ollama needed
 python -m eval.run_eval               # the benchmark, on the tuning questions
 ```
 
@@ -148,6 +149,7 @@ GitHub Actions runs the tests on Windows and Linux on every push, and builds and
 | [tests/](tests) | the test suite |
 | [docs/](docs) | the experiments and the demo recording |
 | [app.py](app.py) | the Streamlit web app |
+| [demo_app.py](demo_app.py), [demo/](demo) | a demo with recorded model replies, for hosts that can't run the model |
 
 ## License
 

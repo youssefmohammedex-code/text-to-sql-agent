@@ -149,7 +149,7 @@ def show_turn(n: int, entry: dict, turn: dict, answer: dict) -> None:
             st.subheader("Its first query" if i == 0 else "Its next try", anchor=False)
             show_sql(attempt["sql"])
             st.markdown(f"Sent back: `{attempt['error']}`")
-        st.subheader("The query it would have run" if entry["missing"] else "The query that worked" if failed else "The query it wrote",
+        st.subheader("The query it wrote anyway" if entry["missing"] else "The query that worked" if failed else "The query it wrote",
                      anchor=False)
         show_sql(entry["sql"])
         if not answer["right"]:

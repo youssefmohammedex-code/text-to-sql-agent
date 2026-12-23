@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from .answerable import find_missing
 from .db import QueryError, QueryResult, describe_schema, run_query
 from .embed import Embedder, OllamaEmbedder, rank
-from .followup import refers_back, stand_alone
+from .followup import refers_back, stand_alone, without_return
 from .llm import LLM, LLMError
 from .matching import normalize
 from .referent import Referent, find_referent
@@ -172,6 +172,8 @@ class AgentConfig:
     votes: int = 1                # if > 1: write up to this many queries and keep the result most of them agree on
     vote_temperature: float = 0.7  # sampling temperature for every query after the first (the first is the usual one)
     followups: str = "answer"     # how a question that refers to earlier turns is asked, one of FOLLOWUPS
+    drop_return: bool = False     # rewrite a follow-up without the earlier "Return their names." when it asks for
+                                  # something of its own (followup.without_return)
     answer_check: bool = False    # first ask whether the database holds the answer at all (sqlagent/answerable.py)
 
 
@@ -308,7 +310,8 @@ class Agent:
             history = None if self.config.followups == "answer_only" else history
         elif self.config.followups in ("rewrite", "both", "answer", "answer_only") and earlier and refers_back(question):
             started = time.perf_counter()
-            rewritten = stand_alone(self.llm, question, earlier)
+            before = without_return(question, earlier) if self.config.drop_return else earlier
+            rewritten = stand_alone(self.llm, question, before)
             rewrite_seconds = time.perf_counter() - started
             if self.config.followups == "rewrite":
                 question, history = rewritten, None  # the question holds all it needs from the conversation

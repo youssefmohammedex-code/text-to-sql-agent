@@ -1,0 +1,1369 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "dev",
+ "summary": {
+  "answer, own": {
+   "all": "14 of 25",
+   "each": "1 of 3",
+   "earlier": "3 of 7",
+   "narrow": "2 of 2",
+   "number": "6 of 11",
+   "sort": "2 of 2",
+   "median seconds": 9.2
+  },
+  "answer+drop, own": {
+   "all": "22 of 25",
+   "each": "1 of 3",
+   "earlier": "7 of 7",
+   "narrow": "2 of 2",
+   "number": "10 of 11",
+   "sort": "2 of 2",
+   "median seconds": 6.0
+  },
+  "answer, reference": {
+   "all": "11 of 25",
+   "each": "1 of 3",
+   "earlier": "3 of 7",
+   "narrow": "2 of 2",
+   "number": "3 of 11",
+   "sort": "2 of 2",
+   "median seconds": 7.9
+  },
+  "answer+drop, reference": {
+   "all": "22 of 25",
+   "each": "1 of 3",
+   "earlier": "7 of 7",
+   "narrow": "2 of 2",
+   "number": "10 of 11",
+   "sort": "2 of 2",
+   "median seconds": 5.9
+  }
+ },
+ "conversations": [
+  {
+   "id": "p01",
+   "split": "dev",
+   "kind": "number",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which employees are from Bristol? Return their names.",
+     "sql": "SELECT Name FROM employee WHERE City='Bristol'"
+    },
+    {
+     "question": "How old are they on average?",
+     "sql": "SELECT AVG(Age) FROM employee WHERE City='Bristol'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM employee",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM employee WHERE City = 'Bristol' GROUP BY Name",
+     "history": [],
+     "stand_alone": "How old are the employees from Bristol on average? Return their names.",
+     "referent": null,
+     "seconds": 11.3
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM employee WHERE City = 'Bristol'",
+     "history": [],
+     "stand_alone": "How old are the employees from Bristol on average?",
+     "referent": null,
+     "seconds": 4.5
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) as Average_Age, Name FROM employee WHERE City='Bristol' GROUP BY Name",
+     "history": [],
+     "stand_alone": "How old are the employees from Bristol on average? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM employee WHERE City='Bristol'",
+     "history": [],
+     "stand_alone": "How old are the employees from Bristol on average?",
+     "referent": null,
+     "seconds": 4.4
+    }
+   },
+   "first_sql": "SELECT Name FROM employee WHERE City = 'Bristol'",
+   "first_right": true
+  },
+  {
+   "id": "p02",
+   "split": "dev",
+   "kind": "number",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which shops have more than 5000 products? Return their names.",
+     "sql": "SELECT Name FROM shop WHERE Number_products>5000"
+    },
+    {
+     "question": "How many products do they have in total?",
+     "sql": "SELECT SUM(Number_products) FROM shop WHERE Number_products>5000"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Number_products) FROM shop",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(Number_products) AS Total_Products FROM shop WHERE Number_products > 5000",
+     "history": [],
+     "stand_alone": "How many products do the shops with more than 5000 products have in total? Return their names.",
+     "referent": null,
+     "seconds": 10.5
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(Number_products) AS Total_products FROM shop WHERE Number_products > 5000",
+     "history": [],
+     "stand_alone": "How many products do the shops with more than 5000 products have in total?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Name ,  SUM(Number_products) as Total_Products FROM shop WHERE Number_products>5000 GROUP BY Name",
+     "history": [],
+     "stand_alone": "How many products do the shops with more than 5000 products have in total? Return their names.",
+     "referent": null,
+     "seconds": 12.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Number_products) FROM shop WHERE Number_products>5000",
+     "history": [],
+     "stand_alone": "How many products do the shops with more than 5000 products have in total?",
+     "referent": null,
+     "seconds": 5.3
+    }
+   },
+   "first_sql": "SELECT Name FROM shop WHERE Number_products > 5000",
+   "first_right": true
+  },
+  {
+   "id": "p03",
+   "split": "dev",
+   "kind": "number",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which singers are citizens of the United States? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Citizenship='United States'"
+    },
+    {
+     "question": "What is their total net worth in millions?",
+     "sql": "SELECT SUM(Net_Worth_Millions) FROM singer WHERE Citizenship='United States'"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Net_Worth_Millions) FROM singer",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Name FROM singer WHERE Citizenship = 'United States'",
+     "history": [],
+     "stand_alone": "What is the total net worth in millions of the singers who are citizens of the United States? Return their names.",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(Net_Worth_Millions) AS Total_Net_Worth_Millions FROM singer WHERE Citizenship = 'United States'",
+     "history": [],
+     "stand_alone": "What is the total net worth in millions of the singers who are citizens of the United States?",
+     "referent": null,
+     "seconds": 6.5
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Name FROM singer WHERE Citizenship='United States'",
+     "history": [],
+     "stand_alone": "What is the total net worth in millions of the singers who are citizens of the United States? Return their names.",
+     "referent": null,
+     "seconds": 5.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Net_Worth_Millions) AS Total_Net_Worth_Millions FROM singer WHERE Citizenship='United States'",
+     "history": [],
+     "stand_alone": "What is the total net worth in millions of the singers who are citizens of the United States?",
+     "referent": null,
+     "seconds": 6.3
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Citizenship = 'United States'",
+   "first_right": true
+  },
+  {
+   "id": "p04",
+   "split": "dev",
+   "kind": "number",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which songs sold more than 500000 copies? Return their titles.",
+     "sql": "SELECT Title FROM song WHERE Sales>500000"
+    },
+    {
+     "question": "What is the best highest position among them?",
+     "sql": "SELECT MIN(Highest_Position) FROM song WHERE Sales>500000"
+    }
+   ],
+   "context_forgotten": "SELECT MIN(Highest_Position)+0.5 FROM song",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Title FROM song WHERE Sales > 500000.0 ORDER BY Highest_Position LIMIT 1",
+     "history": [],
+     "stand_alone": "What is the best highest position among the songs that sold more than 500000 copies? Return their titles.",
+     "referent": null,
+     "seconds": 7.6
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT MAX(Highest_Position) FROM song WHERE Sales > 500000.0",
+     "history": [],
+     "stand_alone": "What is the best highest position among the songs that sold more than 500000 copies?",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Title FROM song WHERE Sales>500000 ORDER BY Highest_Position LIMIT 1",
+     "history": [],
+     "stand_alone": "What is the best highest position among the songs that sold more than 500000 copies? Return their titles.",
+     "referent": null,
+     "seconds": 7.4
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT MAX(Highest_Position) FROM song WHERE Sales>500000",
+     "history": [],
+     "stand_alone": "What is the best highest position among the songs that sold more than 500000 copies?",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Title FROM song WHERE Sales > 500000.0",
+   "first_right": true
+  },
+  {
+   "id": "p05",
+   "split": "dev",
+   "kind": "number",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which countries are in the Caribbean region? List their names.",
+     "sql": "SELECT Name FROM country WHERE Region='Caribbean'"
+    },
+    {
+     "question": "What is their total population?",
+     "sql": "SELECT SUM(Population) FROM country WHERE Region='Caribbean'"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Population) FROM country",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Name, SUM(Population) as Total_Population FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE Region = 'Caribbean' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the total population of the countries in the Caribbean region? List their names.",
+     "referent": null,
+     "seconds": 8.0
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(Population) AS Total_Population FROM country WHERE Region = 'Caribbean'",
+     "history": [],
+     "stand_alone": "What is the total population of the countries in the Caribbean region?",
+     "referent": null,
+     "seconds": 5.2
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Name, SUM(Population) as Total_Population FROM country JOIN countrylanguage ON country.Code = countrylanguage.CountryCode WHERE Region='Caribbean' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the total population of the countries in the Caribbean region? List their names.",
+     "referent": null,
+     "seconds": 7.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Population) AS Total_Population FROM country WHERE Region='Caribbean'",
+     "history": [],
+     "stand_alone": "What is the total population of the countries in the Caribbean region?",
+     "referent": null,
+     "seconds": 5.1
+    }
+   },
+   "first_sql": "SELECT Name FROM country WHERE Region = 'Caribbean'",
+   "first_right": true
+  },
+  {
+   "id": "p06",
+   "split": "dev",
+   "kind": "number",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "List the names of the cities in Egypt.",
+     "sql": "SELECT Name FROM city WHERE CountryCode='EGY'"
+    },
+    {
+     "question": "How many people live in them in total?",
+     "sql": "SELECT SUM(Population) FROM city WHERE CountryCode='EGY'"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Population) FROM city",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(Population) FROM city WHERE CountryCode IN (SELECT Code FROM country WHERE Name = 'Egypt')",
+     "history": [],
+     "stand_alone": "How many people live in the cities in Egypt in total?",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(Population) FROM city WHERE CountryCode IN (SELECT Code FROM country WHERE Name = 'Egypt')",
+     "history": [],
+     "stand_alone": "How many people live in the cities in Egypt in total?",
+     "referent": null,
+     "seconds": 5.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Population) FROM city WHERE CountryCode='EGY'",
+     "history": [],
+     "stand_alone": "How many people live in the cities in Egypt in total?",
+     "referent": null,
+     "seconds": 4.8
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(Population) FROM city WHERE CountryCode='EGY'",
+     "history": [],
+     "stand_alone": "How many people live in the cities in Egypt in total?",
+     "referent": null,
+     "seconds": 4.3
+    }
+   },
+   "first_sql": "SELECT Name FROM city WHERE CountryCode IN (SELECT Code FROM country WHERE Name = 'Egypt')",
+   "first_right": true
+  },
+  {
+   "id": "p07",
+   "split": "dev",
+   "kind": "number",
+   "db": "battle_death",
+   "turns": [
+    {
+     "question": "Which ships are brigs? Return their names.",
+     "sql": "SELECT name FROM ship WHERE ship_type='Brig'"
+    },
+    {
+     "question": "How many people did they kill in total?",
+     "sql": "SELECT SUM(killed) FROM death WHERE caused_by_ship_id IN (SELECT id FROM ship WHERE ship_type='Brig')"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(killed) FROM death",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(T2.killed) AS total_killed FROM ship AS T1 JOIN death AS T2 ON T1.id = T2.caused_by_ship_id WHERE T1.ship_type = 'Brig'",
+     "history": [],
+     "stand_alone": "How many people did the ships that are brigs kill in total? Return their names.",
+     "referent": null,
+     "seconds": 18.5
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(killed) FROM death WHERE caused_by_ship_id IN (SELECT id FROM ship WHERE ship_type = 'Brig')",
+     "history": [],
+     "stand_alone": "How many people did the ships that are brigs kill in total?",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(killed) AS total_killed FROM ship JOIN death ON ship.id = death.caused_by_ship_id WHERE ship.ship_type = 'Brig'",
+     "history": [],
+     "stand_alone": "How many people did the ships that are brigs kill in total? Return their names.",
+     "referent": null,
+     "seconds": 13.7
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(killed) FROM death WHERE caused_by_ship_id IN (SELECT id FROM ship WHERE ship_type='Brig')",
+     "history": [],
+     "stand_alone": "How many people did the ships that are brigs kill in total?",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT name FROM ship WHERE ship_type = 'Brig'",
+   "first_right": true
+  },
+  {
+   "id": "p08",
+   "split": "dev",
+   "kind": "number",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which products in the Books category are still sold? Return their names.",
+     "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' AND p.discontinued=0"
+    },
+    {
+     "question": "What is their average price?",
+     "sql": "SELECT AVG(p.price) FROM products p JOIN categories c USING(category_id) WHERE c.name='Books' AND p.discontinued=0"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(price) FROM products",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(p.price) AS average_price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Books' AND p.discontinued = 0;",
+     "history": [],
+     "stand_alone": "What is the average price of the products in the Books category that are still sold? Return their names.",
+     "referent": null,
+     "seconds": 12.4
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(p.price) AS average_price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Books' AND p.discontinued = 0;",
+     "history": [],
+     "stand_alone": "What is the average price of the products in the Books category that are still sold?",
+     "referent": null,
+     "seconds": 8.0
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT p.name, AVG(p.price) AS average_price\nFROM products p JOIN categories c ON c.category_id = p.category_id\nWHERE c.name='Books' AND p.discontinued=0\nGROUP BY p.name",
+     "history": [],
+     "stand_alone": "What is the average price of the products in the Books category that are still sold? Return their names.",
+     "referent": null,
+     "seconds": 9.8
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(price) AS average_price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Books' AND p.discontinued = 0;",
+     "history": [],
+     "stand_alone": "What is the average price of the products in the Books category that are still sold?",
+     "referent": null,
+     "seconds": 7.8
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Books' AND p.discontinued = 0;",
+   "first_right": true
+  },
+  {
+   "id": "p09",
+   "split": "dev",
+   "kind": "number",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customers from Egypt signed up in 2024? Return their first and last names.",
+     "sql": "SELECT first_name,last_name FROM customers WHERE country='Egypt' AND signup_date LIKE '2024%'"
+    },
+    {
+     "question": "How many reviews have they written in total?",
+     "sql": "SELECT COUNT(*) FROM reviews r JOIN customers c USING(customer_id) WHERE c.country='Egypt' AND c.signup_date LIKE '2024%'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM reviews",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM customers c\nJOIN reviews r ON r.customer_id = c.customer_id\nWHERE c.country = 'Egypt' AND c.signup_date LIKE '2024-%';",
+     "history": [],
+     "stand_alone": "How many reviews have the customers from Egypt, who signed up in 2024, written in total?",
+     "referent": null,
+     "seconds": 12.8
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.country = 'Egypt' AND r.review_date LIKE '2024-%';",
+     "history": [],
+     "stand_alone": "How many reviews have the customers from Egypt signed up in 2024 written in total?",
+     "referent": null,
+     "seconds": 8.4
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(*) \nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.country='Egypt' AND strftime('%Y', r.review_date)='2024';",
+     "history": [],
+     "stand_alone": "How many reviews have the customers from Egypt, who signed up in 2024, written in total?",
+     "referent": null,
+     "seconds": 9.6
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT COUNT(*) \nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.country = 'Egypt' AND r.review_date LIKE '2024-%';",
+     "history": [],
+     "stand_alone": "How many reviews have the customers from Egypt signed up in 2024 written in total?",
+     "referent": null,
+     "seconds": 8.5
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'Egypt' AND signup_date LIKE '2024-%';",
+   "first_right": true
+  },
+  {
+   "id": "p10",
+   "split": "dev",
+   "kind": "number",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the products that cost more than 120. Return their names and prices.",
+     "sql": "SELECT name,price FROM products WHERE price>120"
+    },
+    {
+     "question": "How many units of them are in stock altogether?",
+     "sql": "SELECT SUM(stock) FROM products WHERE price>120"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(stock) FROM products",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_stock\nFROM products p\nWHERE p.price > 120;",
+     "history": [],
+     "stand_alone": "How many units of the products that cost more than 120 are in stock altogether? Return their names and prices.",
+     "referent": null,
+     "seconds": 15.6
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_stock\nFROM products\nWHERE price > 120;",
+     "history": [],
+     "stand_alone": "How many units of the products that cost more than 120 are in stock altogether?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_stock\nFROM products\nWHERE price > 120",
+     "history": [],
+     "stand_alone": "How many units of the products that cost more than 120 are in stock altogether?",
+     "referent": null,
+     "seconds": 6.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_stock\nFROM products\nWHERE price > 120;",
+     "history": [],
+     "stand_alone": "How many units of the products that cost more than 120 are in stock altogether?",
+     "referent": null,
+     "seconds": 5.8
+    }
+   },
+   "first_sql": "SELECT name, price\nFROM products\nWHERE price > 120;",
+   "first_right": true
+  },
+  {
+   "id": "p11",
+   "split": "dev",
+   "kind": "narrow",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the products in the Garden category. Return their names.",
+     "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Garden'"
+    },
+    {
+     "question": "Which of them cost less than 50?",
+     "sql": "SELECT p.name FROM products p JOIN categories c USING(category_id) WHERE c.name='Garden' AND p.price<50"
+    }
+   ],
+   "context_forgotten": "SELECT name FROM products WHERE price<50",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Garden' AND p.price < 50.00;",
+     "history": [],
+     "stand_alone": "Which products in the Garden category cost less than 50? Return their names.",
+     "referent": null,
+     "seconds": 11.9
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Garden' AND p.price < 50.00;",
+     "history": [],
+     "stand_alone": "Which products in the Garden category cost less than 50? Return their names.",
+     "referent": null,
+     "seconds": 7.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT p.name FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Garden' AND p.price < 50",
+     "history": [],
+     "stand_alone": "Which products in the Garden category cost less than 50? Return their names.",
+     "referent": null,
+     "seconds": 7.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT p.name FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Garden' AND p.price < 50",
+     "history": [],
+     "stand_alone": "Which products in the Garden category cost less than 50? Return their names.",
+     "referent": null,
+     "seconds": 6.9
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Garden';",
+   "first_right": true
+  },
+  {
+   "id": "p12",
+   "split": "dev",
+   "kind": "narrow",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which countries are in South America? Return their names.",
+     "sql": "SELECT Name FROM country WHERE Continent='South America'"
+    },
+    {
+     "question": "Which of those have more than 20 million people?",
+     "sql": "SELECT Name FROM country WHERE Continent='South America' AND Population>20000000"
+    }
+   ],
+   "context_forgotten": "SELECT Name FROM country WHERE Population>20000000",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Continent = 'South America' AND Population > 20000000",
+     "history": [],
+     "stand_alone": "Which countries in South America have more than 20 million people? Return their names.",
+     "referent": null,
+     "seconds": 7.1
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Continent = 'South America' AND Population > 20000000",
+     "history": [],
+     "stand_alone": "Which countries in South America have more than 20 million people? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Continent='South America' AND Population > 20000000",
+     "history": [],
+     "stand_alone": "Which countries in South America have more than 20 million people? Return their names.",
+     "referent": null,
+     "seconds": 6.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Continent='South America' AND Population > 20000000",
+     "history": [],
+     "stand_alone": "Which countries in South America have more than 20 million people? Return their names.",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Name FROM country WHERE Continent = 'South America'",
+   "first_right": true
+  },
+  {
+   "id": "p13",
+   "split": "dev",
+   "kind": "each",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which employees are from Bath? Return their names.",
+     "sql": "SELECT Name FROM employee WHERE City='Bath'"
+    },
+    {
+     "question": "How old is each of them?",
+     "sql": "SELECT Name,Age FROM employee WHERE City='Bath'"
+    }
+   ],
+   "context_forgotten": "SELECT Name,Age FROM employee",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Age FROM employee WHERE City = 'Bath'",
+     "history": [],
+     "stand_alone": "How old are each of the employees from Bath? Return their ages.",
+     "referent": null,
+     "seconds": 4.8
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT Age FROM employee WHERE City = 'Bath'",
+     "history": [],
+     "stand_alone": "How old are each of the employees from Bath? Return their ages.",
+     "referent": null,
+     "seconds": 4.1
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT Age FROM employee WHERE City='Bath'",
+     "history": [],
+     "stand_alone": "How old are each of the employees from Bath? Return their ages.",
+     "referent": null,
+     "seconds": 4.5
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT Age FROM employee WHERE City='Bath'",
+     "history": [],
+     "stand_alone": "How old are each of the employees from Bath? Return their ages.",
+     "referent": null,
+     "seconds": 4.0
+    }
+   },
+   "first_sql": "SELECT Name FROM employee WHERE City = 'Bath'",
+   "first_right": true
+  },
+  {
+   "id": "p14",
+   "split": "dev",
+   "kind": "each",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which singers were born before 1945? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Birth_Year<1945"
+    },
+    {
+     "question": "How much is each of them worth in millions?",
+     "sql": "SELECT Name,Net_Worth_Millions FROM singer WHERE Birth_Year<1945"
+    }
+   ],
+   "context_forgotten": "SELECT Name,Net_Worth_Millions FROM singer",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name, Net_Worth_Millions FROM singer WHERE Birth_Year < 1945",
+     "history": [],
+     "stand_alone": "How much is each of the singers born before 1945 worth in millions? Return their names.",
+     "referent": null,
+     "seconds": 6.8
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name, Net_Worth_Millions FROM singer WHERE Birth_Year < 1945",
+     "history": [],
+     "stand_alone": "How much is each of the singers born before 1945 worth in millions? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name, Net_Worth_Millions FROM singer WHERE Birth_Year<1945",
+     "history": [],
+     "stand_alone": "How much is each of the singers born before 1945 worth in millions? Return their names.",
+     "referent": null,
+     "seconds": 6.5
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name, Net_Worth_Millions FROM singer WHERE Birth_Year<1945",
+     "history": [],
+     "stand_alone": "How much is each of the singers born before 1945 worth in millions? Return their names.",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Birth_Year < 1945",
+   "first_right": true
+  },
+  {
+   "id": "p15",
+   "split": "dev",
+   "kind": "sort",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which products in the Toys category are there? Return their names and prices.",
+     "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Toys'"
+    },
+    {
+     "question": "Sort them by price, highest first.",
+     "sql": "SELECT p.name,p.price FROM products p JOIN categories c USING(category_id) WHERE c.name='Toys' ORDER BY p.price DESC",
+     "ordered": true
+    }
+   ],
+   "context_forgotten": "SELECT name,price FROM products ORDER BY price DESC",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Toys'\nORDER BY p.price DESC;",
+     "history": [],
+     "stand_alone": "Which products in the Toys category are there? Return their names and prices, and sort them by price, highest first.",
+     "referent": null,
+     "seconds": 12.5
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Toys'\nORDER BY p.price DESC;",
+     "history": [],
+     "stand_alone": "Which products in the Toys category are there? Return their names and prices, and sort them by price, highest first.",
+     "referent": null,
+     "seconds": 8.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT p.name, p.price \nFROM products p \nJOIN categories c ON c.category_id = p.category_id \nWHERE c.name = 'Toys' \nORDER BY p.price DESC;",
+     "history": [],
+     "stand_alone": "Which products in the Toys category are there? Return their names and prices, and sort them by price, highest first.",
+     "referent": null,
+     "seconds": 9.1
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT p.name, p.price \nFROM products p \nJOIN categories c ON c.category_id = p.category_id \nWHERE c.name = 'Toys' \nORDER BY p.price DESC;",
+     "history": [],
+     "stand_alone": "Which products in the Toys category are there? Return their names and prices, and sort them by price, highest first.",
+     "referent": null,
+     "seconds": 8.3
+    }
+   },
+   "first_sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Toys';",
+   "first_right": true
+  },
+  {
+   "id": "p16",
+   "split": "dev",
+   "kind": "sort",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which countries are in Central America? Return their names.",
+     "sql": "SELECT Name FROM country WHERE Region='Central America'"
+    },
+    {
+     "question": "Only the ones that became independent after 1900.",
+     "sql": "SELECT Name FROM country WHERE Region='Central America' AND IndepYear>1900"
+    }
+   ],
+   "context_forgotten": "SELECT Name FROM country WHERE IndepYear>1900",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Region = 'Central America' AND IndepYear > 1900",
+     "history": [],
+     "stand_alone": "Only the countries in Central America that became independent after 1900, return their names.",
+     "referent": null,
+     "seconds": 7.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Region = 'Central America' AND IndepYear > 1900",
+     "history": [],
+     "stand_alone": "Only the countries in Central America that became independent after 1900, return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Region='Central America' AND IndepYear > 1900",
+     "history": [],
+     "stand_alone": "Only the countries in Central America that became independent after 1900, return their names.",
+     "referent": null,
+     "seconds": 6.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Region='Central America' AND IndepYear > 1900",
+     "history": [],
+     "stand_alone": "Only the countries in Central America that became independent after 1900, return their names.",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT Name FROM country WHERE Region = 'Central America'",
+   "first_right": true
+  },
+  {
+   "id": "p17",
+   "split": "dev",
+   "kind": "number",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which countries have English as an official language? Return their names.",
+     "sql": "SELECT Name FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language='English' AND IsOfficial='T')"
+    },
+    {
+     "question": "What is their average life expectancy?",
+     "sql": "SELECT AVG(LifeExpectancy) FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language='English' AND IsOfficial='T')"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(LifeExpectancy) FROM country",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(LifeExpectancy) AS Average_Le, Name FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T') GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average life expectancy of the countries that have English as an official language? Return their names.",
+     "referent": null,
+     "seconds": 9.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(LifeExpectancy) FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')",
+     "history": [],
+     "stand_alone": "What is the average life expectancy of the countries that have English as an official language?",
+     "referent": null,
+     "seconds": 7.0
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(LifeExpectancy) AS Average_Le, Name FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language='English' AND IsOfficial='T') GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average life expectancy of the countries that have English as an official language? Return their names.",
+     "referent": null,
+     "seconds": 9.0
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(LifeExpectancy) FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language='English' AND IsOfficial='T')",
+     "history": [],
+     "stand_alone": "What is the average life expectancy of the countries that have English as an official language?",
+     "referent": null,
+     "seconds": 6.8
+    }
+   },
+   "first_sql": "SELECT Name FROM country WHERE Code IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')",
+   "first_right": true
+  },
+  {
+   "id": "p18",
+   "split": "dev",
+   "kind": "each",
+   "db": "battle_death",
+   "turns": [
+    {
+     "question": "Which battles were Bulgarian victories? Return their names.",
+     "sql": "SELECT name FROM battle WHERE result='Bulgarian victory'"
+    },
+    {
+     "question": "Who was the Bulgarian commander in each of them?",
+     "sql": "SELECT name,bulgarian_commander FROM battle WHERE result='Bulgarian victory'"
+    }
+   ],
+   "context_forgotten": "SELECT name,bulgarian_commander FROM battle",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT Bulgarian_commander FROM battle WHERE result = 'Bulgarian victory'",
+     "history": [],
+     "stand_alone": "Who was the Bulgarian commander in each of the battles that were Bulgarian victories? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT t1.bulgarian_commander FROM battle AS t1 JOIN battle AS t2 ON t1.id = t2.id WHERE t1.result = 'Bulgarian victory'",
+     "history": [],
+     "stand_alone": "Who was the Bulgarian commander in each of the battles that were Bulgarian victories? Return their names.",
+     "referent": null,
+     "seconds": 7.6
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT DISTINCT T1.bulgarian_commander FROM battle AS T1 JOIN battle AS T2 ON T1.id=T2.id WHERE T1.result='Bulgarian victory'",
+     "history": [],
+     "stand_alone": "Who was the Bulgarian commander in each of the battles that were Bulgarian victories? Return their names.",
+     "referent": null,
+     "seconds": 8.1
+    },
+    "answer+drop, reference": {
+     "right": false,
+     "sql": "SELECT DISTINCT T1.bulgarian_commander FROM battle AS T1 JOIN (\nSELECT name FROM battle WHERE result='Bulgarian victory'\n) AS T2 ON T1.name = T2.name",
+     "history": [],
+     "stand_alone": "Who was the Bulgarian commander in each of the battles that were Bulgarian victories? Return their names.",
+     "referent": null,
+     "seconds": 8.1
+    }
+   },
+   "first_sql": "SELECT name FROM battle WHERE result = 'Bulgarian victory'",
+   "first_right": true
+  },
+  {
+   "id": "i14",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which employees are from Bath? Return their names.",
+     "sql": "SELECT Name FROM employee WHERE City = 'Bath'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM employee WHERE City = 'Bath'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM employee",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM employee WHERE City = 'Bath' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the employees from Bath? Return their names.",
+     "referent": null,
+     "seconds": 6.4
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM employee WHERE City = 'Bath'",
+     "history": [],
+     "stand_alone": "What is the average age of the employees who are from Bath?",
+     "referent": null,
+     "seconds": 5.1
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM employee WHERE City = 'Bath' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the employees from Bath? Return their names.",
+     "referent": null,
+     "seconds": 6.0
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM employee WHERE City = 'Bath'",
+     "history": [],
+     "stand_alone": "What is the average age of the employees who are from Bath?",
+     "referent": null,
+     "seconds": 5.1
+    }
+   },
+   "first_sql": "SELECT Name FROM employee WHERE City = 'Bath'",
+   "first_right": true
+  },
+  {
+   "id": "y31",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branches are in Munster? Return their names.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Province = 'Munster'"
+    },
+    {
+     "question": "How many members do they have in total?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID IN (SELECT Branch_ID FROM branches WHERE Province = 'Munster')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members JOIN branches ON members.Branch_ID = branches.Branch_ID WHERE branches.Province = 'Munster'",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 6.2
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members INNER JOIN branches ON members.Branch_ID = branches.Branch_ID WHERE branches.Province = 'Munster'",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 5.8
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(Member_No) AS Total_Members FROM members WHERE Branch_ID IN (\n    SELECT Branch_ID FROM branches WHERE Province = 'Munster'\n)",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total? Return their names.",
+     "referent": null,
+     "seconds": 10.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members JOIN branches ON members.Branch_ID = branches.Branch_ID WHERE branches.Province = 'Munster'",
+     "history": [],
+     "stand_alone": "How many members do the branches in Munster have in total?",
+     "referent": null,
+     "seconds": 5.7
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM branches WHERE Province = 'Munster'",
+   "first_right": true
+  },
+  {
+   "id": "y32",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "concert_singer",
+   "turns": [
+    {
+     "question": "Which singers are from France? Return their names.",
+     "sql": "SELECT Name FROM singer WHERE Country = 'France'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM singer WHERE Country = 'France'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM singer",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 6.3
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = 'France'",
+     "history": [],
+     "stand_alone": "What is the average age of the singers who are from France?",
+     "referent": null,
+     "seconds": 5.0
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM singer WHERE Country = 'France' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the singers from France? Return their names.",
+     "referent": null,
+     "seconds": 5.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(Age) AS Average_Age FROM singer WHERE Country = 'France'",
+     "history": [],
+     "stand_alone": "What is the average age of the singers who are from France?",
+     "referent": null,
+     "seconds": 5.0
+    }
+   },
+   "first_sql": "SELECT Name FROM singer WHERE Country = 'France'",
+   "first_right": true
+  },
+  {
+   "id": "y33",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "tvshow",
+   "turns": [
+    {
+     "question": "Which TV channels are from the United Kingdom? Return their series names.",
+     "sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom'"
+    },
+    {
+     "question": "How many cartoons did they show?",
+     "sql": "SELECT COUNT(*) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'United Kingdom')"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM Cartoon",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) AS Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 12.1
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(id) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'United Kingdom')",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show?",
+     "referent": null,
+     "seconds": 5.5
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(series_name) AS Cartoon_Count FROM TV_Channel JOIN Cartoon ON TV_Channel.id = Cartoon.Channel WHERE Country = 'United Kingdom'",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show? Return their series names.",
+     "referent": null,
+     "seconds": 11.6
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(id) FROM Cartoon WHERE Channel IN (SELECT id FROM TV_Channel WHERE Country = 'United Kingdom')",
+     "history": [],
+     "stand_alone": "How many cartoons did the TV channels from the United Kingdom show?",
+     "referent": null,
+     "seconds": 5.5
+    }
+   },
+   "first_sql": "SELECT series_name FROM TV_Channel WHERE Country = 'United Kingdom'",
+   "first_right": true
+  },
+  {
+   "id": "f12",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the products in the Toys category. Return their names.",
+     "sql": "SELECT p.name FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Toys'"
+    },
+    {
+     "question": "What is their average rating?",
+     "sql": "SELECT AVG(r.rating) FROM reviews r JOIN products p ON p.product_id = r.product_id JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Toys'"
+    }
+   ],
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(r.rating) AS average_rating, t.name\nFROM products t\nJOIN categories c ON c.category_id = t.category_id\nJOIN reviews r ON r.product_id = t.product_id\nWHERE c.name = 'Toys'\nGROUP BY t.product_id;",
+     "history": [],
+     "stand_alone": "What is the average rating for the products in the Toys category? Return their names.",
+     "referent": null,
+     "seconds": 13.6
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT AVG(r.rating) AS average_rating\nFROM reviews r\nJOIN products p ON p.product_id = r.product_id\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Toys';",
+     "history": [],
+     "stand_alone": "What is the average rating of the products in the Toys category?",
+     "referent": null,
+     "seconds": 8.3
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT p.name, AVG(r.rating) AS average_rating\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nJOIN reviews r ON r.product_id = p.product_id\nWHERE c.name = 'Toys'\nGROUP BY p.name",
+     "history": [],
+     "stand_alone": "What is the average rating for the products in the Toys category? Return their names.",
+     "referent": null,
+     "seconds": 10.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT AVG(r.rating) AS average_rating\nFROM reviews r JOIN products p ON p.product_id = r.product_id JOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Toys';",
+     "history": [],
+     "stand_alone": "What is the average rating of the products in the Toys category?",
+     "referent": null,
+     "seconds": 8.0
+    }
+   },
+   "first_sql": "SELECT t.name\nFROM products t\nJOIN categories c ON c.category_id = t.category_id\nWHERE c.name = 'Toys';",
+   "first_right": true
+  },
+  {
+   "id": "f33",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the discontinued products. Return their names.",
+     "sql": "SELECT name FROM products WHERE discontinued = 1"
+    },
+    {
+     "question": "How many reviews do they have in total?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE product_id IN (SELECT product_id FROM products WHERE discontinued = 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM reviews"
+    }
+   ],
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 12.3
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 8.2
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 8.9
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) \nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 5.9
+    }
+   },
+   "first_sql": "SELECT name\nFROM products\nWHERE discontinued = 1;",
+   "first_right": true
+  },
+  {
+   "id": "h16",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the customers from India who signed up in 2023. Return their first and last names.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE country = 'India' AND signup_date LIKE '2023%'"
+    },
+    {
+     "question": "How many orders have they placed in total?",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = 'India' AND c.signup_date LIKE '2023%'",
+     "context_forgotten": "SELECT COUNT(*) FROM orders"
+    }
+   ],
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) AS total_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'India' AND c.signup_date LIKE '2023-%'\nGROUP BY c.customer_id\nORDER BY total_orders DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 25.4
+    },
+    "answer+drop, own": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT order_id)\nFROM orders\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM customers\n    WHERE country = 'India' AND signup_date LIKE '2023-%'\n);",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total?",
+     "referent": null,
+     "seconds": 8.9
+    },
+    "answer, reference": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) AS total_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'India' AND c.signup_date LIKE '2023-%'\nGROUP BY c.customer_id\nORDER BY total_orders DESC;",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 30.3
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(DISTINCT order_id) FROM orders WHERE customer_id IN (\n    SELECT customer_id FROM customers WHERE country = 'India' AND signup_date LIKE '2023%'\n)",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total?",
+     "referent": null,
+     "seconds": 8.2
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'India' AND signup_date LIKE '2023-%';",
+   "first_right": true
+  }
+ ]
+}

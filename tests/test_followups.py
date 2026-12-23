@@ -7,7 +7,7 @@ import pytest
 from eval import run_eval, run_followups, run_unanswerable
 from sqlagent.agent import FEW_SHOT, FOLLOWUPS, MAX_HISTORY, PATTERN_SHOT, Agent, AgentConfig
 from sqlagent.db import run_query
-from sqlagent.followup import EXAMPLES, refers_back, stand_alone
+from sqlagent.followup import EXAMPLES, refers_back, stand_alone, without_return
 from sqlagent.matching import results_match
 
 CONVERSATIONS = run_followups.load()
@@ -214,3 +214,38 @@ def test_topic_change_asks_each_question_after_the_one_before(tmp_path, monkeypa
     assert run_followups.main(["--topic-change", "--ids", "d01", "d02"], llm=llm) == 0 and not llm.replies
     report = json.loads((tmp_path / "fake-topic-change-answer.json").read_text(encoding="utf-8"))
     assert [(a["id"], a["after"], a["correct"]) for a in report["answers"]] == [("d01", "d02", True), ("d02", "d01", False)]
+
+
+# ---- "Return their names." of the earlier question -------------------------------------------------------
+
+LIST = "Which singers are from France? Return their names."
+
+
+@pytest.mark.parametrize("question", [
+    "What is their average age?", "How many songs do they have in total?", "And how old are they on average?", "When did they start?",
+])
+def test_the_earlier_instruction_is_dropped_when_the_question_wants_its_own_answer(question):
+    assert without_return(question, [LIST]) == ["Which singers are from France?"]
+
+
+@pytest.mark.parametrize("question", [
+    "Which of them are older than 40?", "How old is each of them?", "Sort them by age.", "What about Spain?",
+    "Only the ones from Paris.", "And from Spain?", "Now the same for Spain.",
+])
+def test_the_earlier_instruction_stays_when_it_still_applies(question):
+    assert without_return(question, [LIST]) == [LIST]
+
+
+def test_only_the_instruction_is_dropped():
+    first = "List the names of the cities in Egypt."
+    latest = "Which was their latest order? A customer's latest order is the last by date. Return the ID. Count each once."
+    assert without_return("How many are there of them?", [first, latest]) == [
+        first, "Which was their latest order? A customer's latest order is the last by date. Count each once."]
+
+
+def test_the_agent_drops_it_only_if_told_to(conn, fake_llm):
+    for drop in (False, True):
+        llm = fake_llm("Full?", sql_reply("SELECT 7"))
+        history = [(LIST, "SELECT 1 UNION SELECT 2")]
+        Agent(llm, conn, AgentConfig(drop_return=drop)).ask("What is their average age?", history=history)
+        assert ("Return their names." in llm.calls[0][-1]["content"]) != drop

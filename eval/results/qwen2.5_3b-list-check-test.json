@@ -1,0 +1,150 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "test",
+ "summary": {
+  "answer, own": {
+   "all": "1 of 2",
+   "chain": "0 of 1",
+   "one": "1 of 1",
+   "median seconds": 8.5
+  },
+  "answer+drop, own": {
+   "all": "0 of 2",
+   "chain": "0 of 1",
+   "one": "0 of 1",
+   "median seconds": 25.6
+  },
+  "answer, reference": {
+   "all": "2 of 2",
+   "chain": "1 of 1",
+   "one": "1 of 1",
+   "median seconds": 6.0
+  },
+  "answer+drop, reference": {
+   "all": "2 of 2",
+   "chain": "1 of 1",
+   "one": "1 of 1",
+   "median seconds": 4.2
+  }
+ },
+ "conversations": [
+  {
+   "id": "y13",
+   "split": "test",
+   "kind": "one",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branch has the fewest members? Return its name.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) LIMIT 1)"
+    },
+    {
+     "question": "How many of its members are Active?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) LIMIT 1) AND Status = 'Active'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members WHERE Status = 'Active'",
+   "answers": {
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Member_No) FROM members WHERE Status = 'Active' AND Branch_ID = (SELECT Branch_ID FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) ASC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many members, who are Active, does the branch with the fewest members have?",
+     "referent": null,
+     "seconds": 8.5
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT SUM(IIF(Status = 'Active', 1, 0)) AS Active_Members FROM (\n    SELECT Branch_ID, COUNT(Member_No) AS Total_Members FROM members\n    GROUP BY Branch_ID\n    ORDER BY Total_Members ASC LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "How many members, out of its total, are Active in the branch with the fewest members?",
+     "referent": null,
+     "seconds": 25.6
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = 'B4' AND Status = 'Active'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Northside'",
+     "seconds": 4.2
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = 'B4' AND Status = 'Active'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Northside'",
+     "seconds": 3.1
+    }
+   },
+   "first_sql": "SELECT Branch_Name FROM members GROUP BY Branch_ID ORDER BY COUNT(Member_No) ASC LIMIT 1",
+   "first_right": false
+  },
+  {
+   "id": "y22",
+   "split": "test",
+   "kind": "chain",
+   "db": "gyms",
+   "turns": [
+    {
+     "question": "Which branch has the most members? Return its name.",
+     "sql": "SELECT Branch_Name FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "Who manages it?",
+     "sql": "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many Student members does it have?",
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1) AND Plan = 'Student'"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM members WHERE Plan = 'Student'",
+   "answers": {
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(m.Member_No) AS Student_Members FROM members m JOIN branches b ON m.Branch_ID = b.Branch_ID WHERE b.Branch_Name = 'Ironworks' AND m.Status = 'Active' AND m.Plan = 'Student'",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_Name = 'Ironworks'"
+     ],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Ironworks'",
+     "seconds": 7.4
+    },
+    "answer+drop, own": {
+     "right": false,
+     "sql": "SELECT COUNT(m.Member_No) AS Student_Members FROM members m JOIN branches b ON m.Branch_ID = b.Branch_ID WHERE b.Branch_Name = 'Ironworks' AND m.Status = 'Active' AND m.Plan = 'Student'",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_Name = 'Ironworks'"
+     ],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Ironworks'",
+     "seconds": 7.4
+    },
+    "answer, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM branches WHERE Branch_Name = 'Ironworks') AND Plan = 'Student'",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Ironworks'",
+     "seconds": 6.0
+    },
+    "answer+drop, reference": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM members WHERE Branch_ID = (SELECT Branch_ID FROM branches WHERE Branch_Name = 'Ironworks') AND Plan = 'Student'",
+     "history": [
+      "SELECT Manager FROM branches WHERE Branch_ID = (SELECT Branch_ID FROM members GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+     ],
+     "stand_alone": null,
+     "referent": "Branch_Name = 'Ironworks'",
+     "seconds": 4.2
+    }
+   },
+   "first_sql": "SELECT b.Branch_Name FROM members m JOIN branches b ON m.Branch_ID = b.Branch_ID GROUP BY b.Branch_ID ORDER BY COUNT(m.Member_No) DESC LIMIT 1",
+   "first_right": true
+  }
+ ]
+}

@@ -25,6 +25,11 @@ _POINTS_BACK = re.compile(
     r"|\b(in|from|of|for|by|to|at|on|is|did|does|has|was) (that|this) \w+"
     r"|^\w+ (is|are|was|were) (their|its)\b", re.IGNORECASE)
 FIRST_SENTENCE = re.compile(r".+?[.?!](?=\s|$)", re.DOTALL)
+# A question that says itself what it wants. "Which of them...", "what about..." and "sort them" leave that to the earlier one,
+# and "how old is each of them?" needs the earlier names next to the ages.
+_WANTS_ITS_OWN = re.compile(r"^((and|but|so|also|then|now),? )*(how|what|when|where|who)\b(?! about\b)", re.IGNORECASE)
+_PER_ITEM = re.compile(r"\b(each|every|per)\b", re.IGNORECASE)
+_WHAT_TO_RETURN = re.compile(r"\s+(return|show|give|list|include)\b.*?[.?!](?=\s|$)", re.IGNORECASE | re.DOTALL)
 _QUERY = re.compile(r"```|SELECT\b|WITH\b.*\bAS\b")
 
 SYSTEM_PROMPT = (
@@ -63,6 +68,23 @@ def refers_back(question: str) -> bool:
     works the earlier question into it, or repeats that one instead."""
     first = FIRST_SENTENCE.match(question.strip())
     return bool(_POINTS_BACK.search(first.group(0) if first else question.strip()))
+
+
+def without_return(question: str, earlier: list[str]) -> list[str]:
+    """The earlier questions without "Return their names.", if this question says itself what it wants.
+
+    Otherwise the instruction ends up in the rewritten question: "What is the average age of the singers from France?
+    Return their names." gets one row per singer."""
+    question = question.strip()
+    first = FIRST_SENTENCE.match(question)
+    if not _WANTS_ITS_OWN.match(question) or _PER_ITEM.search(first.group(0) if first else question):
+        return earlier
+    kept = []
+    for q in earlier:
+        start = FIRST_SENTENCE.match(q)
+        end = start.end() if start else len(q)
+        kept.append(q[:end] + _WHAT_TO_RETURN.sub("", q[end:]))
+    return kept
 
 
 def messages_for(question: str, earlier: list[str]) -> list[dict]:

@@ -2,6 +2,7 @@
 
     python -m eval.run_it                  # tuning: 15 new conversations and the 21 earlier ones on the shop
     python -m eval.run_it --split test     # 33 held out: run once, at the end
+    python -m eval.run_it --set list --handling answer answer+drop    # follow-ups about a list: eval/list_questions.jsonl
 
 Every way of asking gets the same first answer, so a difference comes from the follow-up. Each is asked after the agent's
 own answers, as in the app, and with --modes reference after the reference ones. Only the last question counts.
@@ -24,10 +25,16 @@ from sqlagent.matching import results_match
 from sqlagent.sample_db import DEFAULT_DB
 
 QUESTIONS = Path(__file__).parent / "it_questions.jsonl"
+LISTS = Path(__file__).parent / "list_questions.jsonl"
+EARLIER_LISTS = {"f12", "f33", "h16", "i14", "y31", "y32", "y33"}  # in the other sets, already used
 RESULTS = Path(__file__).parent / "results"
 
 
-def load(split: str) -> list[dict]:
+def load(split: str, which: str = "it") -> list[dict]:
+    if which == "list":
+        new = [json.loads(line) for line in LISTS.read_text(encoding="utf-8").splitlines()]
+        seen = [{**q, "split": "dev", "kind": "earlier"} for q in load("every") if q["id"] in EARLIER_LISTS]
+        return [q for q in new + seen if split in (q["split"], "every")]
     questions = [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines()]
     earlier = [{"id": c["id"], "split": "dev", "kind": "earlier", "db": "shop", "turns": [c["first"], c["followup"]]}
                for c in run_followups.load("dev") + run_followups.load("test") if c["kind"] == "refer-back"]
@@ -35,19 +42,22 @@ def load(split: str) -> list[dict]:
 
 
 def make_agent(db: str, handling: str, model: str, llm: LLM | None) -> Agent:
-    """The settings the app would use for that database."""
+    """The settings the app would use for that database. "answer+drop" is "answer" with AgentConfig.drop_return."""
+    handling, _, drop = handling.partition("+")
     if db == "shop":
-        return Agent(llm or OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(followups=handling))
+        return Agent(llm or OllamaLLM(model), connect(DEFAULT_DB), AgentConfig(followups=handling, drop_return=bool(drop)))
     conn = open_db(db)
     found = own_data.fit(conn)
-    config = AgentConfig(few_shot=False, sample_rows=found.sample_rows, followups=handling)
+    config = AgentConfig(few_shot=False, sample_rows=found.sample_rows, followups=handling,
+                         drop_return=bool(drop))
     return Agent(llm or OllamaLLM(model, num_ctx=found.num_ctx), conn, config)
 
 
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m eval.run_it", description=__doc__.split("\n")[0])
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
-    parser.add_argument("--handling", nargs="+", choices=list(FOLLOWUPS), default=["both", "answer"])
+    parser.add_argument("--set", choices=["it", "list"], default="it")
+    parser.add_argument("--handling", nargs="+", choices=[*FOLLOWUPS, "answer+drop"], default=["both", "answer"])
     parser.add_argument("--modes", nargs="+", choices=["own", "reference"], default=["own"])
     parser.add_argument("--ids", nargs="+")
     parser.add_argument("--model", default=DEFAULT_MODEL)
@@ -55,7 +65,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     args = parser.parse_args(argv)
 
     records = []
-    for q in load(args.split):
+    for q in load(args.split, args.set):
         if args.ids and q["id"] not in args.ids:
             continue
         *before, last = q["turns"]
@@ -90,7 +100,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         summary[key]["median seconds"] = sorted(r["answers"][key]["seconds"] for r in records)[len(records) // 2]
         print(f"{key}: {summary[key]}")
     RESULTS.mkdir(exist_ok=True)
-    name = args.name or f"{args.model.replace(':', '_')}-it-{args.split}"
+    name = args.name or f"{args.model.replace(':', '_')}-{args.set}-{args.split}"
     report = {"model": args.model, "split": args.split, "summary": summary, "conversations": records}
     (RESULTS / f"{name}.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     return 0

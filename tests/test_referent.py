@@ -87,6 +87,7 @@ def test_the_model_is_told_the_key_and_no_rewrite_is_needed(library, fake_llm, h
 # ---- the benchmark --------------------------------------------------------------------------------------
 
 QUESTIONS = [q for q in run_it.load("every") if q["kind"] != "earlier"]
+LISTS = [q for q in run_it.load("every", "list") if q["kind"] != "earlier"]
 
 
 def test_the_splits():
@@ -95,12 +96,19 @@ def test_the_splits():
     assert not dbs["dev"] & dbs["test"] and len({q["id"] for q in QUESTIONS}) == 48
 
 
-@pytest.mark.parametrize("q", [q for q in QUESTIONS if q["db"] in ("shop", "gyms")], ids=lambda q: q["id"])
+def test_the_list_splits():
+    assert [sum(q["split"] == s for q in LISTS) for s in ("dev", "test")] == [18, 30]
+    dbs = {s: {q["db"] for q in LISTS if q["split"] == s} - {"shop"} for s in ("dev", "test")}
+    assert not dbs["dev"] & dbs["test"] and len(run_it.load("dev", "list")) == 25
+
+
+@pytest.mark.parametrize("q", [q for q in QUESTIONS + LISTS if q["db"] in ("shop", "gyms")], ids=lambda q: q["id"])
 def test_ignoring_it_gives_a_wrong_answer(q):
     conn = run_it.make_agent(q["db"], "both", "none", object()).conn
     gold = run_query(conn, q["turns"][-1]["sql"])
     assert gold.rows and not results_match(gold, run_query(conn, q["context_forgotten"]))
-    assert not any(results_match(gold, run_query(conn, t["sql"])) for t in q["turns"][:-1])
+    ordered = q["turns"][-1].get("ordered", False)
+    assert not any(results_match(gold, run_query(conn, t["sql"]), ordered=ordered) for t in q["turns"][:-1])
 
 
 def test_the_runner_gives_every_handling_the_same_first_answer(tmp_path, monkeypatch, fake_llm):

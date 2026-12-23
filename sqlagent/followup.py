@@ -20,10 +20,11 @@ _POINTS_BACK = re.compile(
     r"|\b(instead|the same|ones)\b"
     r"|\b(these|those)\b(?! (with|who|whose|that|which|of)\b)"
     r"|^((?!,| and | as well as ).)*\b(it|they|them)\b"  # after "and", they mean something in the same sentence
-    r"|\b(from|in|to) there\b"
+    r"|\b(from|in|to) there\b|(?<!\bis )(?<!\bare )(?<!\bwas )(?<!\bwere )\bthere\W*$"  # "held there?", not "are there?"
+    r"|^((?!,| and | as well as ).)*\bof (its|their)\b(?! own\b)"
     r"|\b(in|from|of|for|by|to|at|on|is|did|does|has|was) (that|this) \w+"
     r"|^\w+ (is|are|was|were) (their|its)\b", re.IGNORECASE)
-_FIRST_SENTENCE = re.compile(r".+?[.?!](?=\s|$)", re.DOTALL)
+FIRST_SENTENCE = re.compile(r".+?[.?!](?=\s|$)", re.DOTALL)
 _QUERY = re.compile(r"```|SELECT\b|WITH\b.*\bAS\b")
 
 SYSTEM_PROMPT = (
@@ -60,7 +61,7 @@ EXAMPLES = [
 def refers_back(question: str) -> bool:
     """Does the question's wording point at an earlier one? Rewriting a question that doesn't is harmful: the model
     works the earlier question into it, or repeats that one instead."""
-    first = _FIRST_SENTENCE.match(question.strip())
+    first = FIRST_SENTENCE.match(question.strip())
     return bool(_POINTS_BACK.search(first.group(0) if first else question.strip()))
 
 

@@ -1,0 +1,1687 @@
+{
+ "model": "qwen2.5:3b",
+ "split": "dev",
+ "summary": {
+  "both, own": {
+   "all": "16 of 36",
+   "chain": "2 of 3",
+   "earlier": "9 of 21",
+   "group": "1 of 2",
+   "many": "0 of 1",
+   "one": "2 of 5",
+   "other": "1 of 2",
+   "same-name": "1 of 2",
+   "median seconds": 12.0
+  },
+  "answer, own": {
+   "all": "24 of 36",
+   "chain": "3 of 3",
+   "earlier": "13 of 21",
+   "group": "2 of 2",
+   "many": "0 of 1",
+   "one": "4 of 5",
+   "other": "1 of 2",
+   "same-name": "1 of 2",
+   "median seconds": 4.6
+  },
+  "answer_only, own": {
+   "all": "22 of 36",
+   "chain": "2 of 3",
+   "earlier": "14 of 21",
+   "group": "1 of 2",
+   "many": "0 of 1",
+   "one": "3 of 5",
+   "other": "1 of 2",
+   "same-name": "1 of 2",
+   "median seconds": 7.0
+  }
+ },
+ "conversations": [
+  {
+   "id": "i01",
+   "split": "dev",
+   "kind": "one",
+   "db": "battle_death",
+   "turns": [
+    {
+     "question": "Which ship killed the most people in total? Return its name.",
+     "sql": "SELECT name FROM ship WHERE id = (SELECT caused_by_ship_id FROM death GROUP BY 1 ORDER BY SUM(killed) DESC LIMIT 1)"
+    },
+    {
+     "question": "In which battle was it lost? Return the name of the battle.",
+     "sql": "SELECT b.name FROM battle b JOIN ship s ON s.lost_in_battle = b.id WHERE s.id = (SELECT caused_by_ship_id FROM death GROUP BY 1 ORDER BY SUM(killed) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT b.name FROM battle b JOIN ship s ON s.lost_in_battle = b.id",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT b.name FROM ship s JOIN battle b ON s.lost_in_battle = b.id WHERE s.id IN (SELECT lost_in_battle FROM battle WHERE id IN (SELECT caused_by_ship_id FROM death GROUP BY caused_by_ship_id ORDER BY SUM(killed) DESC LIMIT 1))",
+     "history": [],
+     "stand_alone": "In which battle was the ship that killed the most people lost? Return the name of the battle.",
+     "referent": null,
+     "seconds": 16.7
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT b.name FROM battle b JOIN ship s ON b.id = s.lost_in_battle WHERE s.id = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Lettice' (the row of ship with id = 1)",
+     "seconds": 4.3
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT name FROM battle WHERE id = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Lettice' (the row of ship with id = 1)",
+     "seconds": 2.7
+    }
+   },
+   "first_sql": "SELECT name FROM ship WHERE lost_in_battle IN (SELECT lost_in_battle FROM battle WHERE id IN (SELECT caused_by_ship_id FROM death GROUP BY caused_by_ship_id ORDER BY SUM(killed) DESC LIMIT 1)) LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i02",
+   "split": "dev",
+   "kind": "one",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which shop has the most products? Return its name.",
+     "sql": "SELECT Name FROM shop WHERE Shop_ID = (SELECT Shop_ID FROM shop ORDER BY Number_products DESC LIMIT 1)"
+    },
+    {
+     "question": "Who manages it?",
+     "sql": "SELECT Manager_name FROM shop WHERE Shop_ID = (SELECT Shop_ID FROM shop ORDER BY Number_products DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Manager_name FROM shop",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT Manager_name FROM shop ORDER BY Number_products DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "Who manages the shop with the most products? Return their name.",
+     "referent": null,
+     "seconds": 4.9
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Manager_name FROM shop WHERE Shop_ID = 8",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'FC Lahti' (the row of shop with Shop_ID = 8)",
+     "seconds": 2.8
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT Name FROM shop WHERE Shop_ID = 8",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'FC Lahti' (the row of shop with Shop_ID = 8)",
+     "seconds": 2.7
+    }
+   },
+   "first_sql": "SELECT Name FROM shop ORDER BY Number_products DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i03",
+   "split": "dev",
+   "kind": "one",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which singer sold the most in total over all their songs? Return the name.",
+     "sql": "SELECT Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is their net worth in millions?",
+     "sql": "SELECT Net_Worth_Millions FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Net_Worth_Millions FROM singer",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT s.Net_Worth_Millions\nFROM singer s\nJOIN (\n    SELECT Singer_ID, SUM(Sales) as Total_Sales\n    FROM song\n    GROUP BY Singer_ID\n    ORDER BY Total_Sales DESC\n    LIMIT 1\n) subq ON s.Singer_ID = subq.Singer_ID",
+     "history": [],
+     "stand_alone": "What is the net worth in millions of the singer who sold the most in total over all their songs?",
+     "referent": null,
+     "seconds": 11.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT s.Net_Worth_Millions\nFROM singer s\nWHERE s.Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 3.7
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT Net_Worth_Millions FROM singer WHERE Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.6
+    }
+   },
+   "first_sql": "SELECT s.Name\nFROM singer s\nJOIN (\n    SELECT Singer_ID, SUM(Sales) as Total_Sales\n    FROM song\n    GROUP BY Singer_ID\n    ORDER BY Total_Sales DESC\n    LIMIT 1\n) subq ON s.Singer_ID = subq.Singer_ID",
+   "first_right": true
+  },
+  {
+   "id": "i04",
+   "split": "dev",
+   "kind": "one",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "What is the largest city by population? Return its name.",
+     "sql": "SELECT Name FROM city WHERE ID = (SELECT ID FROM city ORDER BY Population DESC LIMIT 1)"
+    },
+    {
+     "question": "Which country is it in? Return the country's name.",
+     "sql": "SELECT co.Name FROM country co JOIN city c ON c.CountryCode = co.Code WHERE c.ID = (SELECT ID FROM city ORDER BY Population DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Name FROM country",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT c.Name FROM city c JOIN country co ON c.CountryCode = co.Code WHERE c.Population = (SELECT MAX(Population) FROM city) LIMIT 1",
+     "history": [],
+     "stand_alone": "Which country is the largest city by population in? Return the country's name.",
+     "referent": null,
+     "seconds": 8.1
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT c.Name FROM city c JOIN country co ON c.CountryCode = co.Code WHERE c.ID = 1024",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Mumbai (Bombay)' (the row of city with ID = 1024)",
+     "seconds": 4.6
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT Name FROM country WHERE Code = (SELECT CountryCode FROM city WHERE Name = 'Mumbai (Bombay)' AND ID = 1024)",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Mumbai (Bombay)' (the row of city with ID = 1024)",
+     "seconds": 13.6
+    }
+   },
+   "first_sql": "SELECT Name FROM city ORDER BY Population DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i05",
+   "split": "dev",
+   "kind": "group",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which region has the most countries? Return the region.",
+     "sql": "SELECT DISTINCT Region FROM country WHERE Region = (SELECT Region FROM country GROUP BY Region ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is the total population of the countries in that region?",
+     "sql": "SELECT SUM(Population) FROM country WHERE Region = (SELECT Region FROM country GROUP BY Region ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT SUM(Population) FROM country",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT SUM(Population) AS Total_Population FROM country WHERE Code IN (SELECT Code FROM country GROUP BY Code ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "What is the total population of the countries in the region with the most countries?",
+     "referent": null,
+     "seconds": 7.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(Population) AS Total_Population FROM country WHERE Region = 'Caribbean'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Region = 'Caribbean'",
+     "seconds": 3.5
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT SUM(T2.Population) \nFROM country AS T2 \nWHERE T2.Region = 'Caribbean'",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Region = 'Caribbean'",
+     "seconds": 4.1
+    }
+   },
+   "first_sql": "SELECT Region FROM country GROUP BY Region ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i06",
+   "split": "dev",
+   "kind": "group",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which country are most of the singers citizens of?",
+     "sql": "SELECT DISTINCT Citizenship FROM singer WHERE Citizenship = (SELECT Citizenship FROM singer GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many songs are by singers from there?",
+     "sql": "SELECT COUNT(*) FROM song s JOIN singer g ON g.Singer_ID = s.Singer_ID WHERE g.Citizenship = (SELECT Citizenship FROM singer GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM song",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Song_ID) FROM singer AS T1 JOIN song AS T2 ON T1.Singer_ID = T2.Singer_ID WHERE T1.Citizenship = (SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1)",
+     "history": [],
+     "stand_alone": "How many songs are by singers from the country most of the singers are citizens of?",
+     "referent": null,
+     "seconds": 10.1
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Song_ID) FROM song WHERE Singer_ID IN (SELECT Singer_ID FROM singer WHERE Citizenship = 'United States')",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Citizenship = 'United States'",
+     "seconds": 4.0
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT COUNT(DISTINCT Singer_ID) FROM song WHERE Singer_ID IN (SELECT Singer_ID FROM singer WHERE Citizenship = 'United States')",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Citizenship = 'United States'",
+     "seconds": 4.3
+    }
+   },
+   "first_sql": "SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i07",
+   "split": "dev",
+   "kind": "same-name",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer has placed the most orders? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many reviews have they written?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE customer_id = (SELECT customer_id FROM orders GROUP BY customer_id ORDER BY COUNT(*) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM reviews",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM reviews\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM orders\n    GROUP BY customer_id\n    ORDER BY COUNT(order_id) DESC\n    LIMIT 1\n);",
+     "history": [],
+     "stand_alone": "How many reviews have the customer who has placed the most orders written?",
+     "referent": null,
+     "seconds": 11.9
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT first_name, last_name, COUNT(review_id) AS review_count\nFROM customers c\nJOIN reviews r ON r.customer_id = c.customer_id\nWHERE c.customer_id = 112\nGROUP BY c.customer_id\nORDER BY review_count DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Sophia', last_name = 'Smith' (the row of customers with customer_id = 112)",
+     "seconds": 8.2
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.customer_id = 112;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Sophia', last_name = 'Smith' (the row of customers with customer_id = 112)",
+     "seconds": 8.0
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM orders\n    GROUP BY customer_id\n    ORDER BY COUNT(order_id) DESC\n    LIMIT 1\n);",
+   "first_right": true
+  },
+  {
+   "id": "i08",
+   "split": "dev",
+   "kind": "same-name",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Who is the newest customer from the United States, by signup date? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'United States' ORDER BY signup_date DESC LIMIT 1)"
+    },
+    {
+     "question": "What is their email address?",
+     "sql": "SELECT email FROM customers WHERE customer_id = (SELECT customer_id FROM customers WHERE country = 'United States' ORDER BY signup_date DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT email FROM customers",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, email\nFROM customers\nWHERE country = 'United States'\n  AND customer_id = (\n    SELECT customer_id\n    FROM customers\n    WHERE country = 'United States'\n    ORDER BY signup_date ASC\n    LIMIT 1\n);",
+     "history": [],
+     "stand_alone": "What is the email address of the newest customer from the United States, by signup date? Return the first and last name.",
+     "referent": null,
+     "seconds": 15.0
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT email\nFROM customers\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 3.3
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT email\nFROM customers\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 6.1
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'United States'\n  AND customer_id = (\n    SELECT customer_id\n    FROM customers\n    WHERE country = 'United States'\n    ORDER BY signup_date ASC\n    LIMIT 1\n);",
+   "first_right": false
+  },
+  {
+   "id": "i09",
+   "split": "dev",
+   "kind": "chain",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the most expensive product in the Sports category? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Sports' ORDER BY p.price DESC LIMIT 1)"
+    },
+    {
+     "question": "How much does it cost?",
+     "sql": "SELECT price FROM products WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Sports' ORDER BY p.price DESC LIMIT 1)"
+    },
+    {
+     "question": "And how many reviews does it have?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Sports' ORDER BY p.price DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM reviews",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT T1.name, COUNT(T3.review_id) AS review_count\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nJOIN reviews T3 ON T3.product_id = T1.product_id\nWHERE T2.name = 'Sports'\nGROUP BY T1.product_id\nORDER BY T1.price DESC\nLIMIT 1;",
+     "history": [
+      "SELECT T1.price\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Sports'\nORDER BY T1.price DESC\nLIMIT 1;"
+     ],
+     "stand_alone": "What is the most expensive product in the Sports category? Return its name. And how many reviews does it have?",
+     "referent": null,
+     "seconds": 14.4
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT T1.name, COUNT(T2.review_id) AS review_count\nFROM products T1\nJOIN reviews T2 ON T2.product_id = T1.product_id\nWHERE T1.product_id = 33\nGROUP BY T1.product_id\nORDER BY review_count DESC\nLIMIT 1;",
+     "history": [
+      "SELECT price\nFROM products\nWHERE product_id = 33;"
+     ],
+     "stand_alone": null,
+     "referent": "name = 'Water Bottle' (the row of products with product_id = 33)",
+     "seconds": 9.1
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT r.customer_id, COUNT(*) AS review_count\nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.country = 'Canada'\nGROUP BY r.customer_id\nHAVING review_count > 0;",
+     "history": [
+      "SELECT p.price\nFROM products p\nWHERE p.product_id = 33;"
+     ],
+     "stand_alone": null,
+     "referent": "name = 'Water Bottle' (the row of products with product_id = 33)",
+     "seconds": 7.2
+    }
+   },
+   "first_sql": "SELECT T1.name\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Sports'\nORDER BY T1.price DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "i10",
+   "split": "dev",
+   "kind": "chain",
+   "db": "world_1",
+   "turns": [
+    {
+     "question": "Which city has the most inhabitants? Return its name.",
+     "sql": "SELECT Name FROM city WHERE ID = (SELECT ID FROM city ORDER BY Population DESC LIMIT 1)"
+    },
+    {
+     "question": "Which country is it in? Return the country's name.",
+     "sql": "SELECT co.Name FROM country co JOIN city c ON c.CountryCode = co.Code WHERE c.ID = (SELECT ID FROM city ORDER BY Population DESC LIMIT 1)"
+    },
+    {
+     "question": "How many cities are there in that country?",
+     "sql": "SELECT COUNT(*) FROM city WHERE CountryCode = (SELECT CountryCode FROM city WHERE ID = (SELECT ID FROM city ORDER BY Population DESC LIMIT 1))"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM city",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT COUNT(ID) FROM city WHERE CountryCode = (SELECT Code FROM country WHERE Code IN (SELECT CountryCode FROM city GROUP BY CountryCode ORDER BY SUM(Population) DESC LIMIT 1))",
+     "history": [
+      "SELECT Name FROM country WHERE Code IN (SELECT CountryCode FROM city GROUP BY CountryCode ORDER BY SUM(Population) DESC LIMIT 1)"
+     ],
+     "stand_alone": "How many cities are there in the country where the city with the most inhabitants is located?",
+     "referent": null,
+     "seconds": 9.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(ID) FROM city WHERE CountryCode = 'IND'",
+     "history": [
+      "SELECT Name FROM country WHERE Code = (SELECT CountryCode FROM city WHERE ID = 1024)"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'India' (the row of country with Code = 'IND')",
+     "seconds": 3.3
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(Name) AS NumberOfCities \nFROM city \nWHERE CountryCode = 'IND'",
+     "history": [
+      "SELECT Name FROM country WHERE Code = (SELECT CountryCode FROM city WHERE ID = 1024)"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'India' (the row of country with Code = 'IND')",
+     "seconds": 3.6
+    }
+   },
+   "first_sql": "SELECT Name FROM city ORDER BY Population DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "i11",
+   "split": "dev",
+   "kind": "chain",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which singer has the highest total sales? Return the name.",
+     "sql": "SELECT Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    },
+    {
+     "question": "Which country are they a citizen of?",
+     "sql": "SELECT Citizenship FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    },
+    {
+     "question": "In which year were they born?",
+     "sql": "SELECT Birth_Year FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Birth_Year FROM singer",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT s.Birth_Year\nFROM singer s\nJOIN (\n    SELECT Singer_ID, SUM(Sales) AS Total_Sales\n    FROM song\n    GROUP BY Singer_ID\n    ORDER BY Total_Sales DESC\n    LIMIT 1\n) subq ON s.Singer_ID = subq.Singer_ID",
+     "history": [
+      "SELECT s.Citizenship\nFROM singer s\nJOIN (\n    SELECT Singer_ID, SUM(Sales) AS Total_Sales\n    FROM song\n    GROUP BY Singer_ID\n    ORDER BY Total_Sales DESC\n    LIMIT 1\n) subq ON s.Singer_ID = subq.Singer_ID"
+     ],
+     "stand_alone": "In which year were the singer with the highest total sales born?",
+     "referent": null,
+     "seconds": 11.5
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Birth_Year\nFROM singer\nWHERE Singer_ID = 1",
+     "history": [
+      "SELECT Citizenship\nFROM singer\nWHERE Singer_ID = 1"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 3.5
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT Birth_Year FROM singer WHERE Singer_ID = 1",
+     "history": [
+      "SELECT Citizenship FROM singer WHERE Singer_ID = 1"
+     ],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.4
+    }
+   },
+   "first_sql": "SELECT s.Name\nFROM singer s\nJOIN (\n    SELECT Singer_ID, SUM(Sales) AS Total_Sales\n    FROM song\n    GROUP BY Singer_ID\n    ORDER BY Total_Sales DESC\n    LIMIT 1\n) subq ON s.Singer_ID = subq.Singer_ID",
+   "first_right": true
+  },
+  {
+   "id": "i12",
+   "split": "dev",
+   "kind": "other",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which category is the product with the fewest units in stock in? Return the category's name.",
+     "sql": "SELECT c.name FROM categories c JOIN products p ON p.category_id = c.category_id WHERE p.product_id = (SELECT product_id FROM products ORDER BY stock LIMIT 1)"
+    },
+    {
+     "question": "How much does it cost?",
+     "sql": "SELECT price FROM products WHERE product_id = (SELECT product_id FROM products ORDER BY stock LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT price FROM products",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT name\nFROM categories c\nWHERE c.category_id = (\n    SELECT category_id\n    FROM products\n    ORDER BY stock ASC\n    LIMIT 1\n);",
+     "history": [],
+     "stand_alone": "How much does the product with the fewest units in stock cost? Return its category's name.",
+     "referent": null,
+     "seconds": 11.8
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT SUM(p.price * oi.quantity) AS total_cost\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Home & Kitchen';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Home & Kitchen' (the row of categories with category_id = 3)",
+     "seconds": 7.3
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT SUM(p.price * oi.quantity) AS total_cost\nFROM products p\nJOIN order_items oi ON p.product_id = oi.product_id\nJOIN orders o ON o.order_id = oi.order_id\nWHERE p.category_id = 3 AND o.status <> 'cancelled';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Home & Kitchen' (the row of categories with category_id = 3)",
+     "seconds": 10.7
+    }
+   },
+   "first_sql": "SELECT name\nFROM categories c\nWHERE c.category_id = (\n    SELECT category_id\n    FROM products\n    ORDER BY stock ASC\n    LIMIT 1\n);",
+   "first_right": true
+  },
+  {
+   "id": "i13",
+   "split": "dev",
+   "kind": "other",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Which country is the singer with the highest total sales from?",
+     "sql": "SELECT Citizenship FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many songs do they have?",
+     "sql": "SELECT COUNT(*) FROM song WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT COUNT(*) FROM song",
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(T2.Song_ID) FROM (\n    SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1\n) AS highest_sales_singer JOIN song T2 ON highest_sales_singer.Singer_ID = T2.Singer_ID",
+     "history": [],
+     "stand_alone": "How many songs does the singer from the country with the highest total sales have?",
+     "referent": null,
+     "seconds": 17.6
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) FROM song WHERE Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Citizenship = 'France' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.7
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*) AS Total_Songs FROM song WHERE Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Citizenship = 'France' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.7
+    }
+   },
+   "first_sql": "SELECT Citizenship FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)",
+   "first_right": true
+  },
+  {
+   "id": "i14",
+   "split": "dev",
+   "kind": "many",
+   "db": "employee_hire_evaluation",
+   "turns": [
+    {
+     "question": "Which employees are from Bath? Return their names.",
+     "sql": "SELECT Name FROM employee WHERE City = 'Bath'"
+    },
+    {
+     "question": "What is their average age?",
+     "sql": "SELECT AVG(Age) FROM employee WHERE City = 'Bath'"
+    }
+   ],
+   "context_forgotten": "SELECT AVG(Age) FROM employee",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM employee WHERE City = 'Bath' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the employees from Bath? Return their names.",
+     "referent": null,
+     "seconds": 6.3
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM employee WHERE City = 'Bath' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the employees from Bath? Return their names.",
+     "referent": null,
+     "seconds": 5.7
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT AVG(Age) AS Average_Age, Name FROM employee WHERE City = 'Bath' GROUP BY Name",
+     "history": [],
+     "stand_alone": "What is the average age of the employees from Bath? Return their names.",
+     "referent": null,
+     "seconds": 5.7
+    }
+   },
+   "first_sql": "SELECT Name FROM employee WHERE City = 'Bath'",
+   "first_right": true
+  },
+  {
+   "id": "i15",
+   "split": "dev",
+   "kind": "one",
+   "db": "singer",
+   "turns": [
+    {
+     "question": "Whose songs sold the most in total? Return the singer's name.",
+     "sql": "SELECT Name FROM singer WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    },
+    {
+     "question": "What are the titles of their songs?",
+     "sql": "SELECT Title FROM song WHERE Singer_ID = (SELECT Singer_ID FROM song GROUP BY Singer_ID ORDER BY SUM(Sales) DESC LIMIT 1)"
+    }
+   ],
+   "context_forgotten": "SELECT Title FROM song",
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT t1.Name, t2.Title FROM singer AS t1 JOIN song AS t2 ON t1.Singer_ID = t2.Singer_ID ORDER BY t2.Sales DESC LIMIT 1",
+     "history": [],
+     "stand_alone": "What are the titles of the songs whose sales in total sold the most? Return the singer's name.",
+     "referent": null,
+     "seconds": 9.3
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT Title FROM song WHERE Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.7
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT Title FROM song WHERE Singer_ID = 1",
+     "history": [],
+     "stand_alone": null,
+     "referent": "Name = 'Liliane Bettencourt' (the row of singer with Singer_ID = 1)",
+     "seconds": 2.2
+    }
+   },
+   "first_sql": "SELECT t1.Name FROM singer AS t1 JOIN song AS t2 ON t1.Singer_ID = t2.Singer_ID ORDER BY t2.Sales DESC LIMIT 1",
+   "first_right": true
+  },
+  {
+   "id": "f09",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the most expensive product? Return its name and price.",
+     "sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1"
+    },
+    {
+     "question": "Which category is it in?",
+     "sql": "SELECT c.name FROM products p JOIN categories c ON c.category_id = p.category_id ORDER BY p.price DESC LIMIT 1"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT c.name, p.price\nFROM categories c\nJOIN products p ON c.category_id = p.category_id\nWHERE p.price = (SELECT MAX(price) FROM products);",
+     "history": [],
+     "stand_alone": "Which category is the most expensive product in? Return its name and price.",
+     "referent": null,
+     "seconds": 11.1
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE p.price = (SELECT MAX(price) FROM products)\nAND p.product_id = 10;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Bluetooth Speaker' (the row of products with product_id = 10)",
+     "seconds": 6.6
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT name\nFROM categories\nWHERE category_id = (SELECT category_id FROM products WHERE product_id = 10);",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Bluetooth Speaker' (the row of products with product_id = 10)",
+     "seconds": 7.3
+    }
+   },
+   "first_sql": "SELECT name, price\nFROM products\nWHERE price = (SELECT MAX(price) FROM products);",
+   "first_right": true
+  },
+  {
+   "id": "f10",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer placed the most orders? Return their first and last name.",
+     "sql": "SELECT c.first_name, c.last_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY COUNT(*) DESC LIMIT 1"
+    },
+    {
+     "question": "Which country is that customer from?",
+     "sql": "SELECT c.country FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.customer_id ORDER BY COUNT(*) DESC LIMIT 1"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT first_name, last_name, country\nFROM customers\nWHERE customer_id = (\n    SELECT customer_id\n    FROM orders\n    GROUP BY customer_id\n    ORDER BY COUNT(order_id) DESC\n    LIMIT 1\n);",
+     "history": [],
+     "stand_alone": "Which country is the customer from who placed the most orders? Return their first and last name.",
+     "referent": null,
+     "seconds": 13.2
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name\nFROM customers\nWHERE customer_id = 112\nAND first_name = 'Sophia'\nAND last_name = 'Smith';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Sophia', last_name = 'Smith' (the row of customers with customer_id = 112)",
+     "seconds": 5.7
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT c.first_name, c.last_name, c.country\nFROM customers c\nWHERE c.customer_id = 112\n  AND c.country IN (\n    SELECT r.customer_id\n    FROM reviews r\n    WHERE r.customer_id = c.customer_id\n  );",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Sophia', last_name = 'Smith' (the row of customers with customer_id = 112)",
+     "seconds": 10.9
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE customer_id = (\n    SELECT customer_id\n    FROM orders\n    GROUP BY customer_id\n    ORDER BY COUNT(order_id) DESC\n    LIMIT 1\n);",
+   "first_right": true
+  },
+  {
+   "id": "f11",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which product has the most units in stock? Return its name.",
+     "sql": "SELECT name FROM products ORDER BY stock DESC LIMIT 1"
+    },
+    {
+     "question": "How many times has it been ordered?",
+     "sql": "SELECT COUNT(*) FROM order_items WHERE product_id = (SELECT product_id FROM products ORDER BY stock DESC LIMIT 1)"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT name, COUNT(*) AS order_count\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY order_count DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many times has the product with the most units in stock been ordered?",
+     "referent": null,
+     "seconds": 11.9
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT name, COUNT(*) AS order_count\nFROM products\nWHERE product_id = 43\nGROUP BY name\nORDER BY order_count DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Face Cream' (the row of products with product_id = 43)",
+     "seconds": 5.5
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nWHERE p.product_id = 43;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Face Cream' (the row of products with product_id = 43)",
+     "seconds": 8.0
+    }
+   },
+   "first_sql": "SELECT name\nFROM products\nORDER BY stock DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "f12",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the products in the Toys category. Return their names.",
+     "sql": "SELECT p.name FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Toys'"
+    },
+    {
+     "question": "What is their average rating?",
+     "sql": "SELECT AVG(r.rating) FROM reviews r JOIN products p ON p.product_id = r.product_id JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Toys'"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT T1.name, AVG(T3.rating)\nAS average_rating\nFROM products T1\nJOIN reviews T3 ON T3.product_id = T1.product_id\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Toys'\nGROUP BY T1.name;",
+     "history": [],
+     "stand_alone": "What is the average rating for the products in the Toys category? Return their names.",
+     "referent": null,
+     "seconds": 14.8
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT T1.name, AVG(T3.rating)\nAS average_rating\nFROM products T1\nJOIN reviews T3 ON T3.product_id = T1.product_id\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Toys'\nGROUP BY T1.name;",
+     "history": [],
+     "stand_alone": "What is the average rating for the products in the Toys category? Return their names.",
+     "referent": null,
+     "seconds": 10.5
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT T1.name, AVG(T3.rating)\nAS average_rating\nFROM products T1\nJOIN reviews T3 ON T3.product_id = T1.product_id\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Toys'\nGROUP BY T1.name;",
+     "history": [],
+     "stand_alone": "What is the average rating for the products in the Toys category? Return their names.",
+     "referent": null,
+     "seconds": 10.5
+    }
+   },
+   "first_sql": "SELECT T1.name\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Toys';",
+   "first_right": true
+  },
+  {
+   "id": "f28",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the cheapest product? Return its name.",
+     "sql": "SELECT name FROM products ORDER BY price LIMIT 1"
+    },
+    {
+     "question": "How many units of it are in stock?",
+     "sql": "SELECT stock FROM products ORDER BY price LIMIT 1",
+     "context_forgotten": "SELECT SUM(stock) FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_stock\nFROM products\nWHERE price = (SELECT MIN(price) FROM products);",
+     "history": [],
+     "stand_alone": "How many units of the cheapest product are in stock?",
+     "referent": null,
+     "seconds": 9.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT stock\nFROM products\nWHERE product_id = 44;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Shampoo' (the row of products with product_id = 44)",
+     "seconds": 3.3
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT SUM(stock) AS total_units_in_stock\nFROM products\nWHERE product_id = 44;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Shampoo' (the row of products with product_id = 44)",
+     "seconds": 7.0
+    }
+   },
+   "first_sql": "SELECT name\nFROM products\nWHERE price = (SELECT MIN(price) FROM products);",
+   "first_right": true
+  },
+  {
+   "id": "f29",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer signed up first? Return their first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers ORDER BY signup_date LIMIT 1"
+    },
+    {
+     "question": "How many orders have they placed?",
+     "sql": "SELECT COUNT(*) FROM orders WHERE customer_id = (SELECT customer_id FROM customers ORDER BY signup_date LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM orders"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name\nFROM customers\nWHERE customer_id = (\n    SELECT customer_id\n    FROM orders\n    ORDER BY order_date ASC\n    LIMIT 1\n)",
+     "history": [],
+     "stand_alone": "How many orders have the customer signed up first placed? Return their first and last name.",
+     "referent": null,
+     "seconds": 11.7
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM orders\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 3.5
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM orders\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 6.4
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nORDER BY signup_date ASC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "f30",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which category has the highest average product price? Return its name.",
+     "sql": "SELECT name FROM categories WHERE category_id = (SELECT category_id FROM products GROUP BY category_id ORDER BY AVG(price) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many products are in that category?",
+     "sql": "SELECT COUNT(*) FROM products WHERE category_id = (SELECT category_id FROM products GROUP BY category_id ORDER BY AVG(price) DESC LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM products p\nJOIN (\n    SELECT category_id\n    FROM products\n    GROUP BY category_id\n    ORDER BY AVG(price) DESC\n    LIMIT 1\n) cat_avg ON p.category_id = cat_avg.category_id;",
+     "history": [],
+     "stand_alone": "How many products are in the category with the highest average product price?",
+     "referent": null,
+     "seconds": 26.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.category_id = 2;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Electronics' (the row of categories with category_id = 2)",
+     "seconds": 4.8
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.category_id = 2;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Electronics' (the row of categories with category_id = 2)",
+     "seconds": 7.8
+    }
+   },
+   "first_sql": "SELECT c.name\nFROM categories c\nJOIN products p ON p.category_id = c.category_id\nGROUP BY c.category_id\nORDER BY AVG(p.price) DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "f31",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which product has the most reviews? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT product_id FROM reviews GROUP BY product_id ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is its average rating?",
+     "sql": "SELECT AVG(rating) FROM reviews WHERE product_id = (SELECT product_id FROM reviews GROUP BY product_id ORDER BY COUNT(*) DESC LIMIT 1)",
+     "context_forgotten": "SELECT AVG(rating) FROM reviews"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT AVG(r.rating) AS average_rating\nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY COUNT(r.review_id) DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "What is the average rating of the product with the most reviews?",
+     "referent": null,
+     "seconds": 12.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT AVG(r.rating) AS average_rating\nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nWHERE p.product_id = 1;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'The Silent River' (the row of products with product_id = 1)",
+     "seconds": 5.4
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT AVG(r.rating) AS average_rating\nFROM reviews r\nJOIN products p ON p.product_id = r.product_id\nWHERE p.product_id = 1;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'The Silent River' (the row of products with product_id = 1)",
+     "seconds": 8.3
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY COUNT(r.review_id) DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "f32",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which order has the highest total value (quantity times unit price)? Return its order ID.",
+     "sql": "SELECT order_id FROM orders WHERE order_id = (SELECT order_id FROM order_items GROUP BY order_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1)"
+    },
+    {
+     "question": "Who placed it? Return the first and last name.",
+     "sql": "SELECT c.first_name, c.last_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_id = (SELECT order_id FROM order_items GROUP BY order_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1)",
+     "context_forgotten": "SELECT c.first_name, c.last_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT c.first_name, c.last_name\nFROM customers c\nJOIN (\n    SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total_value\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    GROUP BY oi.order_id\n    ORDER BY total_value DESC\n    LIMIT 1\n) o ON o.order_id = c.customer_id",
+     "history": [],
+     "stand_alone": "Who placed the order with the highest total value (quantity times unit price)? Return the first and last name.",
+     "referent": null,
+     "seconds": 17.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nJOIN order_items oi ON oi.order_id = o.order_id\nWHERE o.order_id = 1283\nORDER BY oi.quantity * oi.unit_price DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "order_id = 1283 (the row of orders with order_id = 1283)",
+     "seconds": 40.7
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT c.first_name, c.last_name\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_id = 1283;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "order_id = 1283 (the row of orders with order_id = 1283)",
+     "seconds": 8.7
+    }
+   },
+   "first_sql": "SELECT oi.order_id\nFROM order_items oi\nJOIN orders o ON o.order_id = oi.order_id\nGROUP BY oi.order_id\nORDER BY SUM(oi.quantity * oi.unit_price) DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "f33",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the discontinued products. Return their names.",
+     "sql": "SELECT name FROM products WHERE discontinued = 1"
+    },
+    {
+     "question": "How many reviews do they have in total?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE product_id IN (SELECT product_id FROM products WHERE discontinued = 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM reviews"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 12.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 8.0
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT SUM(CASE WHEN r.product_id IS NOT NULL THEN 1 ELSE 0 END) AS total_reviews\nFROM products p\nLEFT JOIN reviews r ON p.product_id = r.product_id\nWHERE p.discontinued = 1;",
+     "history": [],
+     "stand_alone": "How many reviews do the discontinued products have in total?",
+     "referent": null,
+     "seconds": 8.0
+    }
+   },
+   "first_sql": "SELECT name\nFROM products\nWHERE discontinued = 1;",
+   "first_right": true
+  },
+  {
+   "id": "f34",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which country has the most customers? Return the country.",
+     "sql": "SELECT DISTINCT country FROM customers WHERE country = (SELECT country FROM customers GROUP BY country ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many orders were placed from there?",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = (SELECT country FROM customers GROUP BY country ORDER BY COUNT(*) DESC LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM orders"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT COUNT(order_id) AS total_orders\nFROM orders\nWHERE customer_id IN (\n    SELECT customer_id\n    FROM customers\n    GROUP BY customer_id\n    ORDER BY COUNT(customer_id) DESC\n    LIMIT 1\n);",
+     "history": [],
+     "stand_alone": "How many orders were placed from the country with the most customers?",
+     "referent": null,
+     "seconds": 12.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM orders\nJOIN customers ON customers.customer_id = orders.customer_id\nWHERE customers.country = 'Egypt';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "country = 'Egypt'",
+     "seconds": 4.3
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM customers c\nWHERE c.country = 'Egypt'\n  AND EXISTS (SELECT 1 FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.customer_id = c.customer_id);",
+     "history": [],
+     "stand_alone": null,
+     "referent": "country = 'Egypt'",
+     "seconds": 9.7
+    }
+   },
+   "first_sql": "SELECT country\nFROM customers\nGROUP BY country\nORDER BY COUNT(customer_id) DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "h11",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the cheapest product in the Electronics category? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Electronics' ORDER BY p.price LIMIT 1)"
+    },
+    {
+     "question": "How many units of it have been ordered in total?",
+     "sql": "SELECT SUM(quantity) FROM order_items WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Electronics' ORDER BY p.price LIMIT 1)",
+     "context_forgotten": "SELECT SUM(quantity) FROM order_items"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT SUM(T1.quantity) AS total_units_ordered\nFROM order_items T1\nJOIN products T2 ON T2.product_id = T1.product_id\nJOIN categories T3 ON T3.category_id = T2.category_id\nWHERE T3.name = 'Electronics'\nGROUP BY T1.order_id\nORDER BY total_units_ordered DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many units of the cheapest product in the Electronics category have been ordered in total?",
+     "referent": null,
+     "seconds": 16.3
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT SUM(quantity) AS total_units_ordered\nFROM order_items\nJOIN products ON products.product_id = order_items.product_id\nWHERE products.product_id = 11;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Smartwatch' (the row of products with product_id = 11)",
+     "seconds": 5.5
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT SUM(quantity) AS total_units_ordered\nFROM order_items\nJOIN products ON products.product_id = order_items.product_id\nWHERE products.product_id = 11;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Smartwatch' (the row of products with product_id = 11)",
+     "seconds": 8.5
+    }
+   },
+   "first_sql": "SELECT T1.name\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Electronics'\nORDER BY T1.price ASC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "h12",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer signed up most recently? Return their first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT customer_id FROM customers ORDER BY signup_date DESC LIMIT 1)"
+    },
+    {
+     "question": "What city do they live in?",
+     "sql": "SELECT city FROM customers WHERE customer_id = (SELECT customer_id FROM customers ORDER BY signup_date DESC LIMIT 1)",
+     "context_forgotten": "SELECT city FROM customers"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, city\nFROM customers\nWHERE signup_date = (SELECT MIN(signup_date) FROM customers)\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "What city do the customer who signed up most recently live in?",
+     "referent": null,
+     "seconds": 10.4
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, city\nFROM customers\nWHERE customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 4.0
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT c.city\nFROM customers c\nWHERE c.customer_id = 22;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ethan', last_name = 'Smith' (the row of customers with customer_id = 22)",
+     "seconds": 6.7
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nORDER BY signup_date ASC\nLIMIT 1;",
+   "first_right": false
+  },
+  {
+   "id": "h13",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which product brought in the most revenue (quantity times unit price) over all orders? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT product_id FROM order_items GROUP BY product_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1)"
+    },
+    {
+     "question": "What is its current list price?",
+     "sql": "SELECT price FROM products WHERE product_id = (SELECT product_id FROM order_items GROUP BY product_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1)",
+     "context_forgotten": "SELECT price FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT p.price\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nGROUP BY p.product_id\nORDER BY SUM(oi.quantity * oi.unit_price) DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "What is the current list price of the product that brought in the most revenue (quantity times unit price) over all orders?",
+     "referent": null,
+     "seconds": 15.4
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT price\nFROM products\nWHERE product_id = 8;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Wireless Earbuds' (the row of products with product_id = 8)",
+     "seconds": 3.1
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT price\nFROM products\nWHERE product_id = 8;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Wireless Earbuds' (the row of products with product_id = 8)",
+     "seconds": 6.2
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN order_items oi ON oi.product_id = p.product_id\nJOIN orders o ON o.order_id = oi.order_id\nGROUP BY p.product_id\nORDER BY SUM(oi.quantity * oi.unit_price) DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "h14",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which category has the fewest products? Return its name.",
+     "sql": "SELECT name FROM categories WHERE category_id = (SELECT category_id FROM products GROUP BY category_id ORDER BY COUNT(*) LIMIT 1)"
+    },
+    {
+     "question": "Which products are in it? Return their names.",
+     "sql": "SELECT name FROM products WHERE category_id = (SELECT category_id FROM products GROUP BY category_id ORDER BY COUNT(*) LIMIT 1)",
+     "context_forgotten": "SELECT name FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "WITH FewestProductsCTE AS (\n    SELECT name, category_id\n    FROM categories\n    WHERE category_id IN (\n        SELECT category_id\n        FROM products\n        GROUP BY category_id\n        HAVING COUNT(product_id) = (\n            SELECT MIN(count_value)\n            FROM (\n                SELECT COUNT(product_id) AS count_value\n                FROM products\n                GROUP BY category_id\n            )\n        )\n    )\n)\nSELECT name\nFROM FewestProductsCTE\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "Which category has the fewest products? Return its name. Which products are in it? Return their names.",
+     "referent": null,
+     "seconds": 59.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT name\nFROM products\nWHERE category_id = (\n    SELECT category_id\n    FROM categories\n    WHERE name = 'Garden'\n);",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Garden' (the row of categories with category_id = 8)",
+     "seconds": 5.0
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT p.name\nFROM products p\nJOIN categories c ON c.category_id = p.category_id\nWHERE c.name = 'Garden';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Garden' (the row of categories with category_id = 8)",
+     "seconds": 11.9
+    }
+   },
+   "first_sql": "SELECT name\nFROM categories\nWHERE category_id IN (\n    SELECT category_id\n    FROM products\n    GROUP BY category_id\n    HAVING COUNT(product_id) = (\n        SELECT MIN(count_value)\n        FROM (\n            SELECT COUNT(product_id) AS count_value\n            FROM products\n            GROUP BY category_id\n        )\n    )\n);",
+   "first_right": true
+  },
+  {
+   "id": "h15",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which customer spent the most in total (quantity times unit price) over all orders? Return the first and last name.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE customer_id = (SELECT o.customer_id FROM order_items oi JOIN orders o ON o.order_id = oi.order_id GROUP BY o.customer_id ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many reviews have they written?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE customer_id = (SELECT o.customer_id FROM order_items oi JOIN orders o ON o.order_id = oi.order_id GROUP BY o.customer_id ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM reviews"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT c.first_name, c.last_name\nFROM customers c\nJOIN (\n    SELECT r.customer_id, COUNT(*) AS review_count\n    FROM reviews r\n    JOIN (\n        SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total_spent\n        FROM order_items oi\n        JOIN orders o ON o.order_id = oi.order_id\n        WHERE o.status NOT IN ('cancelled', 'returned')\n        GROUP BY oi.order_id\n        ORDER BY total_spent DESC\n        LIMIT 1\n    ) subq ON subq.order_id = o.order_id\n    JOIN orders o ON o.customer_id = c.customer_id\n    GROUP BY r.customer_id\n    ORDER BY review_count DESC\n    LIMIT 1\n) subq2 ON subq2.customer_id = c.customer_id;",
+     "history": [],
+     "stand_alone": "How many reviews have the customer spent the most in total (quantity times unit price) over all orders written? Return the first and last name.",
+     "referent": null,
+     "seconds": 227.1
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.customer_id = 77;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ahmed', last_name = 'Nasser' (the row of customers with customer_id = 77)",
+     "seconds": 5.1
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM reviews r\nJOIN customers c ON c.customer_id = r.customer_id\nWHERE c.customer_id = 77;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "first_name = 'Ahmed', last_name = 'Nasser' (the row of customers with customer_id = 77)",
+     "seconds": 7.9
+    }
+   },
+   "first_sql": "SELECT c.first_name, c.last_name\nFROM customers c\nJOIN (\n    SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total_spent\n    FROM order_items oi\n    JOIN orders o ON o.order_id = oi.order_id\n    WHERE o.status NOT IN ('cancelled', 'returned')\n    GROUP BY oi.order_id\n    ORDER BY total_spent DESC\n    LIMIT 1\n) subq ON subq.order_id = o.order_id\nJOIN orders o ON o.customer_id = c.customer_id;",
+   "first_right": false
+  },
+  {
+   "id": "h16",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "List the customers from India who signed up in 2023. Return their first and last names.",
+     "sql": "SELECT first_name, last_name FROM customers WHERE country = 'India' AND signup_date LIKE '2023%'"
+    },
+    {
+     "question": "How many orders have they placed in total?",
+     "sql": "SELECT COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE c.country = 'India' AND c.signup_date LIKE '2023%'",
+     "context_forgotten": "SELECT COUNT(*) FROM orders"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) AS total_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'India' AND c.signup_date LIKE '2023-%'\nGROUP BY c.customer_id\nORDER BY total_orders DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 22.7
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) AS total_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'India' AND c.signup_date LIKE '2023-%'\nGROUP BY c.customer_id\nORDER BY total_orders DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 30.0
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT first_name, last_name, COUNT(*) AS total_orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE c.country = 'India' AND c.signup_date LIKE '2023-%'\nGROUP BY c.customer_id\nORDER BY total_orders DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many orders have the customers from India who signed up in 2023 placed in total? Return their first and last names.",
+     "referent": null,
+     "seconds": 29.9
+    }
+   },
+   "first_sql": "SELECT first_name, last_name\nFROM customers\nWHERE country = 'India' AND signup_date LIKE '2023-%';",
+   "first_right": true
+  },
+  {
+   "id": "h17",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the most expensive product in the Books category? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Books' ORDER BY p.price DESC LIMIT 1)"
+    },
+    {
+     "question": "How many reviews does it have?",
+     "sql": "SELECT COUNT(*) FROM reviews WHERE product_id = (SELECT p.product_id FROM products p JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Books' ORDER BY p.price DESC LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM reviews"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT MAX(T1.price), COUNT(T1.review_id)\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Books'\nGROUP BY T1.product_id\nORDER BY MAX(T1.price) DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many reviews does the most expensive product in the Books category have?",
+     "referent": null,
+     "seconds": 29.2
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM reviews\nWHERE product_id = 4;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Learning SQL' (the row of products with product_id = 4)",
+     "seconds": 3.2
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT COUNT(*)\nFROM reviews\nWHERE product_id = 4;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Learning SQL' (the row of products with product_id = 4)",
+     "seconds": 3.3
+    }
+   },
+   "first_sql": "SELECT T1.name\nFROM products T1\nJOIN categories T2 ON T2.category_id = T1.category_id\nWHERE T2.name = 'Books'\nORDER BY T1.price DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "h18",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "In which month of 2024 were the most orders placed? Return the month as YYYY-MM.",
+     "sql": "SELECT (SELECT substr(order_date, 1, 7) FROM orders WHERE order_date LIKE '2024%' GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)"
+    },
+    {
+     "question": "How many orders were cancelled in that month?",
+     "sql": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled' AND substr(order_date, 1, 7) = (SELECT substr(order_date, 1, 7) FROM orders WHERE order_date LIKE '2024%' GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1)",
+     "context_forgotten": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": false,
+     "sql": "SELECT strftime('%Y-%m', o.order_date) AS month\nFROM orders o\nWHERE o.status = 'cancelled'\nGROUP BY o.order_date\nORDER BY COUNT(o.order_id) DESC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How many orders were cancelled in the month with the most orders placed in 2024? Return the month as YYYY-MM.",
+     "referent": null,
+     "seconds": 23.3
+    },
+    "answer, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM orders\nWHERE strftime('%Y-%m', order_date) = '2024-12' AND status = 'cancelled';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "month = '2024-12'",
+     "seconds": 5.3
+    },
+    "answer_only, own": {
+     "right": false,
+     "sql": "SELECT COUNT(*)\nFROM orders\nWHERE status = 'cancelled' AND order_date LIKE '2024-12-%';",
+     "history": [],
+     "stand_alone": null,
+     "referent": "month = '2024-12'",
+     "seconds": 4.8
+    }
+   },
+   "first_sql": "SELECT strftime('%Y-%m', MAX(order_date)) AS month\nFROM orders\nWHERE strftime('%Y', order_date) = '2024';",
+   "first_right": false
+  },
+  {
+   "id": "h19",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "What is the most expensive discontinued product? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT product_id FROM products WHERE discontinued = 1 ORDER BY price DESC LIMIT 1)"
+    },
+    {
+     "question": "How many units of it are left in stock?",
+     "sql": "SELECT stock FROM products WHERE product_id = (SELECT product_id FROM products WHERE discontinued = 1 ORDER BY price DESC LIMIT 1)",
+     "context_forgotten": "SELECT SUM(stock) FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT SUM(stock)\nFROM products\nWHERE discontinued = 1\nAND name = (SELECT name FROM products WHERE discontinued = 1 ORDER BY price DESC LIMIT 1);",
+     "history": [],
+     "stand_alone": "How many units of the most expensive discontinued product are left in stock?",
+     "referent": null,
+     "seconds": 8.0
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT stock\nFROM products\nWHERE product_id = 32;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Football' (the row of products with product_id = 32)",
+     "seconds": 3.2
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT p.stock\nFROM products p\nWHERE p.product_id = 32;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Football' (the row of products with product_id = 32)",
+     "seconds": 3.8
+    }
+   },
+   "first_sql": "SELECT name\nFROM products\nWHERE discontinued = 1\nORDER BY price DESC\nLIMIT 1;",
+   "first_right": true
+  },
+  {
+   "id": "h20",
+   "split": "dev",
+   "kind": "earlier",
+   "db": "shop",
+   "turns": [
+    {
+     "question": "Which product has the lowest average rating? Return its name.",
+     "sql": "SELECT name FROM products WHERE product_id = (SELECT product_id FROM reviews GROUP BY product_id ORDER BY AVG(rating) LIMIT 1)"
+    },
+    {
+     "question": "How much does it cost?",
+     "sql": "SELECT price FROM products WHERE product_id = (SELECT product_id FROM reviews GROUP BY product_id ORDER BY AVG(rating) LIMIT 1)",
+     "context_forgotten": "SELECT price FROM products"
+    }
+   ],
+   "answers": {
+    "both, own": {
+     "right": true,
+     "sql": "SELECT p.name, p.price\nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY AVG(r.rating) ASC\nLIMIT 1;",
+     "history": [],
+     "stand_alone": "How much does the product with the lowest average rating cost?",
+     "referent": null,
+     "seconds": 8.8
+    },
+    "answer, own": {
+     "right": true,
+     "sql": "SELECT price\nFROM products\nWHERE product_id = 39;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Rain Coat' (the row of products with product_id = 39)",
+     "seconds": 3.2
+    },
+    "answer_only, own": {
+     "right": true,
+     "sql": "SELECT price AS cost\nFROM products\nWHERE product_id = 39;",
+     "history": [],
+     "stand_alone": null,
+     "referent": "name = 'Rain Coat' (the row of products with product_id = 39)",
+     "seconds": 3.7
+    }
+   },
+   "first_sql": "SELECT p.name\nFROM products p\nJOIN reviews r ON r.product_id = p.product_id\nGROUP BY p.product_id\nORDER BY AVG(r.rating) ASC\nLIMIT 1;",
+   "first_right": true
+  }
+ ]
+}

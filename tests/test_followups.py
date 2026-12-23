@@ -93,7 +93,7 @@ def test_every_handling_answers_and_leaves_first_questions_alone(conn, fake_llm,
     Agent(plain, conn, TURNS).ask("How many?")
     Agent(first, conn, config).ask("How many?", history=[("failed", None)])
     assert first.calls == plain.calls, "without earlier turns the prompt never changes"
-    rewritten = ["How many in 2023?"] if handling in ("rewrite", "both") else []
+    rewritten = ["How many in 2023?"] if handling in ("rewrite", "both", "answer", "answer_only") else []
     llm = fake_llm(*rewritten, sql_reply("SELECT 7"))
     assert Agent(llm, conn, config).ask("And 2023?", history=EARLIER).result.rows == [(7,)]
     assert ("SELECT COUNT(*) FROM orders" in str(llm.calls[-1][1:])) == (handling != "rewrite")

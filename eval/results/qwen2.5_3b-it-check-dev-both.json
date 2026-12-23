@@ -1,0 +1,40 @@
+{
+  "name": "it-check-dev-both",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "handling": "both",
+  "repeats": 1,
+  "minutes": 12.0,
+  "conversations": 34,
+  "first": 0.941,
+  "alone": null,
+  "own": 0.853,
+  "reference": 0.794,
+  "by_kind": {
+    "change-filter": {
+      "alone": null,
+      "own": 0.8,
+      "reference": 1.0
+    },
+    "change-measure": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 0.5
+    },
+    "narrow": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 0.917
+    },
+    "refer-back": {
+      "alone": null,
+      "own": 0.636,
+      "reference": 0.636
+    },
+    "reorder": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 1.0
+    }
+  }
+}

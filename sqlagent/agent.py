@@ -16,6 +16,7 @@ from .embed import Embedder, OllamaEmbedder, rank
 from .followup import refers_back, stand_alone
 from .llm import LLM, LLMError
 from .matching import normalize
+from .referent import Referent, find_referent
 from .shape import find_shape_problems
 from .tables import Table, read_tables, select
 from .values import ValueProblem, find_value_problems, text_columns
@@ -129,6 +130,10 @@ It was answered by this query:
 The next question may refer to that result ("it", "they", "of them"). If it does, keep the WHERE conditions of the previous query and add to them.
 
 Next question: {follow_up}"""
+REFERENT_PROMPT = (
+    "{question}\n\n(The earlier answer was: {referent}. If the question means it, filter on {condition} "
+    "instead of working it out again. Return only what this question asks for, not the earlier answer's columns.)"
+)
 
 # Ways to ask a follow-up question; the benchmark compares them (eval/run_followups.py). A question in a conversation
 # that doesn't refer back to it (followup.refers_back) is always asked the first way.
@@ -138,6 +143,8 @@ FOLLOWUPS = {
     "note": "apart, and the previous question and query repeated next to the follow-up",
     "rewrite": "only the follow-up rewritten as a question of its own (sqlagent/followup.py), no conversation",
     "both": "apart, and the rewritten question next to the follow-up",
+    "answer": "apart, and what \"it\" means looked up in the earlier answer (sqlagent/referent.py); otherwise both",
+    "answer_only": "the same without the conversation",
 }
 MAX_HISTORY = 3  # earlier turns of a conversation shown with a follow-up question
 
@@ -188,6 +195,7 @@ class AgentResult:
     missing: str | None = None  # with the answer check: what the database seems to lack; don't trust the result
     check_seconds: float = 0.0  # time the answer check took
     fallback: str | None = None  # the bigger model's name, when it was asked because every query failed
+    referent: Referent | None = None  # what "it" was taken to mean: the row an earlier answer showed
     stand_alone: str | None = None  # a follow-up rewritten as a question of its own, as the model understood it
     rewrite_seconds: float = 0.0  # time that rewriting took
 
@@ -266,7 +274,7 @@ class Agent:
         messages = [{"role": "system", "content": SYSTEM_PROMPT.format(schema=self.schema_for(topic))}]
         examples = self.examples_for(question)
         handling = self.config.followups if earlier and refers_back(question) else "turns"
-        if examples and handling in ("apart", "note", "both"):
+        if examples and handling not in ("turns", "rewrite"):
             shown = "\n\n".join(f"Question: {q}\n```sql\n{sql}\n```" for q, sql in examples)
             messages[0]["content"] += "\n\n" + EXAMPLES_PROMPT.format(examples=shown)
             examples = []
@@ -291,7 +299,14 @@ class Agent:
             check_seconds = time.perf_counter() - started
         asked, rewritten, rewrite_seconds = question, None, 0.0
         earlier = [q for q, sql in (history or [])[-MAX_HISTORY:] if sql]
-        if self.config.followups in ("rewrite", "both") and earlier and refers_back(question):
+        referent = None
+        if self.config.followups in ("answer", "answer_only"):
+            referent = find_referent(self.conn, question, [(q, sql) for q, sql in (history or [])[-MAX_HISTORY:] if sql])
+        if referent:
+            question = REFERENT_PROMPT.format(question=question, referent=referent.describe(),
+                                              condition=referent.key or referent.shown)
+            history = None if self.config.followups == "answer_only" else history
+        elif self.config.followups in ("rewrite", "both", "answer", "answer_only") and earlier and refers_back(question):
             started = time.perf_counter()
             rewritten = stand_alone(self.llm, question, earlier)
             rewrite_seconds = time.perf_counter() - started
@@ -308,6 +323,7 @@ class Agent:
             result = self._fall_back(question, history, result)
         result.missing, result.check_seconds = missing, check_seconds
         result.question, result.stand_alone, result.rewrite_seconds = asked, rewritten, rewrite_seconds
+        result.referent = referent
         return result
 
     def _fall_back(self, question: str, history: list[tuple[str, str]] | None, failed: AgentResult) -> AgentResult:

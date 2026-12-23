@@ -1,0 +1,40 @@
+{
+  "name": "it-check-dev-answer",
+  "model": "qwen2.5:3b",
+  "split": "dev",
+  "handling": "answer",
+  "repeats": 1,
+  "minutes": 11.7,
+  "conversations": 34,
+  "first": 0.941,
+  "alone": null,
+  "own": 0.882,
+  "reference": 0.794,
+  "by_kind": {
+    "change-filter": {
+      "alone": null,
+      "own": 0.8,
+      "reference": 1.0
+    },
+    "change-measure": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 0.5
+    },
+    "narrow": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 0.917
+    },
+    "refer-back": {
+      "alone": null,
+      "own": 0.727,
+      "reference": 0.636
+    },
+    "reorder": {
+      "alone": null,
+      "own": 1.0,
+      "reference": 1.0
+    }
+  }
+}

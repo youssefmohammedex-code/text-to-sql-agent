@@ -46,14 +46,14 @@ def run_query(conn: sqlite3.Connection, sql: str, timeout_s: float = 10.0, max_r
     first_word = body.split(None, 1)[0].upper() if body else ""
     if first_word not in ("SELECT", "WITH"):
         raise QueryError("Only read-only SELECT queries are allowed.")
+    if any("\ud800" <= ch <= "\udfff" for ch in body):  # half an emoji; Python versions fail on it differently
+        raise QueryError("The query contains a broken character.")
 
     deadline = time.monotonic() + timeout_s
     conn.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
     try:
         cursor = conn.execute(body)
         rows = cursor.fetchmany(max_rows + 1)
-    except UnicodeEncodeError as e:
-        raise QueryError("The query contains a broken character.") from e
     except (sqlite3.Error, sqlite3.Warning) as e:  # Python < 3.12 reports two statements as a Warning
         message = str(e)
         if message == "interrupted":

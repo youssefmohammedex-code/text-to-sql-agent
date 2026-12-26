@@ -149,6 +149,65 @@ def test_a_query_can_be_changed_run_and_put_back(page, data):
     expect(page.locator(".query pre")).to_have_text(data["conversations"][8]["turns"][0]["sql"])
 
 
+def test_the_shop_cannot_be_changed(page):
+    page.locator(".shelf a").nth(0).click()
+    page.get_by_role("button", name="Change it and run it").click()
+    for sql in ("PRAGMA query_only = OFF", "DROP TABLE reviews", "ATTACH 'other.db' AS other", "CREATE TEMP TABLE orders (x)",
+                "DELETE FROM reviews RETURNING *"):
+        run(page, "SELECT 'before'")
+        expect(page.locator(".found td")).to_have_text("before", timeout=20 * SECONDS)
+        run(page, sql)
+        expect(page.locator(".problem")).to_have_text(re.compile("read-only"))
+    run(page, "SELECT 1; DROP TABLE reviews")
+    expect(page.locator(".problem")).to_have_text("Run one query at a time.")
+    run(page, "-- nothing to run")
+    expect(page.locator(".problem")).to_have_text("Write a query first.")
+    run(page, "SELECT (SELECT COUNT(*) FROM orders), (SELECT COUNT(*) > 0 FROM reviews); -- done")
+    expect(page.locator(".found td")).to_have_text(["1600", "1"])
+
+
+def test_values_are_shown_as_they_are(page):
+    page.locator(".shelf a").nth(0).click()
+    page.get_by_role("button", name="Change it and run it").click()
+    run(page, "SELECT 2024, 0.000001, 0.1 + 0.2, NULL, x'00ff', '<b>', printf('%.*c', 600, 'x')")
+    expect(page.locator(".found td")).to_have_text(
+        ["2024", "0.000001", "0.3", "empty", "binary data, 2 bytes", "<b>", "x" * 500 + "…"], timeout=20 * SECONDS)
+    assert fits(page)
+
+
+def test_leaving_a_slow_query_stops_it(page):
+    endless = "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT COUNT(*) FROM n"
+    page.locator(".shelf a").nth(0).click()
+    change = page.get_by_role("button", name="Change it and run it")
+    change.click()
+    run(page, "SELECT 1")
+    expect(page.locator(".found td")).to_have_text("1", timeout=20 * SECONDS)
+    run(page, endless)
+    page.get_by_role("button", name="Put the original back").click()
+    change.click()
+    run(page, "SELECT 2")
+    expect(page.locator(".found td")).to_have_text("2", timeout=6 * SECONDS)  # not after the 10 seconds
+    run(page, endless)
+    page.get_by_role("link", name="All questions").click()
+    page.locator(".shelf a").nth(7).click()
+    change.first.click()
+    change.click()  # the wrong query and the one that works, both open
+    for n in (0, 1):
+        page.locator("textarea").nth(n).fill(f"SELECT {n + 3}")
+        page.locator("form .main").nth(n).click()
+    expect(page.locator(".found td")).to_have_text(["3", "4"], timeout=6 * SECONDS)
+
+
+def test_boxes_that_scroll_can_be_reached_with_the_keyboard(page):
+    page.locator(".about summary").click()
+    expect(page.locator(".about pre")).to_have_attribute("tabindex", "0")
+    page.locator(".shelf a").nth(0).click()
+    page.locator(".answer summary").click()
+    expect(page.locator(".answer .table")).to_have_attribute("tabindex", "0")
+    levels = page.evaluate("[...document.querySelectorAll('h1, h2, h3')].map((h) => Number(h.tagName[1]))")
+    assert levels[0] == 1 and all(b - a <= 1 for a, b in zip(levels, levels[1:]))
+
+
 def test_the_back_button_returns_to_the_same_place(page):
     page.locator(".shelf a").nth(11).scroll_into_view_if_needed()
     before = page.evaluate("scrollY")

@@ -29,6 +29,9 @@ function number(value, decimals = 2) {
   return value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+/** In the visitor's own results a number stays as it is: 2024 may be a year, and 0.000001 is not 0.00. */
+const plain = (value) => (value === null ? "empty" : isNumber(value) ? String(Number(value.toPrecision(12))) : value);
+
 // ---- pictures of an answer ----------------------------------------------------------------------------------
 
 /** On the shelf: the shape of the chart, the one value or the first names. */
@@ -52,14 +55,25 @@ function preview(turn) {
   return el("span", { class: "preview names" }, turn.rows.slice(0, 3).map((row) => el("span", {}, row.join(" "))));
 }
 
-function table(columns, rows, caption) {
+/** A box that scrolls must be reachable with the keyboard. */
+function scrolls(box, name) {
+  new ResizeObserver(() => {
+    const more = box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
+    for (const [key, value] of Object.entries({ tabindex: 0, role: "region", "aria-label": name })) {
+      if (more) box.setAttribute(key, value); else box.removeAttribute(key);
+    }
+  }).observe(box);
+  return box;
+}
+
+function table(columns, rows, caption, written = number) {
   const numeric = columns.map((_, i) => rows.some((row) => isNumber(row[i])));
   const side = (i) => (numeric[i] ? "number" : null);
-  return el("div", { class: "table", tabindex: rows.length > 12 ? 0 : null, role: rows.length > 12 ? "region" : null, "aria-label": rows.length > 12 ? caption : null },
+  return scrolls(el("div", { class: "table" },
     el("table", {},
       el("caption", { class: "hidden" }, caption),
       el("thead", {}, el("tr", {}, columns.map((c, i) => el("th", { scope: "col", class: side(i) }, c)))),
-      el("tbody", {}, rows.map((row) => el("tr", {}, row.map((v, i) => el("td", { class: v === null ? "empty" : side(i) }, number(v))))))));
+      el("tbody", {}, rows.map((row) => el("tr", {}, row.map((v, i) => el("td", { class: v === null ? "empty" : side(i) }, written(v)))))))), caption);
 }
 
 function bars({ labels, values, value_title }) {
@@ -159,7 +173,7 @@ function code(sql) {
 
 /** The background thread with the database. Started at the first edit, and again after a query had to be stopped. */
 const shop = {
-  worker: null, waiting: new Map(), last: 0,
+  worker: null, answer: null, last: 0, turn: Promise.resolve(),
   start() {
     if (this.worker) return;
     this.worker = new Worker("queries.js");
@@ -167,7 +181,7 @@ const shop = {
       this.worker.onmessage = ({ data }) => {
         if (data.ready) open();
         else if (data.broken) fail(new Error("broken"));
-        else this.waiting.get(data.id)?.(data);
+        else if (data.id === this.last) this.answer?.(data);
       };
       this.worker.onerror = () => fail(new Error("broken"));
     });
@@ -177,24 +191,36 @@ const shop = {
     this.worker?.terminate();
     this.worker = null;
   },
-  async run(sql) {
+  /** One query at a time: a second one waits its turn. Aborting the signal stops a query that is still running. */
+  run(sql, signal) {
+    const reply = this.turn.then(() => (signal.aborted ? {} : this.ask(sql, signal)));
+    this.turn = reply;
+    return reply;
+  },
+  async ask(sql, signal) {
     this.start();
     try {
       await this.opened;
     } catch {
       return { error: "The database could not be loaded. Check your connection and try again." };
     }
-    const id = ++this.last;
-    const reply = await new Promise((done) => {
+    if (signal.aborted) return {};
+    return new Promise((done) => {
+      const end = (reply) => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", leave);
+        this.answer = null;
+        done(reply);
+      };
+      const leave = () => { this.stop(); end({}); };
       const timer = setTimeout(() => {
         this.stop();
-        done({ error: `The query took longer than ${SLOW / 1000} seconds and was stopped.` });
+        end({ error: `The query took longer than ${SLOW / 1000} seconds and was stopped.` });
       }, SLOW);
-      this.waiting.set(id, (data) => { clearTimeout(timer); done(data); });
-      this.worker.postMessage({ id, sql });
+      signal.addEventListener("abort", leave);
+      this.answer = end;
+      this.worker.postMessage({ id: ++this.last, sql });
     });
-    this.waiting.delete(id);
-    return reply;
   },
 };
 
@@ -202,6 +228,8 @@ function said(error) {
   if (/readonly|query_only/.test(error)) return "This copy of the shop is read-only, so only SELECT queries work here.";
   return /[.!]$/.test(error) ? error : `SQLite says: ${error}`;
 }
+
+const editors = new Set(); // what to abort when the visitor leaves
 
 /** A query with a button that turns it into an editor. */
 function query(sql) {
@@ -213,6 +241,8 @@ function query(sql) {
   };
   function write() {
     shop.start();
+    const open = new AbortController();
+    editors.add(open);
     const text = el("textarea", { "aria-label": "The query", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
     text.value = sql;
     const fit = () => { text.style.height = "auto"; text.style.height = `${text.scrollHeight + 4}px`; };
@@ -225,17 +255,18 @@ function query(sql) {
         if (!text.value.trim()) { out.replaceChildren(el("p", {}, "Write a query first.")); return; }
         go.disabled = true;
         go.textContent = "Running";
-        const reply = await shop.run(text.value);
+        const reply = await shop.run(text.value, open.signal);
+        if (open.signal.aborted) return;
         go.disabled = false;
         go.textContent = "Run";
         if (reply.error) out.replaceChildren(el("p", { class: "problem" }, said(reply.error)));
         else if (!reply.rows.length) out.replaceChildren(el("p", {}, "It ran, but found no rows."));
         else {
           const count = reply.more ? `The first ${reply.rows.length} rows` : reply.rows.length === 1 ? "1 row" : `${reply.rows.length} rows`;
-          out.replaceChildren(el("p", {}, count), table(reply.columns, reply.rows, "Result of your query"));
+          out.replaceChildren(el("p", {}, count), table(reply.columns, reply.rows, "Result of your query", plain));
         }
       },
-    }, text, el("div", { class: "actions" }, go, el("button", { type: "button", class: "quiet", onclick: () => show().focus() }, "Put the original back")), out);
+    }, text, el("div", { class: "actions" }, go, el("button", { type: "button", class: "quiet", onclick: () => { open.abort(); editors.delete(open); show().focus(); } }, "Put the original back")), out);
     text.addEventListener("input", fit);
     text.addEventListener("keydown", (event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) form.requestSubmit(); });
     box.replaceChildren(form);
@@ -266,10 +297,10 @@ function showQuestions({ conversations, tables }) {
       el("div", {},
         el("p", {}, el("strong", {}, "Is the model running here? "), "No. It runs on a laptop, where its replies were recorded. The questions were picked to show its range, mistakes included. In tests with single questions it hadn’t seen, ", link(`${REPO}#results`, "it got 54 to 80% right"), "."),
         el("p", {}, el("strong", {}, "Want to ask your own? "), link(`${REPO}#quick-start`, "Install it"), " and point it at your own data, or ", link(REPO, "read the code on GitHub"), ".")),
-      el("details", {}, el("summary", {}, "See the shop’s tables"), code(tables))));
+      el("details", {}, el("summary", {}, "See the shop’s tables"), scrolls(code(tables), "The shop’s tables"))));
 }
 
-function showTurn(turn) {
+function showTurn(turn, level) {
   const gaveUp = turn.missing, repaired = turn.failed.length > 0;
   return el("div", { class: "turn" },
     el("div", { class: "answer" },
@@ -283,12 +314,12 @@ function showTurn(turn) {
       el("p", { class: "aside" }, `This took the model ${Math.round(turn.seconds)} seconds on a laptop.`)),
     el("div", { class: "work" },
       turn.failed.map((attempt, i) => [
-        el("h3", {}, i ? "Its next try" : "Its first query"), code(attempt.sql),
+        el(level, {}, i ? "Its next try" : "Its first query"), code(attempt.sql),
         el("p", { class: "back" }, "Sent back: ", el("code", {}, attempt.error))]),
-      el("h3", {}, gaveUp ? "The query it wrote anyway" : repaired ? "The query that worked" : "The query it wrote"),
+      el(level, {}, gaveUp ? "The query it wrote anyway" : repaired ? "The query that worked" : "The query it wrote"),
       !turn.right && !turn.rows.length && el("p", {}, "It ran, but returned no rows."),
       query(turn.sql),
-      !turn.right && [el("h3", {}, "A query that works"), query(turn.works.sql)]));
+      !turn.right && [el(level, {}, "A query that works"), query(turn.works.sql)]));
 }
 
 function showAnswers({ conversations }, chosen) {
@@ -302,7 +333,7 @@ function showAnswers({ conversations }, chosen) {
       onward.replaceChildren(el("h2", {}, "Ask a follow-up"), el("button", {
         type: "button", class: "main", onclick: () => {
           const asked = el("h2", { class: "asked", tabindex: -1 }, turns[shown].question);
-          onward.before(el("section", { class: "next" }, asked, showTurn(turns[shown])));
+          onward.before(el("section", { class: "next" }, asked, showTurn(turns[shown], "h3")));
           offer(shown + 1);
           asked.focus({ preventScroll: true });
           asked.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -313,7 +344,7 @@ function showAnswers({ conversations }, chosen) {
       onward.replaceChildren(el("h2", {}, "Try another question"), el("a", { class: "main", href: `#${following + 1}` }, conversations[following].label));
     }
   };
-  main.replaceChildren(el("section", {}, showTurn(turns[0])), onward);
+  main.replaceChildren(el("section", {}, showTurn(turns[0], "h2")), onward);
   offer(1);
   return heading;
 }
@@ -324,6 +355,8 @@ let data, cameFrom = null;
 const places = new Map(); // how far down each view was, for the back button
 
 function show(event) {
+  editors.forEach((open) => open.abort());
+  editors.clear();
   const chosen = Number(location.hash.slice(1)) - 1;
   const heading = data.conversations[chosen] ? showAnswers(data, chosen) : showQuestions(data);
   if (!event) return;

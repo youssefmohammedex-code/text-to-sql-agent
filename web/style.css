@@ -102,7 +102,7 @@ th { position: sticky; top: 0; background: #fff; box-shadow: inset 0 -2px var(--
 .empty { color: var(--quiet); font-style: italic; }
 
 /* The queries */
-.work h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: -0.5rem; }
+.work :is(h2, h3) { font-size: 1.3rem; font-weight: 600; margin-bottom: -0.5rem; }
 pre, textarea { margin: 0; width: 100%; padding: 0.9rem 1rem; background: #fff; color: var(--ink); border: 0; border-radius: 4px; font: 0.92rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .about pre { max-height: 26rem; overflow: auto; font-size: 0.85rem; }
 textarea { display: block; resize: vertical; border: 2px solid var(--teal); font-size: 1rem; }
@@ -125,6 +125,14 @@ button { font: inherit; cursor: pointer; }
 .onward h2 { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.7rem; }
 .failed { padding: 3rem 0; font-size: 1.3rem; }
 
+/* Windows high contrast removes backgrounds, and with them the bars and the edges of boxes */
+@media (forced-colors: active) {
+  .bar { background: CanvasText; forced-color-adjust: none; }
+  .preview rect { fill: CanvasText; }
+  .preview polyline, .plot polyline { stroke: CanvasText; }
+  .plot circle { fill: CanvasText; }
+  .main, .verdict, .ticket, .tip, .table, pre { border: 1px solid; }
+}
 @media (max-width: 900px) {
   .shelf ul { grid-template-columns: repeat(2, 1fr); }
   .turn, .about { grid-template-columns: 1fr; }

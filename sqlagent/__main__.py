@@ -45,6 +45,9 @@ def main(argv: list[str] | None = None) -> int:
     except (own_data.DataError, OSError) as e:
         print(e, file=sys.stderr)
         return 1
+    except sqlite3.DatabaseError as e:
+        print(f"{args.db} can't be read as a SQLite database: {e}", file=sys.stderr)
+        return 1
     agent = Agent(OllamaLLM(args.model, num_ctx=num_ctx), conn, config,
                   fallback=OllamaLLM(fallback, num_ctx=num_ctx) if fallback else None)
 

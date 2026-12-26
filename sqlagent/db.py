@@ -24,12 +24,18 @@ class QueryResult:
     truncated: bool = False
 
 
+def read_text(raw: bytes) -> str:
+    """Text as SQLite stores it. Old files aren't always UTF-8, and one odd letter shouldn't stop a query."""
+    return raw.decode("utf-8", errors="replace")
+
+
 def connect(path: str | Path) -> sqlite3.Connection:
     """Open the database read-only: even a query that slips past the checks cannot change it."""
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Database not found: {path}. Build the sample one with: python -m sqlagent.sample_db")
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False)
+    conn.text_factory = read_text
     conn.execute("PRAGMA query_only = ON")
     return conn
 
@@ -46,6 +52,8 @@ def run_query(conn: sqlite3.Connection, sql: str, timeout_s: float = 10.0, max_r
     try:
         cursor = conn.execute(body)
         rows = cursor.fetchmany(max_rows + 1)
+    except UnicodeEncodeError as e:
+        raise QueryError("The query contains a broken character.") from e
     except (sqlite3.Error, sqlite3.Warning) as e:  # Python < 3.12 reports two statements as a Warning
         message = str(e)
         if message == "interrupted":

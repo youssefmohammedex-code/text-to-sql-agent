@@ -19,11 +19,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .db import _quote, describe_schema
+from .db import _quote, describe_schema, read_text
 
 SQLITE_SUFFIXES = (".db", ".sqlite", ".sqlite3")
 CSV_SUFFIXES = (".csv", ".tsv")
 
+MAX_COLUMNS = 2000  # SQLite's own limit for one table
 CONTEXT_SIZES = (4096, 8192)  # tokens; reading a longer prompt takes minutes on a laptop CPU
 CHARS_PER_TOKEN = 2.2         # schemas measured 2.4 (Chinook); a little less, to be safe
 RESERVED_TOKENS = 2200        # everything besides the schema: instructions, the conversation, retries, the reply
@@ -87,7 +88,7 @@ def _kind(name: str) -> str | None:
 
 def _memory() -> sqlite3.Connection:
     conn = sqlite3.connect(":memory:", check_same_thread=False)
-    conn.text_factory = lambda raw: raw.decode("utf-8", errors="replace")  # old files aren't always UTF-8
+    conn.text_factory = read_text
     return conn
 
 
@@ -122,6 +123,8 @@ def _load_csvs(files: list[tuple[str, bytes]]) -> Loaded:
     conn, notes, used = _memory(), [], set()
     for name, content in files:
         header, rows, decimal_comma = _read_csv(name, content)
+        if len(header) > MAX_COLUMNS:
+            raise DataError(f"{name} has {len(header)} columns; a table can have at most {MAX_COLUMNS}.")
         table = _identifier(Path(name).stem, used, "table")
         columns, taken = [], set()
         converted = []

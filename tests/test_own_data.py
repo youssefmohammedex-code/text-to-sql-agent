@@ -219,3 +219,17 @@ def test_the_command_line_says_why_a_file_cannot_be_used(tmp_path, capsys):
     assert cli.main(["Q?", "--db", str(path)]) == 1
     assert "needs a first line" in capsys.readouterr().err
     assert cli.main(["Q?", "--db", str(tmp_path / "missing.db")]) == 1
+
+
+def test_a_file_with_too_many_columns_is_refused():
+    line = ",".join(f"c{i}" for i in range(2001)).encode()
+    with pytest.raises(DataError, match="2001 columns"):
+        load([("wide.csv", line + b"\n" + line)])
+
+
+def test_the_command_line_says_when_a_file_is_not_a_database(tmp_path, capsys):
+    path = tmp_path / "notes.txt"
+    path.write_text("just some notes " * 100)
+    assert cli.main(["--db", str(path), "--no-fallback", "How many?"]) == 1
+    assert "can't be read as a SQLite database" in capsys.readouterr().err
+    assert cli.main(["--db", str(tmp_path), "--no-fallback", "How many?"]) == 1  # a folder

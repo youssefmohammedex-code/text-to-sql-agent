@@ -1,8 +1,9 @@
+import contextlib
 import sqlite3
 
 import pytest
 
-from sqlagent.db import QueryError, describe_schema, run_query
+from sqlagent.db import QueryError, connect, describe_schema, run_query
 from sqlagent.sample_db import build
 
 TABLES = ["customers", "categories", "products", "orders", "order_items", "reviews"]
@@ -82,3 +83,19 @@ def test_sample_database_is_reproducible(tmp_path, db_path):
             return [c.execute(f"SELECT * FROM {t} ORDER BY 1").fetchall() for t in TABLES]
 
     assert dump(other) == dump(db_path)
+
+
+def test_a_broken_character_in_a_query_is_refused(conn):
+    with pytest.raises(QueryError, match="broken character"):
+        run_query(conn, "SELECT '\ud83d'")
+
+
+def test_old_text_that_is_not_utf8_can_still_be_read(tmp_path):
+    path = tmp_path / "old.db"
+    with contextlib.closing(sqlite3.connect(path)) as old:
+        old.execute("CREATE TABLE t (name TEXT)")
+        old.execute("INSERT INTO t VALUES (CAST(x'436166e9' AS TEXT))")  # "Café" in Latin-1
+        old.commit()
+    with contextlib.closing(connect(path)) as conn:
+        assert "Caf\ufffd" in describe_schema(conn)
+        assert run_query(conn, "SELECT name FROM t").rows == [("Caf\ufffd",)]

@@ -10,6 +10,9 @@ venv/
 data/*.db
 # Downloaded by: python -m sqlagent.spider (pinned revision, checksums in sqlagent/spider.py)
 data/spider/
+# Built by: python web/build.py
+site/
+node_modules/
 
 # Editors / OS
 .vscode/

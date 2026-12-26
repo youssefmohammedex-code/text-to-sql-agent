@@ -62,7 +62,8 @@
 .ticket dd.words { font-size: 1.9rem; padding: 0.1rem 0 0.7rem; }
 .ticket dd.words:last-child { padding-bottom: 0; }
 .ticket dd.figure { font-size: 5rem; }
-.st-key-onward { padding-top: 1.5rem; }: auto; padding: 0.7rem 1.2rem; }
+.st-key-onward { padding-top: 1.5rem; }
+.st-key-onward button { height: auto; padding: 0.7rem 1.2rem; }
 .st-key-onward button * { white-space: normal; text-align: left; }
 .st-key-onward button p { font-size: 1.1rem; font-weight: 600; }
 

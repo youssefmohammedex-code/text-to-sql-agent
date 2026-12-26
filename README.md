@@ -151,6 +151,7 @@ GitHub Actions runs the tests on Windows and Linux on every push, and builds and
 | [tests/](tests) | the test suite |
 | [docs/](docs) | the experiments and the demo recording |
 | [app.py](app.py) | the Streamlit web app |
+| [web/](web) | the demo page: the agent's saved answers, and SQLite in the browser for your own queries |
 | [demo_app.py](demo_app.py), [demo/](demo) | a demo with recorded model replies, for hosts that can't run the model |
 
 ## License

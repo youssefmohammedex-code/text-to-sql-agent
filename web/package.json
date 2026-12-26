@@ -1,0 +1,10 @@
+{
+  "name": "shop-demo",
+  "private": true,
+  "description": "What the demo page needs from npm: SQLite for the browser and two typefaces",
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "6.0.0",
+    "@fontsource/zilla-slab": "6.0.0",
+    "sql.js": "1.17.0"
+  }
+}
